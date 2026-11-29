@@ -824,7 +824,7 @@ costa del mundo solo sube de resolución). Además:
 - **Exportaciones por mar, lo que sigue**: que el combustóleo y la gasolina que sobren también salgan
   en petroleros.
 - **Otros sitios por dentro**: la vista de una refinería, como la de los polos y los puertos.
-- **Puertos por dentro, lo que falta**: servicios a los barcos (combustible, remolque, pilotaje) cuando los barcos tengan costo; la caja de los puertos en la barra del Erario.
+- **Puertos por dentro, lo que falta**: servicios a los barcos (combustible, remolque, pilotaje) cuando los barcos tengan costo.
 - **Comercio por mar, lo que sigue**: el cabotaje de carga entre puertos del país; más salidas al mundo (Sudamérica) para que las rutas
   reales tengan a dónde ir; que el crudo del «resto de América» y el combustóleo exportado salgan por la salida del resto de América (Colón), lo que va a Cuba desde 2023 por la de Cuba (La Habana) y lo de las Antillas por la del Caribe (Kingston), que ya existen pero no las usa nada; el valor en dólares de lo que se mueve.
 - **Sitios**: que el jugador pueda colocar los suyos (bodegas, plantas, terminales), además de

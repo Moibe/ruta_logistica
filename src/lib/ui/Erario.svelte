@@ -128,6 +128,8 @@
     `La CFE paga sus centrales con recursos propios, no con el presupuesto federal: ${mdp(ENERGIA.cajaCfeMdpAño)} al año ` +
     '(Programa de Desarrollo CFE 2026–2030, proyectos propios de generación). Solo las centrales de la CFE se pagan de aquí.';
 
+  const detallePuertos =
+    'Caja de los puertos: de ella se pagan sus obras de ampliación. Le llega la parte de sus ingresos que las ASIPONA ponen en obra (26.4 %, Cuenta Pública) y lo que pagan los contratos de sus terminales. Se juega entrando a cada puerto.';
   const detallePemex =
     'Pemex paga sus refinerías con lo que el Gobierno Federal le transfiere para refinación: 6.1 mil millones al mes de 2019 a 2024 ' +
     '(391 mil millones de enero de 2019 a abril de 2024) y 2.2 mil millones desde 2025 (Plan de Trabajo 2025–2030). Solo las obras de Pemex se pagan de aquí.';
@@ -398,14 +400,17 @@
         {#if llegada}<span class="mes">{alMes(llegada.total)}</span>{/if}
       </span>
     </div>
-    <!-- The two state companies' tills, one over the other. -->
-    <div class="celda caja doble tres" title={`${detalleCfe}\n\n${detallePemex}${deerParkCaja}`}>
+    <!-- The two state companies' tills and the ports', one over the other. -->
+    <div class="celda caja doble tres filas3" title={`${detalleCfe}\n\n${detallePemex}${deerParkCaja}\n\n${detallePuertos}`}>
       <span class="label cfe">CFE</span>
       <b class="mono" class:agotado={sim.dineroCfe < 1}>{corto(sim.dineroCfe)}</b>
       <span class="mes">{alMes(CAJA_CFE_MES)}</span>
       <span class="label pemex">Pemex</span>
       <b class="mono" class:agotado={sim.dineroPemex < 1 && sim.cajaPemexMes > 0}>{corto(sim.dineroPemex)}</b>
       <span class="mes">{alMes(sim.cajaPemexMes)}</span>
+      <span class="label puertos">Puertos</span>
+      <b class="mono" class:agotado={sim.dineroPuertos < 1}>{corto(sim.dineroPuertos)}</b>
+      <span class="mes">{alMes(sim.cajaPuertosMes)}</span>
     </div>
     <div class="celda doble opcional" title="Permanentes: los que dan las empresas de los polos que operan. En obra: los que trabajan en las obras del Estado mientras duran.">
       <span class="label">Empleos fijos</span>
@@ -570,6 +575,30 @@
 
   .doble.tres {
     grid-template-columns: auto auto auto;
+  }
+
+  /* Three tills in the bar's height: tighter rows and figures. */
+  .doble.filas3 {
+    column-gap: 0.22rem;
+    row-gap: 0;
+    line-height: 1.12;
+  }
+
+  .doble.filas3.caja b {
+    font-size: 0.7rem;
+  }
+
+  .doble.filas3 .mes {
+    font-size: 0.58rem;
+  }
+
+  .doble.filas3 .label {
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+  }
+
+  .label.puertos {
+    color: #7fd8ff;
   }
 
   .doble .valor {
