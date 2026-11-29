@@ -17,6 +17,8 @@ export type GeoPuerto = {
   tierra: Pt[][];
   /** Lagoons, basins and docks. */
   agua: Pt[][];
+  /** Lagoons and wide rivers drawn as multipolygons: their outer rings and the islands inside (even-odd). */
+  lagunas?: { nombre?: string; anillos: Pt[][] }[];
   humedal: Pt[][];
   playa: Pt[][];
   rios: (Linea & { tipo: string; nombre?: string })[];

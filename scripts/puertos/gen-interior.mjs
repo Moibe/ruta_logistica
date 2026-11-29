@@ -190,6 +190,31 @@ function tierraDe(ways, c, id) {
   return { anillos, abiertas: abiertas.length };
 }
 
+/** Ways joined end to end, in either direction, into closed rings (without the repeated last point). */
+function anillosDe(ways) {
+  const clave = (p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+  const libres = new Set(ways.filter((w) => w.length > 1));
+  const out = [];
+  while (libres.size) {
+    const primero = libres.values().next().value;
+    libres.delete(primero);
+    const anillo = [...primero];
+    for (let guard = 0; guard < 5000 && clave(anillo[0]) !== clave(anillo[anillo.length - 1]); guard++) {
+      const fin = clave(anillo[anillo.length - 1]);
+      let sig = null;
+      for (const w of libres) {
+        if (clave(w[0]) === fin) { sig = w; break; }
+        if (clave(w[w.length - 1]) === fin) { sig = [...w].reverse(); libres.delete(w); libres.add(sig); break; }
+      }
+      if (!sig) break;
+      libres.delete(sig);
+      anillo.push(...sig.slice(1));
+    }
+    if (anillo.length > 3 && clave(anillo[0]) === clave(anillo[anillo.length - 1])) out.push(anillo.slice(0, -1));
+  }
+  return out;
+}
+
 // ---- a port ---------------------------------------------------------------------------------------
 
 const MAYORES = new Set(['motorway', 'trunk', 'primary', 'secondary', 'motorway_link', 'trunk_link', 'primary_link']);
@@ -243,6 +268,21 @@ function construir(p, osm) {
     } else if (t.waterway === 'river' || t.waterway === 'canal') {
       for (const q of lin(g, 4)) rios.push({ tipo: t.waterway, nombre: t.name, puntos: q });
     }
+  }
+
+  // Lagoons and wide rivers that OpenStreetMap draws as multipolygons: their member ways joined
+  // into rings (outer ones and the islands inside), each cut to the view.
+  const lagunas = [];
+  for (const e of osm.lagunas ?? []) {
+    const anillos = (rol) => anillosDe(e.members.filter((m) => (m.role === 'inner') === (rol === 'inner')).map((m) => L(m.geometry)));
+    const fuera = anillos('outer').map((r) => pol(r, 4)).filter((r) => r && Math.abs(areaCon(r)) > 4000);
+    if (!fuera.length) continue;
+    if (e.tags.natural === 'wetland') {
+      humedal.push(...fuera.filter((r) => Math.abs(areaCon(r)) > 30000));
+      continue;
+    }
+    const islas = anillos('inner').map((r) => pol(r, 4)).filter((r) => r && Math.abs(areaCon(r)) > 2000);
+    lagunas.push({ nombre: e.tags.name, anillos: [...fuera, ...islas] });
   }
 
   // Sea works: piers and quays (areas or lines), breakwaters and groynes.
@@ -345,6 +385,7 @@ function construir(p, osm) {
     todoTierra,
     tierra,
     agua,
+    lagunas,
     humedal,
     playa,
     rios,
@@ -376,6 +417,6 @@ for (const p of puertos) {
   await writeFile(join(ROOT, 'static', 'data', 'puertos', `${p.id}.json`), texto);
   const m = (n) => g.obras.filter((o) => o.tipo === n).reduce((s, o) => s + largo(o.puntos), 0);
   console.log(
-    `${p.id}: ${(texto.length / 1024).toFixed(0)} KB · tierra ${g.tierra.length}${g.todoTierra ? ' (sin costa)' : ''} · agua ${g.agua.length} · muelles ${g.obras.filter((o) => o.tipo === 'pier' || o.tipo === 'quay').length} · rompeolas ${(m('breakwater') / 1000).toFixed(1)} km · suelo ${g.suelo.length} · vías ${g.vias.length} · edificios ${g.edificios.length} · tanques ${g.tanques.length} · grúas ${g.gruas.length} · nombres ${g.nombres.length}`,
+    `${p.id}: ${(texto.length / 1024).toFixed(0)} KB · tierra ${g.tierra.length}${g.todoTierra ? ' (sin costa)' : ''} · agua ${g.agua.length} · lagunas ${g.lagunas.length} · muelles ${g.obras.filter((o) => o.tipo === 'pier' || o.tipo === 'quay').length} · rompeolas ${(m('breakwater') / 1000).toFixed(1)} km · suelo ${g.suelo.length} · vías ${g.vias.length} · edificios ${g.edificios.length} · tanques ${g.tanques.length} · grúas ${g.gruas.length} · nombres ${g.nombres.length}`,
   );
 }

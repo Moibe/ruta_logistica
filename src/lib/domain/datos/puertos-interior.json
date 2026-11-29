@@ -222,7 +222,7 @@
    "contratosFuentes": ["asf-manzanillo-2021"],
    "obras": [
     {
-     "id": "cuyutlan-dragado", "nombre": "Nuevo Puerto Manzanillo–Cuyutlán: dragado", "corto": "Cuyutlán · dragado", "punto": [-104.225, 19.022], "principal": true,
+     "id": "cuyutlan-dragado", "nombre": "Nuevo Puerto Manzanillo–Cuyutlán: dragado", "corto": "Cuyutlán · dragado", "punto": [-104.272, 19.031], "principal": true,
      "que": "Dragar el vaso II de la laguna de Cuyutlán para el puerto nuevo: 1,880 ha frente a las 450 de San Pedrito, con aduana y conexión carretera y ferroviaria.",
      "publicoMdp": 18748, "meses": 32, "mesesDato": "Del banderazo (23 de noviembre de 2024) a julio de 2027, la fecha anunciada.",
      "inicio": "2024-11-23", "fin": null, "recaudacion": 1.2,
@@ -230,7 +230,7 @@
      "fuentes": ["presidencia-2025", "presidencia-2024"]
     },
     {
-     "id": "cuyutlan-1", "nombre": "Cuyutlán, etapa 1: dos terminales", "corto": "Cuyutlán · etapa 1", "punto": [-104.2, 19.012],
+     "id": "cuyutlan-1", "nombre": "Cuyutlán, etapa 1: dos terminales", "corto": "Cuyutlán · etapa 1", "punto": [-104.281, 19.023],
      "que": "Dos terminales de contenedores de 1,500 m de muelle y 100 ha cada una. Las construye quien gane el contrato.",
      "publicoMdp": 0, "privadoMdp": 40885, "meses": 36, "mesesDato": "Sin plazo oficial: 36 meses es estimación del juego.",
      "inicio": null, "fin": null, "requiere": "cuyutlan-dragado",
@@ -240,7 +240,7 @@
      "fuentes": ["presidencia-2025", "presidencia-2024", "semar-anierm", "juego"]
     },
     {
-     "id": "cuyutlan-2", "nombre": "Cuyutlán, etapa 2: tres terminales", "corto": "Cuyutlán · etapa 2", "punto": [-104.178, 19.002],
+     "id": "cuyutlan-2", "nombre": "Cuyutlán, etapa 2: tres terminales", "corto": "Cuyutlán · etapa 2", "punto": [-104.259, 19.02],
      "que": "Las otras tres terminales de 1,500 m de muelle y 100 ha.",
      "publicoMdp": 0, "privadoMdp": 47582, "meses": 36, "mesesDato": "Sin plazo oficial: 36 meses es estimación del juego.",
      "inicio": null, "fin": null, "requiere": "cuyutlan-1",

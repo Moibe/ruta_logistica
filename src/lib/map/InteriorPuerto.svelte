@@ -205,6 +205,9 @@
     <path d={pathHumedal} class="humedal" />
     <path d={pathPlaya} class="playa" />
     <path d={pathAgua} class="agua" />
+    {#each geo.lagunas ?? [] as l, i (i)}
+      <path d={todos(l.anillos, anillo)} class="agua" fill-rule="evenodd" role="presentation" onpointerenter={ver(l.nombre ?? 'Laguna', 'OpenStreetMap')} onpointerleave={salir} />
+    {/each}
     {#each geo.rios as r, i (i)}
       <path d={linea(r.puntos)} class="rio" role="presentation" onpointerenter={ver(r.nombre ?? (r.tipo === 'canal' ? 'Canal' : 'Río'), 'OpenStreetMap')} onpointerleave={salir} />
     {/each}

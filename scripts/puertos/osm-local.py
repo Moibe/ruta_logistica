@@ -6,9 +6,19 @@
 #
 #   python scripts/puertos/osm-local.py <consultas.json>
 #
+# It also answers a third kind of part, "relation": the multipolygons (a lagoon, a river's banks)
+# that pass the filters and touch the box, each with its member ways whole, however far they go
+# (`members`: role and geometry). That takes three more passes: the relations, their ways' nodes,
+# and the coordinates of the nodes outside the cells.
+#
+# The nodes near the boxes are kept in .cache/osm/puertos-nodos.pkl, so a later request for the
+# same boxes without node queries skips the long pass.
+#
 # Needs pyosmium: python -m pip install --user osmium
 import json
 import math
+import os
+import pickle
 import re
 import sys
 import time
@@ -80,10 +90,34 @@ def main():
     t0 = time.time()
     print(f'{len(cajas)} cajas, {len(celdas)} celdas', flush=True)
 
+    # The multipolygons asked for, and the nodes of their member ways.
+    partes_rel = [(sal, c, f) for sal in salidas for t, c, f in sal['partes'] if t == 'relation']
+    rels = []
+    via_nodos = {}
+    if partes_rel:
+        for o in osmium.FileProcessor(pedido['pbf'], osmium.osm.RELATION).with_filter(osmium.filter.KeyFilter('type')):
+            tags = {t.k: t.v for t in o.tags}
+            if tags.get('type') != 'multipolygon' or not any(pasa(tags, f) for _, _, f in partes_rel):
+                continue
+            miembros = [(m.ref, m.role) for m in o.members if m.type == 'w']
+            if miembros:
+                rels.append((o.id, tags, miembros))
+        ids = {ref for _, _, ms in rels for ref, _ in ms}
+        print(f'{len(rels):,} multipolígonos candidatos, {len(ids):,} vías ({time.time() - t0:.0f} s)', flush=True)
+        for o in osmium.FileProcessor(pedido['pbf'], osmium.osm.WAY).with_filter(osmium.filter.IdFilter(ids)):
+            via_nodos[o.id] = [nd.ref for nd in o.nodes]
+        print(f'sus nodos leídos ({time.time() - t0:.0f} s)', flush=True)
+
     # Pass 1: the nodes near the boxes, and the node queries.
     coords = {}
     floor = math.floor
-    for o in osmium.FileProcessor(pedido['pbf'], osmium.osm.NODE):
+    cache = os.path.join(os.path.dirname(sys.argv[1]), 'puertos-nodos.pkl')
+    if not partes_nodo and os.path.exists(cache):
+        guardado = pickle.load(open(cache, 'rb'))
+        if guardado['celdas'] == celdas:
+            coords = guardado['coords']
+            print(f'{len(coords):,} nodos de la caché', flush=True)
+    for o in (osmium.FileProcessor(pedido['pbf'], osmium.osm.NODE) if not coords else ()):
         loc = o.location
         lon, lat = loc.lon, loc.lat
         if (floor(lon / CELDA), floor(lat / CELDA)) not in celdas:
@@ -97,9 +131,34 @@ def main():
                     sal['elementos'].append({'type': 'node', 'id': o.id, 'lat': lat, 'lon': lon, 'tags': tags})
                     hechas.add(id(sal))
     print(f'{len(coords):,} nodos cerca de las cajas ({time.time() - t0:.0f} s)', flush=True)
+    if not os.path.exists(cache) or pickle.load(open(cache, 'rb'))['celdas'] != celdas:
+        pickle.dump({'celdas': celdas, 'coords': coords}, open(cache, 'wb'), protocol=4)
+
+    # The multipolygons with a node near a box: the rest of their nodes, wherever they are.
+    if rels:
+        cerca = [(i, tags, ms) for i, tags, ms in rels if any(n in coords for ref, _ in ms for n in via_nodos.get(ref, ()))]
+        faltan = {n for _, _, ms in cerca for ref, _ in ms for n in via_nodos.get(ref, ()) if n not in coords}
+        lejos = {}
+        if faltan:
+            for o in osmium.FileProcessor(pedido['pbf'], osmium.osm.NODE).with_filter(osmium.filter.IdFilter(faltan)):
+                lejos[o.id] = (o.location.lon, o.location.lat)
+        print(f'{len(cerca):,} multipolígonos cerca, {len(lejos):,} nodos lejanos ({time.time() - t0:.0f} s)', flush=True)
+        for i, tags, ms in cerca:
+            miembros = []
+            for ref, role in ms:
+                g = [coords.get(n) or lejos.get(n) for n in via_nodos.get(ref, ())]
+                g = [q for q in g if q]
+                if len(g) > 1:
+                    miembros.append((role, g))
+            for sal, c, f in partes_rel:
+                if not pasa(tags, f):
+                    continue
+                if any(dentro(x, y, c) for _, g in miembros for x, y in g) or any(cruza(g[k], g[k + 1], c) for _, g in miembros for k in range(len(g) - 1)):
+                    sal['elementos'].append({'type': 'relation', 'id': i, 'tags': tags, 'members': [{'role': r, 'geometry': [{'lat': y, 'lon': x} for x, y in g]} for r, g in miembros]})
 
     # Pass 2: the tagged ways (filtered in C++), drawn with those nodes.
-    for o in osmium.FileProcessor(pedido['pbf'], osmium.osm.WAY).with_filter(osmium.filter.KeyFilter(*claves)):
+    hay_vias = any(t == 'way' for sal in salidas for t, _, _ in sal['partes'])
+    for o in (osmium.FileProcessor(pedido['pbf'], osmium.osm.WAY).with_filter(osmium.filter.KeyFilter(*claves)) if hay_vias else ()):
         geom = [coords[nd.ref] for nd in o.nodes if nd.ref in coords]
         if len(geom) < 2:
             continue

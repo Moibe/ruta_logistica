@@ -56,6 +56,8 @@ export const CONSULTAS = (c) => ({
     ['node', c, [['name', '~', 'Aduana|Terminal|Muelle|ASIPONA|API |Puerto|Astillero|Pemex|PEMEX|Refiner']]],
     ['way', c, [['name', '~', 'Aduana|Terminal|Muelle|ASIPONA|API |Puerto|Astillero|Pemex|PEMEX|Refiner']]],
   ],
+  // Lagoons and wide rivers drawn as multipolygons (the Cuyutlán lagoon, the Balsas's arms).
+  lagunas: [['relation', c, [['natural', '~', '^(water|wetland)$']]]],
   energia: [
     ['way', c, [['power', '~', 'line|plant|substation']]],
     ['way', c, [['man_made', '=', 'pipeline']]],
