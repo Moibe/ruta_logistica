@@ -1660,7 +1660,7 @@
         const x = sx(puertoPts[i]);
         const y = sy(puertoPts[i]);
         if (!onScreen(x, y)) return;
-        const hot = hovered?.kind === 'puerto' && hovered.puerto.id === p.id;
+        const hot = (hovered?.kind === 'puerto' && hovered.puerto.id === p.id) || tablero.puertoSel === p.id;
         const s = p.principal ? 5.2 : 3.8;
         ctx.globalAlpha = atenuado(`puerto:${p.id}`) ? 0.3 : 1;
         // Glow first, added on top of the coast so it blooms like a beacon.
@@ -2839,6 +2839,7 @@
     if (!target) {
       sim.seleccionar(null);
       tablero.poloSel = null;
+      tablero.puertoSel = null;
       return;
     }
     if (target.kind === 'unidad') {
@@ -2847,7 +2848,14 @@
     }
     if (target.kind === 'polo') {
       sim.seleccionar(null);
+      tablero.puertoSel = null;
       tablero.poloSel = target.polo.id;
+    }
+    // A port opens its card: from it, its close-up.
+    if (target.kind === 'puerto') {
+      sim.seleccionar(null);
+      tablero.poloSel = null;
+      tablero.puertoSel = target.puerto.id;
     }
     // A pipeline a State work widens opens that work's card; the others only show their card on hover.
     if (target.kind === 'ducto') {
@@ -2963,6 +2971,7 @@
     // A work ordered, a polo's card opened or closed: the polos' symbols change.
     sim.obras;
     tablero.poloSel;
+    tablero.puertoSel;
     ensucia();
   });
 
@@ -3150,7 +3159,7 @@
    * mounted isn't flown again — except coming out of a polo, which lands the
    * board on it.
    */
-  let atendido = untrack(() => (tablero.irA && !tablero.irA.id.startsWith('polo-fuera:') ? tablero.irA.n : 0));
+  let atendido = untrack(() => (tablero.irA && !/^(polo|puerto)-fuera:/.test(tablero.irA.id) ? tablero.irA.n : 0));
 
   $effect(() => {
     // Camera requests from the panels, once the projection is there. Untracked:
@@ -3165,6 +3174,13 @@
       if (polo) {
         const p = projection?.(polo.lonLat);
         if (p) flyTo(p[0], p[1], pedido.id.startsWith('polo:') ? MAX_ZOOM : 9);
+        return;
+      }
+      // The same for a port.
+      const puerto = PUERTOS.find((x) => pedido.id === `puerto-dentro:${x.id}` || pedido.id === `puerto-fuera:${x.id}`);
+      if (puerto) {
+        const p = projection?.(puerto.lonLat);
+        if (p) flyTo(p[0], p[1], pedido.id.startsWith('puerto-dentro:') ? MAX_ZOOM : 9);
         return;
       }
       const u = sim.unidades.find((x) => x.id === pedido.id);

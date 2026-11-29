@@ -4,6 +4,7 @@
   import CatalogoObras from '$lib/ui/CatalogoObras.svelte';
   import Erario from '$lib/ui/Erario.svelte';
   import FichaPolo from '$lib/ui/FichaPolo.svelte';
+  import FichaPuerto from '$lib/ui/FichaPuerto.svelte';
   import LeyendaVias from '$lib/ui/LeyendaVias.svelte';
   import Flota from '$lib/ui/Flota.svelte';
   import Reloj from '$lib/ui/Reloj.svelte';
@@ -38,6 +39,7 @@
   <Trazado />
 {/if}
 <FichaPolo />
+<FichaPuerto />
 <CatalogoObras />
 
 <style>

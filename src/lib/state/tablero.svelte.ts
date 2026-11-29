@@ -98,6 +98,8 @@ class Tablero {
   previa = $state.raw<Trayecto[]>([]);
   /** The Polo del Bienestar whose card is open (its id), if any. */
   poloSel = $state<string | null>(null);
+  /** The port whose card is open (its id), if any. */
+  puertoSel = $state<string | null>(null);
   /** The State's catalog of rail works is open; with `obraSel`, on that work's card. */
   catalogo = $state(false);
   /** The rail work whose card is open (its id), if any: the map shows its line. */
@@ -110,6 +112,7 @@ class Tablero {
   empezar() {
     sim.seleccionar(null);
     this.poloSel = null;
+    this.puertoSel = null;
     this.cerrarCatalogo();
     this.trazando = true;
     this.#limpiar();
@@ -118,6 +121,7 @@ class Tablero {
   abrirCatalogo() {
     sim.seleccionar(null);
     this.poloSel = null;
+    this.puertoSel = null;
     if (this.trazando) this.cancelar();
     this.catalogo = true;
   }
@@ -253,6 +257,17 @@ class Tablero {
   salirPolo(id: string) {
     this.poloSel = id;
     this.volarA(`polo-fuera:${id}`);
+  }
+
+  /** Into a port: the camera dives onto it; the close-up opens when it gets there (`FichaPuerto`). */
+  entrarPuerto(id: string) {
+    this.volarA(`puerto-dentro:${id}`);
+  }
+
+  /** Back out of a port: the board opens over it, its card up. */
+  salirPuerto(id: string) {
+    this.puertoSel = id;
+    this.volarA(`puerto-fuera:${id}`);
   }
 
   /** Totals of the preview (picked legs + the leg to the candidate). */

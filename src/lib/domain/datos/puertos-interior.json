@@ -1,0 +1,473 @@
+{
+ "corte": "2026-11-28",
+ "nota": "Los puertos por dentro: las obras reales de ampliación desde 2018 (cifras del gobierno federal salvo donde se dice), los contratos de cesión, los ingresos de cada ASIPONA y sus aduanas. Las ubicaciones de las obras son aproximadas.",
+ "fuentes": {
+  "presidencia-2025": {
+   "fuente": "Presidencia, versión estenográfica de la conferencia del 23 de julio de 2025: plan de modernización de puertos 2025–2030 (55,179 mdp públicos y 241,051 privados), con las obras y montos por puerto",
+   "url": "https://www.gob.mx/presidencia/es/articulos/version-estenografica-conferencia-de-prensa-de-la-presidenta-claudia-sheinbaum-pardo-del-23-de-julio-de-2025"
+  },
+  "presidencia-2024": {
+   "fuente": "Presidencia, versión estenográfica de la conferencia del 5 de diciembre de 2024: inversión de 32,875.24 mdp en seis puertos, capacidades antes y después y aumento esperado de la recaudación aduanera",
+   "url": "https://www.gob.mx/presidencia/es/articulos/version-estenografica-conferencia-de-prensa-de-la-presidenta-claudia-sheinbaum-pardo-del-5-de-diciembre-de-2024"
+  },
+  "semar-anierm": {
+   "fuente": "SEMAR, presentación del Sistema Portuario Nacional (2024): TEU por puerto en 2023, recintos y áreas disponibles",
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/908224/SPN_ANIERM.pdf"
+  },
+  "semar-salina-cruz": {
+   "fuente": "SEMAR, ficha del puerto de Salina Cruz (2024): rompeolas oeste, terminal de usos múltiples (muelle de 275 a 530 m, de 1 a 2 posiciones, calado de 10 a 12 m) y terminal especializada de contenedores (1.3 millones de TEU al año)",
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/883619/SALINA_CRUZ.pdf"
+  },
+  "jornada-salina-cruz": {
+   "fuente": "La Jornada, 27 de febrero de 2024: se inaugura el rompeolas oeste de Salina Cruz (1,600 m, 5,927 mdp)",
+   "url": "https://www.jornada.com.mx/noticia/2024/02/27/economia/rompeolas-de-salina-cruz-nueva-puerta-comercial-4999"
+  },
+  "semar-coatzacoalcos": {
+   "fuente": "SEMAR, ficha del puerto de Coatzacoalcos (2024): terminal de usos múltiples del cruce interoceánico (300 mil TEU al año, 494.28 mdp), vías férreas (357.5 mdp), acceso carretero sur y aduana (658 mdp)",
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/883617/COATZACOALCOS.pdf"
+  },
+  "semar-guaymas": {
+   "fuente": "ASIPONA Guaymas, presentación en la VI Conferencia Hemisférica (2024): modernización 2021–2024 en 13 obras (3,926 mdp), canal a −16 m y plan de expansión en la bahía de Guaymas–Empalme (de 12 a 36 millones de toneladas, 12 atraques)",
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/882820/1.17_ASIPONA_Presentaci_nVIConfHemisf__ASIPONA_GUAYMAS_.pdf"
+  },
+  "imparcial-guaymas": {
+   "fuente": "El Imparcial (prensa regional), 2 de febrero de 2026: primera fase de la expansión de Guaymas, 60 ha y muelle para 3 buques, 6,100 mdp iniciales en dragado y relleno",
+   "url": "https://www.elimparcial.com/son/sonora/2026/02/02/inversion-privada-de-130-mil-millones-de-pesos-impulsara-la-expansion-del-puerto-de-guaymas-y-su-papel-como-eje-logistico/"
+  },
+  "sct-veracruz": {
+   "fuente": "SCT, 23 de noviembre de 2018: concluye la obra gubernamental del Nuevo Puerto de Veracruz (rompeolas poniente de 4,245 m, 184 ha ganadas al mar); capacidad de 24 a 66 millones de toneladas con la primera etapa y más de 95 con la segunda",
+   "url": "https://www.gob.mx/sct/prensa/concluye-sct-obra-gubernamental-del-nuevo-puerto-de-veracruz"
+  },
+  "asf-veracruz-2023": {
+   "fuente": "ASF, auditoría 2023-0012 a la ASIPONA Veracruz: nueva aduana (1,513.1 mdp programados, de julio de 2011 a diciembre de 2024, de 40 a más de 100 puestos de revisión) y dragado de mantenimiento",
+   "url": "https://www.asf.gob.mx/Trans/Informes/IR2023c/Documentos/Auditorias/2023_0012_a.pdf"
+  },
+  "asf-veracruz-2014": {
+   "fuente": "ASF, auditoría 2014-0020 a la API Veracruz: el contrato de ICAVE paga 60.50 pesos por m² al mes y 445.48 pesos por TEU lleno",
+   "url": "https://www.asf.gob.mx/Trans/Informes/IR2014i/Documentos/Auditorias/2014_0020_a.pdf"
+  },
+  "asf-lazaro-2012": {
+   "fuente": "ASF, auditoría 2012-0018 a la API Lázaro Cárdenas: concurso de la segunda terminal de contenedores (convocatoria el 11 de febrero de 2011, fallo el 15 de diciembre, contrato el 31 de mayo de 2012 por 30 años; ofertas de 4,236.0 y 2,230.0 mdp; parte inicial de 70.0 mdp)",
+   "url": "https://www.asf.gob.mx/Trans/Informes/IR2012i/Documentos/Auditorias/2012_0018_a.pdf"
+  },
+  "asf-lazaro-2021": {
+   "fuente": "ASF, auditoría 2021-0003 a la ASIPONA Lázaro Cárdenas: de 21 contratos de cesión, 4 por concurso y 17 por adjudicación directa; lo que pagó cada cesionario en 2021",
+   "url": "https://www.asf.gob.mx/Trans/Informes/IR2021c/Documentos/Auditorias/2021_0003_a.pdf"
+  },
+  "asf-manzanillo-2021": {
+   "fuente": "ASF, auditoría 2021-0005 a la ASIPONA Manzanillo: 12 contratos de cesión; la segunda terminal de contenedores pagó 747.4 mdp (438.8 fijos y 308.6 variables) y la primera 446.3",
+   "url": "https://www.asf.gob.mx/Trans/Informes/IR2021c/Documentos/Auditorias/2021_0005_a.pdf"
+  },
+  "asf-progreso-2023": {
+   "fuente": "ASF, auditoría 2023-0008 a la ASIPONA Progreso: lo que pagó cada cesionario en 2023 (la terminal de contenedores 61.2 mdp, Pemex Logística 81.3)",
+   "url": "https://www.asf.gob.mx/Trans/Informes/IR2023a/Documentos/Auditorias/2023_0008_a.pdf"
+  },
+  "ley-puertos": {
+   "fuente": "Ley de Puertos (reforma del 7 de diciembre de 2020), artículos 23, 24, 51 y 53: concesiones y contratos de cesión parcial de derechos, por concurso público",
+   "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/65_071220.pdf"
+  },
+  "cuenta-publica": {
+   "fuente": "SHCP, Cuenta Pública 2018 y 2024, tomo VII: ingresos por venta de bienes y servicios de cada ASIPONA, y sus programas y proyectos de inversión pagados en 2024",
+   "url": "https://www.cuentapublica.hacienda.gob.mx/es/CP/TomoVII-2024"
+  },
+  "puertos-yucatan": {
+   "fuente": "Gobierno de Yucatán y ASIPONA Progreso, ampliación del puerto de altura: canal de −11.75 a −13.30 m, plataformas de 34 a 114 ha, 16 posiciones nuevas, 2025–2028",
+   "url": "https://www.puertosyucatan.com/ampli/1.%20INFO%20GENERAL.pdf"
+  },
+  "progreso-hoy": {
+   "fuente": "Progreso Hoy (prensa regional), octubre de 2026: la primera fase (canal) ejerció 1,630 mdp y el dragado de las plataformas empezó en noviembre de 2026",
+   "url": "https://progresohoy.com/noticias/diaz-mena-y-marina-revisan-avances-del-puerto-de-progreso-10192117/"
+  },
+  "semar-progreso": {
+   "fuente": "SEMAR, ficha del puerto de Progreso (2024): 12 posiciones de atraque, 2,360 m de muelle",
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/883618/PROGRESO.pdf"
+  },
+  "semar-tuxpan": {
+   "fuente": "SEMAR, ficha del puerto de Tuxpan (2024): libramiento de acceso de 2 a 4 carriles, 297.1 mdp, 2022–2024",
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/883621/TUXPAN.pdf"
+  },
+  "mbn-altamira": {
+   "fuente": "Mexico Business News (prensa especializada), 2026: la aduana de Altamira se moderniza con más de 1,500 mdp entre 2026 y 2027",
+   "url": "https://mexicobusiness.news/logistics/news/altamira-prepares-six-terminals-mexico-port-plan-advances"
+  },
+  "poresto-carmen": {
+   "fuente": "Por Esto (prensa regional), 20 de marzo de 2026: dragado del canal y escollera norte del puerto de Isla del Carmen, unos 1,000 mdp federales, desde noviembre de 2025, 18 meses",
+   "url": "https://www.poresto.com/campeche/2026/3/20/puerto-industrial-isla-del-carmen-recibe-inversion-de-mil-millones-para-modernizacion.html"
+  },
+  "semar-cruceros": {
+   "fuente": "SEMAR, Informe estadístico mensual de diciembre de 2023: cruceros y pasajeros por puerto (pág. 49) y vehículos por puerto (pág. 47)",
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/883922/12_Diciembre_2023.pdf"
+  },
+  "tarifas-veracruz": {
+   "fuente": "ASIPONA Veracruz, tarifas de infraestructura portuaria (2026): puerto fijo 39,247.38 pesos, 6.01 por unidad de arqueo bruto, atraque 8.47 a 14.23 por metro de eslora-hora, muellaje 8.06 a 11.18 por tonelada",
+   "url": "https://www.puertodeveracruz.com.mx/tarifas/tarifas-de-infraestructura-portuaria-para-embarcaciones-comerciales/"
+  },
+  "anam": {
+   "fuente": "ANAM, Informe mensual de diciembre de 2025: recaudación por aduana",
+   "url": "https://www.anam.gob.mx/wp-content/uploads/IM_12_2025-.pdf"
+  },
+  "juego": { "fuente": "Estimación del juego", "url": "" }
+ },
+ "reglas": {
+  "parteInversion": 0.264,
+  "parteInversionDato": "De lo que ingresan, las ASIPONA ponen 26.4 % en obra: en 2024 ocho de ellas (Manzanillo, Veracruz, Lázaro Cárdenas, Altamira, Ensenada, Progreso, Tuxpan y Coatzacoalcos) pagaron 3,398.5 mdp de inversión sobre 12,887.7 mdp de ingresos. Esa parte es la caja de los puertos.",
+  "tPorTeu": 6.4,
+  "tPorTeuDato": "6.4 toneladas por TEU: los 23.6 millones de toneladas en contenedores de Manzanillo (2024) entre sus 3.7 millones de TEU (2023). Estimación del juego.",
+  "añosLlenado": 5,
+  "añosLlenadoDato": "Una capacidad nueva se llena en 5 años, parejo. Estimación del juego: no hay dato publicado.",
+  "contrato": {
+   "pesosM2Mes": 60.5,
+   "pesosTeu": 445.48,
+   "pagoInicialMdp": 70,
+   "mesesConcurso": 15,
+   "parteDirecta": 0.526,
+   "años": 30,
+   "dato": "Una terminal cedida paga lo que el contrato de ICAVE en Veracruz: 60.50 pesos por m² al mes y 445.48 por TEU lleno (ASF, 2014; pesos de ese año), y 70 mdp al firmar, como la segunda terminal de Lázaro Cárdenas. Por concurso tarda 15 meses de la convocatoria al contrato (Lázaro Cárdenas, 2011–2012). Adjudicada directamente se firma ya, pero paga 52.6 %: la proporción entre la segunda oferta de aquel concurso (2,230 mdp) y la ganadora (4,236); esa proporción aplicada a una adjudicación directa es estimación del juego."
+  },
+  "fuentes": ["cuenta-publica", "asf-veracruz-2014", "asf-lazaro-2012", "semar-anierm", "juego"]
+ },
+ "ingresos": {
+  "dato": "Ingresos por venta de bienes y servicios de cada ASIPONA, en millones de pesos corrientes (Cuenta Pública). Entre 2018 y 2024 el juego va parejo de una cifra a la otra; después repite 2024. Acapulco no se consultó; La Paz y Ciudad del Carmen son administraciones estatales y no están en la Cuenta Pública federal.",
+  "fuentes": ["cuenta-publica"],
+  "porPuerto": {
+   "veracruz": [3501.1, 3084.9],
+   "manzanillo": [1720.7, 3448.4],
+   "lazaro-cardenas": [1789.7, 2312.6],
+   "altamira": [1678.8, 1843.6],
+   "coatzacoalcos": [418.1, 878.6],
+   "dos-bocas": [360.0, 475.0],
+   "ensenada": [246.7, 480.6],
+   "progreso": [255.3, 447.7],
+   "tampico": [282.2, 422.2],
+   "tuxpan": [358.3, 391.3],
+   "mazatlan": [228.7, 358.7],
+   "topolobampo": [553.3, 315.8],
+   "salina-cruz": [125.3, 215.0],
+   "guaymas": [259.8, 199.3],
+   "puerto-chiapas": [73.0, 38.6]
+  }
+ },
+ "puertos": {
+  "ensenada": {
+   "administra": "ASIPONA Ensenada",
+   "linea": "427,499 TEU y 4.29 millones de toneladas en 2025 (ASIPONA). En 2023 recibió 320 cruceros con 1,006,890 pasajeros.",
+   "aduana": { "punto": [-116.622, 31.861] },
+   "obras": [
+    {
+     "id": "ciaboga", "nombre": "Dársena de ciaboga y canales", "corto": "Ciaboga", "punto": [-116.63, 31.853],
+     "que": "Ampliar la dársena de ciaboga y los canales secundarios para recibir cruceros mayores.",
+     "publicoMdp": 600, "meses": 18, "mesesDato": "Sin plazo oficial: 18 meses es estimación del juego.",
+     "inicio": "2025-08-01", "fin": null,
+     "real": "Anunciada para agosto de 2025; a mediados de 2026 la ASIPONA solo reportaba acciones preparatorias.",
+     "fuentes": ["presidencia-2025", "juego"]
+    },
+    {
+     "id": "el-sauzal", "nombre": "Ampliación de El Sauzal", "corto": "El Sauzal", "punto": [-116.708, 31.893],
+     "que": "Llevar a El Sauzal los contenedores, los hidrocarburos y la pesca: ampliar sus escolleras y licitar terminales de contenedores.",
+     "publicoMdp": 4900, "meses": 36, "mesesDato": "Anunciada para 2025–2028.",
+     "inicio": null, "fin": null, "recaudacion": 0.85,
+     "real": "Condicionada a consulta y a estudios ambientales; en 2026 solo había estudios de preinversión. Su capacidad en TEU no se ha publicado, así que en el juego no cambia el comercio.",
+     "fuentes": ["presidencia-2025", "presidencia-2024"]
+    }
+   ]
+  },
+  "guaymas": {
+   "administra": "ASIPONA Guaymas",
+   "linea": "Canal de 5.2 km a −16 m, 83 ha y 15 km de vía interior (ASIPONA, 2024).",
+   "aduana": { "punto": [-110.868, 27.926] },
+   "obras": [
+    {
+     "id": "modernizacion", "nombre": "Modernización 2021–2024", "corto": "Modernización", "punto": [-110.8705, 27.921],
+     "que": "Trece obras: muelle 1, dragado a −16 m, tablestacado, patio, circuito ferroviario, almacén de minerales, muelle de cruceros y la carretera a Chihuahua.",
+     "publicoMdp": 3926, "meses": 36, "mesesDato": "De 2021 a 2024.",
+     "inicio": "2021-06-01", "fin": "2024-09-01",
+     "real": "Hecha entre 2021 y 2024. No se publicó cuánta carga más permite, así que en el juego no cambia el comercio.",
+     "fuentes": ["semar-guaymas"]
+    },
+    {
+     "id": "expansion", "nombre": "Expansión en la bahía, fase 1", "corto": "Expansión", "punto": [-110.845, 27.93],
+     "que": "Primera fase del puerto nuevo en la bahía de Guaymas–Empalme: 60 ha y un muelle de 1,100 m para 3 buques.",
+     "publicoMdp": 6100, "meses": 36, "mesesDato": "Sin plazo oficial: 36 meses es estimación del juego.",
+     "inicio": null, "fin": null, "requiere": "modernizacion",
+     "crece": { "granel": 0.5 },
+     "creceDato": "El plan completo lleva el puerto de 12 a 36 millones de toneladas con 12 atraques; esta fase da 3. El juego le cuenta una cuarta parte de ese aumento: +50 % de granel. Estimación.",
+     "real": "En proyecto. El monto viene de prensa regional.",
+     "fuentes": ["imparcial-guaymas", "semar-guaymas", "juego"]
+    }
+   ]
+  },
+  "topolobampo": {
+   "administra": "ASIPONA Topolobampo",
+   "linea": "Canal de 22 km, calado de 13.40 m, 11 posiciones en 9 muelles (ASIPONA). El plan federal le cuenta 84,862 mdp de inversión privada, sin desglose ni obra pública.",
+   "aduana": null,
+   "obras": []
+  },
+  "la-paz": {
+   "administra": "API de Baja California Sur (estatal)",
+   "linea": "Pichilingue: terminal de ferris a Mazatlán y Topolobampo. En 2023 recibió 24 cruceros con 36,527 pasajeros. Sin ampliaciones federales con cifras.",
+   "aduana": { "punto": [-110.325, 24.275] },
+   "obras": []
+  },
+  "mazatlan": {
+   "administra": "ASIPONA Mazatlán",
+   "linea": "Calado de 12.20 m, 1,300 m de muelles. En 2023 recibió 128 cruceros con 468,970 pasajeros y más de 150 mil autos. Sin ampliaciones con cifras desde 2018.",
+   "aduana": { "punto": [-106.4268, 23.1977] },
+   "obras": []
+  },
+  "manzanillo": {
+   "administra": "ASIPONA Manzanillo",
+   "linea": "3.7 millones de TEU en 2023 en 447.8 ha, con 10 % de áreas disponibles (SEMAR): el puerto de San Pedrito está lleno.",
+   "aduana": { "punto": [-104.288, 19.082] },
+   "contratos": "En 2021 tenía 12 contratos de cesión. La segunda terminal de contenedores pagó 747.4 mdp (438.8 fijos y 308.6 variables) y la primera 446.3 (ASF).",
+   "contratosFuentes": ["asf-manzanillo-2021"],
+   "obras": [
+    {
+     "id": "cuyutlan-dragado", "nombre": "Nuevo Puerto Manzanillo–Cuyutlán: dragado", "corto": "Cuyutlán · dragado", "punto": [-104.225, 19.022], "principal": true,
+     "que": "Dragar el vaso II de la laguna de Cuyutlán para el puerto nuevo: 1,880 ha frente a las 450 de San Pedrito, con aduana y conexión carretera y ferroviaria.",
+     "publicoMdp": 18748, "meses": 32, "mesesDato": "Del banderazo (23 de noviembre de 2024) a julio de 2027, la fecha anunciada.",
+     "inicio": "2024-11-23", "fin": null, "recaudacion": 1.2,
+     "real": "Banderazo el 23 de noviembre de 2024. La licitación del dragado se canceló en noviembre de 2025 y la SEMARNAT pidió otra manifestación ambiental; en noviembre de 2026 había un plantón de pescadores en la laguna.",
+     "fuentes": ["presidencia-2025", "presidencia-2024"]
+    },
+    {
+     "id": "cuyutlan-1", "nombre": "Cuyutlán, etapa 1: dos terminales", "corto": "Cuyutlán · etapa 1", "punto": [-104.2, 19.012],
+     "que": "Dos terminales de contenedores de 1,500 m de muelle y 100 ha cada una. Las construye quien gane el contrato.",
+     "publicoMdp": 0, "privadoMdp": 40885, "meses": 36, "mesesDato": "Sin plazo oficial: 36 meses es estimación del juego.",
+     "inicio": null, "fin": null, "requiere": "cuyutlan-dragado",
+     "terminal": { "ha": 200, "teu": 2520000 },
+     "creceDato": "La aduana del puerto nuevo se dimensiona para 10 millones de TEU al año, contra los 3.7 de 2023: 6.3 millones más entre cinco terminales. A estas dos les tocan 2.52 millones (reparto parejo, estimación del juego).",
+     "real": "Sin adjudicar.",
+     "fuentes": ["presidencia-2025", "presidencia-2024", "semar-anierm", "juego"]
+    },
+    {
+     "id": "cuyutlan-2", "nombre": "Cuyutlán, etapa 2: tres terminales", "corto": "Cuyutlán · etapa 2", "punto": [-104.178, 19.002],
+     "que": "Las otras tres terminales de 1,500 m de muelle y 100 ha.",
+     "publicoMdp": 0, "privadoMdp": 47582, "meses": 36, "mesesDato": "Sin plazo oficial: 36 meses es estimación del juego.",
+     "inicio": null, "fin": null, "requiere": "cuyutlan-1",
+     "terminal": { "ha": 300, "teu": 3780000 },
+     "creceDato": "Tres de las cinco terminales: 3.78 de los 6.3 millones de TEU nuevos (reparto parejo, estimación del juego).",
+     "real": "Sin adjudicar.",
+     "fuentes": ["presidencia-2025", "presidencia-2024", "juego"]
+    }
+   ]
+  },
+  "lazaro-cardenas": {
+   "administra": "ASIPONA Lázaro Cárdenas",
+   "linea": "Recibe buques de hasta 165 mil toneladas de desplazamiento. Movió 32 millones de toneladas en 2024.",
+   "aduana": { "punto": [-102.192, 17.953] },
+   "contratos": "De sus 21 contratos de cesión, 4 se dieron por concurso y 17 por adjudicación directa. En 2021 la segunda terminal de contenedores pagó 821.2 mdp (247.1 fijos y 574.1 variables) y la primera 287.6 (ASF).",
+   "contratosFuentes": ["asf-lazaro-2021", "asf-lazaro-2012"],
+   "obras": [
+    {
+     "id": "isla-palma", "nombre": "Isla de la Palma", "corto": "Isla de la Palma", "punto": [-102.158, 17.957], "principal": true,
+     "que": "Comprar la isla al estado y hacerla patios: 608.9 ha para terminales y almacenes.",
+     "publicoMdp": 4887, "meses": 36, "mesesDato": "Sin plazo oficial (iba a la mitad en julio de 2025): 36 meses es estimación del juego.",
+     "inicio": "2025-01-01", "fin": null, "recaudacion": 0.85,
+     "crece": { "contenedores": 0.25, "granel": 0.25, "general": 0.25 },
+     "creceDato": "El plan lleva la carga del puerto de 32 millones de toneladas (2024) a 40 (2029): +25 %.",
+     "real": "Al 50 % en julio de 2025.",
+     "fuentes": ["presidencia-2025", "presidencia-2024", "juego"]
+    },
+    {
+     "id": "aduana", "nombre": "Ampliación de la aduana", "corto": "Aduana", "punto": [-102.195, 17.951], "aduana": true,
+     "que": "Ampliar la aduana y su salida sur, y el patio fiscal.",
+     "publicoMdp": 363, "meses": 18, "mesesDato": "Sin plazo oficial: 18 meses es estimación del juego.",
+     "inicio": null, "fin": null,
+     "real": "Anunciada en el plan de 2025.",
+     "fuentes": ["presidencia-2025", "juego"]
+    }
+   ]
+  },
+  "acapulco": {
+   "administra": "ASIPONA Acapulco",
+   "linea": "Puerto de cruceros: 13 arribos y 22,516 pasajeros en 2025 (ASIPONA). El plan federal le da 386 mdp en muelles y malecón; su terminal de cruceros se concesionó en abril de 2026.",
+   "aduana": { "punto": [-99.902, 16.849] },
+   "obras": []
+  },
+  "salina-cruz": {
+   "administra": "ASIPONA Salina Cruz · Corredor Interoceánico",
+   "linea": "El puerto del Pacífico del Corredor Interoceánico. Antes de las obras: un muelle de 275 m y calado de 10 m.",
+   "aduana": { "punto": [-95.1901, 16.171] },
+   "obras": [
+    {
+     "id": "rompeolas", "nombre": "Rompeolas oeste", "corto": "Rompeolas", "punto": [-95.228, 16.157], "principal": true,
+     "que": "Un rompeolas de 1,600 m en 25 m de profundidad, que abriga el puerto petrolero y comercial.",
+     "publicoMdp": 5536, "meses": 36, "mesesDato": "Sin fecha de inicio publicada: 36 meses es estimación del juego.",
+     "inicio": "2021-02-01", "inicioDato": "estimado", "fin": "2024-02-26",
+     "real": "Inaugurado el 26 de febrero de 2024. La SEMAR lo da en 5,536 mdp; La Jornada, en 5,927.",
+     "fuentes": ["semar-salina-cruz", "jornada-salina-cruz", "juego"]
+    },
+    {
+     "id": "usos-multiples", "nombre": "Terminal de usos múltiples", "corto": "Usos múltiples", "punto": [-95.1969, 16.1715],
+     "que": "Alinear el muelle, ampliar la bocana y dragar 900,000 m³: el muelle pasa de 275 a 530 m, de 1 a 2 posiciones, y el calado de 10 a 12 m.",
+     "publicoMdp": 1370, "meses": 18, "mesesDato": "Obras programadas de 2023 a fin de 2024.",
+     "inicio": "2023-07-01", "fin": "2025-01-01",
+     "crece": { "contenedores": 1, "granel": 1, "general": 1 },
+     "creceDato": "De 1 a 2 posiciones de atraque: el doble de carga.",
+     "real": "La alineación de muelles estaba por concluir a fin de 2024.",
+     "fuentes": ["semar-salina-cruz", "presidencia-2024"]
+    },
+    {
+     "id": "tec", "nombre": "Terminal especializada de contenedores", "corto": "Contenedores", "punto": [-95.224, 16.166],
+     "que": "800 m de muelle, 2 posiciones y 22 m de calado, para buques de más de 18,000 TEU. El Estado pone la conectividad y el dragado; la terminal, quien gane el contrato.",
+     "publicoMdp": 1536, "privadoMdp": 14735, "meses": 24, "mesesDato": "Sin plazo oficial: 24 meses por parte es estimación del juego.",
+     "inicio": null, "fin": null, "requiere": "rompeolas",
+     "terminal": { "ha": 40, "haDato": "Sin superficie publicada: 40 ha es estimación del juego.", "teu": 1300000 },
+     "creceDato": "1.3 millones de TEU al año (SEMAR).",
+     "real": "Anunciada: se construirá cuando el tráfico del corredor llegue a 150 mil TEU al año.",
+     "fuentes": ["semar-salina-cruz", "presidencia-2024", "juego"]
+    }
+   ]
+  },
+  "puerto-chiapas": {
+   "administra": "ASIPONA Puerto Chiapas · Corredor Interoceánico",
+   "linea": "Calado de 10 m, muelle de contenedores de 250 m. Amplía sus escolleras contra el azolve; ni los metros ni el costo se han publicado.",
+   "aduana": null,
+   "obras": []
+  },
+  "altamira": {
+   "administra": "ASIPONA Altamira",
+   "linea": "Calado de 13.5 m; unos 0.9 millones de TEU en 2023. En 2023 exportó 429,317 autos.",
+   "aduana": { "punto": [-97.905, 22.478] },
+   "obras": [
+    {
+     "id": "aduana", "nombre": "Modernización de la aduana", "corto": "Aduana", "punto": [-97.9, 22.475], "aduana": true,
+     "que": "Modernizar la aduana del puerto.",
+     "publicoMdp": 1500, "meses": 18, "mesesDato": "De 2026 a 2027.",
+     "inicio": "2026-01-01", "fin": null,
+     "real": "Al 35 % a fines de 2025, según prensa especializada; el monto («más de 1,500 mdp») viene de ahí.",
+     "fuentes": ["mbn-altamira"]
+    }
+   ]
+  },
+  "tampico": {
+   "administra": "ASIPONA Tampico",
+   "linea": "Puerto fluvial: 22 km del río Pánuco. Sin ampliaciones con cifras desde 2018.",
+   "aduana": { "punto": [-97.853, 22.212] },
+   "obras": []
+  },
+  "tuxpan": {
+   "administra": "ASIPONA Tuxpan",
+   "linea": "60,419 TEU y 15.35 millones de toneladas en 2025, casi todo combustibles. Los ductos de Pemex limitan su calado.",
+   "aduana": { "punto": [-97.33, 20.955] },
+   "obras": [
+    {
+     "id": "libramiento", "nombre": "Libramiento de acceso", "corto": "Libramiento", "punto": [-97.345, 20.935],
+     "que": "Ampliar de 2 a 4 carriles el libramiento por el que entra la carga al puerto.",
+     "publicoMdp": 297.1, "meses": 24, "mesesDato": "De 2022 a 2024.",
+     "inicio": "2022-06-01", "fin": "2024-06-01",
+     "real": "Hecho entre 2022 y 2024. En el juego no cambia el comercio: la carga por carretera llega sola.",
+     "fuentes": ["semar-tuxpan"]
+    }
+   ]
+  },
+  "veracruz": {
+   "administra": "ASIPONA Veracruz",
+   "linea": "El Nuevo Puerto (Bahía Norte) se entregó el 23 de noviembre de 2018, una semana antes de que empiece la partida: llevó la capacidad de 24 a 66 millones de toneladas. Movió 1.1 millones de TEU en 2023.",
+   "aduana": { "punto": [-96.182, 19.222] },
+   "contratos": "El contrato de ICAVE (1995) paga 60.50 pesos por m² al mes por 41.4 ha y 445.48 por TEU lleno (ASF, 2014). En 2024 las cesiones dieron 1,607.6 de los 3,011.4 mdp de la ASIPONA.",
+   "contratosFuentes": ["asf-veracruz-2014", "cuenta-publica"],
+   "obras": [
+    {
+     "id": "rompeolas-oriente", "nombre": "Rompeolas oriente (segunda etapa)", "corto": "Rompeolas oriente", "punto": [-96.152, 19.245], "principal": true,
+     "que": "Más de 3,000 m de rompeolas que cierran la Bahía Norte por el oriente y abren la segunda etapa del puerto nuevo.",
+     "publicoMdp": 7750, "meses": 39, "mesesDato": "De septiembre de 2025 a diciembre de 2028, lo anunciado.",
+     "inicio": "2025-09-01", "fin": null, "recaudacion": 1.61,
+     "crece": { "contenedores": 0.44, "granel": 0.44, "general": 0.44 },
+     "creceDato": "La segunda etapa lleva la capacidad de 66 a más de 95 millones de toneladas: +44 %.",
+     "real": "En licitación en julio de 2025; hay un litigio por el arrecife La Gallega.",
+     "fuentes": ["presidencia-2025", "sct-veracruz"]
+    },
+    {
+     "id": "aduana", "nombre": "Módulos de exportación de la aduana", "corto": "Aduana", "punto": [-96.186, 19.226], "aduana": true,
+     "que": "Los módulos de exportación de la aduana nueva, que pasa de 40 a más de 100 puestos de revisión con rayos X y gamma.",
+     "publicoMdp": 1141, "meses": 16, "mesesDato": "De agosto de 2024 a diciembre de 2025.",
+     "inicio": "2024-08-01", "fin": "2025-12-01",
+     "real": "La aduana nueva completa (1,513.1 mdp) se construyó de 2011 a 2024 con dinero de la ASIPONA.",
+     "fuentes": ["presidencia-2025", "asf-veracruz-2023"]
+    }
+   ]
+  },
+  "coatzacoalcos": {
+   "administra": "ASIPONA Coatzacoalcos · Corredor Interoceánico",
+   "linea": "35.4 millones de toneladas en 2023, casi todo petróleo y petroquímica; 7,192 TEU en 2025. El puerto del Golfo del Corredor Interoceánico.",
+   "aduana": { "punto": [-94.4211, 18.1316] },
+   "obras": [
+    {
+     "id": "usos-multiples", "nombre": "Terminal de usos múltiples del cruce interoceánico", "corto": "Usos múltiples", "punto": [-94.417, 18.137], "principal": true,
+     "que": "La terminal de contenedores del cruce del istmo: 6.8 ha para 300 mil TEU al año.",
+     "publicoMdp": 494.28, "meses": 12, "mesesDato": "De 2024 al primer trimestre de 2025.",
+     "inicio": "2024-03-01", "fin": "2025-03-01",
+     "crece": {}, "agregaTeu": 300000,
+     "creceDato": "300 mil TEU al año (SEMAR).",
+     "real": "Cedida a Terminales del Istmo; operación prevista para el primer trimestre de 2025.",
+     "fuentes": ["semar-coatzacoalcos", "presidencia-2024"]
+    },
+    {
+     "id": "vias", "nombre": "Vías férreas a la terminal y a Pajaritos", "corto": "Vías", "punto": [-94.4, 18.127],
+     "que": "4.64 km de vía y un túnel, para que el tren del istmo entre a la terminal de contenedores y a la laguna de Pajaritos.",
+     "publicoMdp": 357.5, "meses": 18, "mesesDato": "Sin fecha de inicio publicada (iba al 91 % en enero de 2024): 18 meses es estimación del juego.",
+     "inicio": "2022-09-01", "inicioDato": "estimado", "fin": "2024-03-01",
+     "real": "Al 91 % en enero de 2024. En el juego no cambia el comercio: la estación del puerto ya existe en el tablero.",
+     "fuentes": ["semar-coatzacoalcos", "juego"]
+    },
+    {
+     "id": "aduana", "nombre": "Acceso carretero sur y aduana", "corto": "Aduana", "punto": [-94.423, 18.126], "aduana": true,
+     "que": "Un acceso carretero por el sur y la aduana nueva del puerto.",
+     "publicoMdp": 658, "meses": 18, "mesesDato": "De 2023 a 2024.",
+     "inicio": "2023-03-01", "fin": "2024-09-01",
+     "real": "Hecho entre 2023 y 2024.",
+     "fuentes": ["semar-coatzacoalcos"]
+    }
+   ]
+  },
+  "dos-bocas": {
+   "administra": "ASIPONA Dos Bocas · Corredor Interoceánico",
+   "linea": "Calado de 27 pies. Alarga sus escolleras (la norte de 1,100 a 2,600 m; la sur de 800 a 1,500) y construye un muelle de granel mineral de 434 m para la refinería; el costo oficial no se ha publicado.",
+   "aduana": { "punto": [-93.203, 18.43] },
+   "obras": []
+  },
+  "ciudad-del-carmen": {
+   "administra": "API de Campeche (estatal)",
+   "linea": "La base de abasto de las plataformas de la Sonda de Campeche.",
+   "aduana": { "punto": [-91.838, 18.648] },
+   "obras": [
+    {
+     "id": "dragado", "nombre": "Dragado del canal y escollera norte", "corto": "Dragado", "punto": [-91.85, 18.652],
+     "que": "Dragar los 11.6 km del canal de acceso y corregir la escollera norte.",
+     "publicoMdp": 1000, "meses": 18, "mesesDato": "Desde noviembre de 2025, 18 meses.",
+     "inicio": "2025-11-01", "fin": null,
+     "real": "Cerca del 20 % en agosto de 2026. El monto («unos 1,000 mdp») viene de prensa regional; la SEMAR confirma la obra. En el juego no cambia el comercio.",
+     "fuentes": ["poresto-carmen", "presidencia-2025"]
+    }
+   ]
+  },
+  "progreso": {
+   "administra": "ASIPONA Progreso",
+   "linea": "El puerto de altura está al final de un viaducto de 6.5 km mar adentro: 12 posiciones, 2,360 m de muelle, calado oficial de 9.75 m. En 2023 recibió 75 cruceros con 261,003 pasajeros.",
+   "aduana": { "punto": [-89.67, 21.3332] },
+   "contratos": "En 2023 la terminal de contenedores pagó 61.2 mdp (40.4 fijos y 20.8 variables) y Pemex Logística 81.3, todo fijo (ASF).",
+   "contratosFuentes": ["asf-progreso-2023"],
+   "obras": [
+    {
+     "id": "canal", "nombre": "Fase 1: canal de navegación", "corto": "Canal", "punto": [-89.685, 21.358],
+     "que": "Dragar el canal de −11.75 a −13.30 m, ensancharlo de 150 a 180 m y alargarlo de 7.4 a 8.1 km.",
+     "publicoMdp": 1630, "meses": 17, "mesesDato": "De enero de 2025 a junio de 2026.",
+     "inicio": "2025-01-11", "fin": "2026-06-15",
+     "real": "La pagó el gobierno de Yucatán: 1,500 mdp anunciados y 1,630 ejercidos, según prensa regional. Concluida en junio de 2026.",
+     "fuentes": ["puertos-yucatan", "presidencia-2025", "progreso-hoy"]
+    },
+    {
+     "id": "plataformas", "nombre": "Fase 3: plataformas", "corto": "Plataformas", "punto": [-89.676, 21.342], "principal": true,
+     "que": "Dos plataformas de 40 ha (de 34 a 114 ha), 16 posiciones de atraque nuevas, 4,500 m de muelle y barreras contra el oleaje.",
+     "publicoMdp": 9200, "meses": 36, "mesesDato": "De 2025 a 2028, lo anunciado.",
+     "inicio": "2026-11-01", "fin": null, "requiere": "canal", "recaudacion": 0.57,
+     "crece": { "contenedores": 1.33, "granel": 1.33, "general": 1.33 },
+     "creceDato": "16 posiciones de atraque nuevas sobre las 12 que tiene: +133 %. Que la carga crezca como los atraques es estimación del juego.",
+     "real": "El dragado empezó en noviembre de 2026.",
+     "fuentes": ["puertos-yucatan", "presidencia-2025", "semar-progreso", "progreso-hoy", "juego"]
+    }
+   ]
+  }
+ }
+}

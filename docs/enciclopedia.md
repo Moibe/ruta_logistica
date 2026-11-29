@@ -356,6 +356,122 @@ Guaymas, La Paz, Mazatlán, Manzanillo, Lázaro Cárdenas, Acapulco, Salina Cruz
 Veracruz). En el mapa son un solo lugar: la etiqueta es la del puerto y su ficha muestra la
 población de la ciudad.
 
+### Los puertos por dentro
+
+Cada puerto del tablero se abre por dentro, como un polo: clic en el puerto, y en su ficha, «Entrar al puerto ›» (`/mexico/puerto/<id>`). Adentro, el reloj y el dinero siguen corriendo. Lo que el Estado decide ahí son sus **obras**, sus **contratos** y, a la vista, su **aduana**. Los datos están en `src/lib/domain/datos/puertos-interior.json` (corte: 2026-11-28) y las reglas en `src/lib/domain/puertosInterior.ts`.
+
+**El dibujo.** Todo lo que se ve es OpenStreetMap (ODbL): la costa cerrada contra el marco de la vista, lagunas y dársenas, muelles, rompeolas y escolleras, recinto portuario y zonas industriales, calles, vías, edificios de más de 1,500 m², tanques y grúas. Lo genera `scripts/puertos/gen-interior.mjs` desde el extracto de Geofabrik, en metros alrededor del centro del puerto (`static/data/puertos/<id>.json`). El centro y el tamaño de cada vista están en `scripts/puertos/vistas.json`. Las obras del juego se marcan con un círculo numerado **en un lugar aproximado**: ninguna fuente da su polígono.
+
+**Las obras.** Son ampliaciones reales, hechas, en curso o anunciadas desde 2018, con su costo y su plazo oficiales. Se construyen con cuadrillas como toda obra del Estado: cuatro cuadrillas son el costo y el plazo del gobierno; con menos sale más barato y más lento. Hay 22 obras en 11 puertos; su parte pública suma 71,993.9 mdp.
+
+| Puerto | Obra | Pública (mdp) | Privada (mdp) | Meses | Suma al comercio | En la realidad |
+|---|---|---|---|---|---|---|
+| Ensenada | Dársena de ciaboga y canales | 600 | — | 18 | — | En obra o anunciada (2025) |
+| Ensenada | Ampliación de El Sauzal | 4,900 | — | 36 | — | Anunciada o en proyecto |
+| Guaymas | Modernización 2021–2024 | 3,926 | — | 36 | — | Hecha (2024) |
+| Guaymas | Expansión en la bahía, fase 1 | 6,100 | — | 36 | +1.33 Mt | Anunciada o en proyecto |
+| Manzanillo | Nuevo Puerto Manzanillo–Cuyutlán: dragado | 18,748 | — | 32 | — | En obra o anunciada (2024) |
+| Manzanillo | Cuyutlán, etapa 1: dos terminales | — | 40,885 | 36 | +16.13 Mt | Anunciada o en proyecto |
+| Manzanillo | Cuyutlán, etapa 2: tres terminales | — | 47,582 | 36 | +24.19 Mt | Anunciada o en proyecto |
+| Lázaro Cárdenas | Isla de la Palma | 4,887 | — | 36 | +6.53 Mt | En obra o anunciada (2025) |
+| Lázaro Cárdenas | Ampliación de la aduana | 363 | — | 18 | — | Anunciada o en proyecto |
+| Salina Cruz | Rompeolas oeste | 5,536 | — | 36 | — | Hecha (2024) |
+| Salina Cruz | Terminal de usos múltiples | 1,370 | — | 18 | +0.1 Mt | Hecha (2025) |
+| Salina Cruz | Terminal especializada de contenedores | 1,536 | 14,735 | 24 | +8.32 Mt | Anunciada o en proyecto |
+| Altamira | Modernización de la aduana | 1,500 | — | 18 | — | En obra o anunciada (2026) |
+| Tuxpan | Libramiento de acceso | 297.1 | — | 24 | — | Hecha (2024) |
+| Veracruz | Rompeolas oriente (segunda etapa) | 7,750 | — | 39 | +11.4 Mt | En obra o anunciada (2025) |
+| Veracruz | Módulos de exportación de la aduana | 1,141 | — | 16 | — | Hecha (2025) |
+| Coatzacoalcos | Terminal de usos múltiples del cruce interoceánico | 494.3 | — | 12 | +1.92 Mt | Hecha (2025) |
+| Coatzacoalcos | Vías férreas a la terminal y a Pajaritos | 357.5 | — | 18 | — | Hecha (2024) |
+| Coatzacoalcos | Acceso carretero sur y aduana | 658 | — | 18 | — | Hecha (2024) |
+| Ciudad del Carmen | Dragado del canal y escollera norte | 1,000 | — | 18 | — | En obra o anunciada (2025) |
+| Progreso | Fase 1: canal de navegación | 1,630 | — | 17 | — | Hecha (2026) |
+| Progreso | Fase 3: plataformas | 9,200 | — | 36 | +5.83 Mt | En obra o anunciada (2026) |
+
+- Donde el plazo no es oficial, el juego pone 18, 24 o 36 meses y lo dice en la ficha de la obra.
+- Una obra que **requiere** otra no se puede empezar antes: las terminales de Cuyutlán después del dragado, las plataformas de Progreso después del canal, la terminal de contenedores de Salina Cruz después del rompeolas, la expansión de Guaymas después de su modernización.
+- Sin obras con cifras publicadas: Topolobampo, La Paz, Mazatlán, Acapulco, Puerto Chiapas, Tampico, Dos Bocas. Se pueden abrir y ver, pero no tienen nada que construir.
+- El Nuevo Puerto de Veracruz (Bahía Norte) no está en la lista: su obra pública se entregó el 23 de noviembre de 2018, una semana antes de que empiece la partida.
+
+**Cuánto crece el comercio.** Una obra con capacidad publicada suma toneladas al año al comercio del puerto, por tipo de carga. Una capacidad nueva se llena en 5 años, parejo. Estimación del juego: no hay dato publicado. Las toneladas nuevas se reparten entre exportación e importación como el comercio que el puerto ya tiene de ese tipo (mitad y mitad donde no tiene), y su carga por tren crece en la misma proporción. 6.4 toneladas por TEU: los 23.6 millones de toneladas en contenedores de Manzanillo (2024) entre sus 3.7 millones de TEU (2023). Estimación del juego. Una obra sin capacidad publicada (un dragado, un rompeolas, un libramiento) no cambia el comercio: el juego no le inventa una cifra.
+
+**La caja de los puertos.** Las obras no se pagan del presupuesto ferroviario sino de una caja propia, como la CFE y Pemex. De lo que ingresan, las ASIPONA ponen 26.4 % en obra: en 2024 ocho de ellas (Manzanillo, Veracruz, Lázaro Cárdenas, Altamira, Ensenada, Progreso, Tuxpan y Coatzacoalcos) pagaron 3,398.5 mdp de inversión sobre 12,887.7 mdp de ingresos. Esa parte es la caja de los puertos. Ingresos por venta de bienes y servicios de cada ASIPONA, en millones de pesos corrientes (Cuenta Pública). Entre 2018 y 2024 el juego va parejo de una cifra a la otra; después repite 2024. Acapulco no se consultó; La Paz y Ciudad del Carmen son administraciones estatales y no están en la Cuenta Pública federal.
+
+| Puerto | Ingresos 2018 (mdp) | Ingresos 2024 (mdp) |
+|---|---|---|
+| Veracruz | 3,501.1 | 3,084.9 |
+| Manzanillo | 1,720.7 | 3,448.4 |
+| Lázaro Cárdenas | 1,789.7 | 2,312.6 |
+| Altamira | 1,678.8 | 1,843.6 |
+| Coatzacoalcos | 418.1 | 878.6 |
+| Dos Bocas | 360 | 475 |
+| Ensenada | 246.7 | 480.6 |
+| Progreso | 255.3 | 447.7 |
+| Tampico | 282.2 | 422.2 |
+| Tuxpan | 358.3 | 391.3 |
+| Mazatlán | 228.7 | 358.7 |
+| Topolobampo | 553.3 | 315.8 |
+| Salina Cruz | 125.3 | 215 |
+| Guaymas | 259.8 | 199.3 |
+| Puerto Chiapas | 73 | 38.6 |
+| **Total** | **11,851** | **14,912.3** |
+
+Con eso, a la caja le llegan unos 261 mdp al mes en 2018 y 328 en 2024. Lo que una obra suma al comercio de un puerto suma a su ingreso 124 pesos por tonelada: los ingresos de 2024 de las 15 administraciones (14,912.3 mdp) entre el comercio por mar de sus puertos ese año (119.8 millones de toneladas, sin petróleo). Es estimación del juego: un promedio del país, no la tarifa de cada puerto. A eso se le suma lo que pagan sus contratos.
+
+**Los contratos.** La administración del puerto tiene la concesión y cede sus terminales a operadores con contratos de cesión parcial de derechos (Ley de Puertos, artículos 23, 24, 51 y 53). En el juego, una obra que termina en una terminal espera contrato cuando su parte pública está hecha, y hay dos maneras de darlo:
+
+- **Concurso público:** se firma en 15 meses y paga completo.
+- **Adjudicación directa:** se firma el mismo día y paga 52.6 %.
+
+Una terminal cedida paga lo que el contrato de ICAVE en Veracruz: 60.50 pesos por m² al mes y 445.48 por TEU lleno (ASF, 2014; pesos de ese año), y 70 mdp al firmar, como la segunda terminal de Lázaro Cárdenas. Por concurso tarda 15 meses de la convocatoria al contrato (Lázaro Cárdenas, 2011–2012). Adjudicada directamente se firma ya, pero paga 52.6 %: la proporción entre la segunda oferta de aquel concurso (2,230 mdp) y la ganadora (4,236); esa proporción aplicada a una adjudicación directa es estimación del juego. El operador construye la terminal con su dinero, en el plazo de la obra; la parte fija se paga desde la firma y la variable conforme la terminal se llena. El contrato no se puede deshacer.
+
+| Puerto | Terminal | ha | Millones de TEU | Fija por concurso (mdp/año) | Variable llena (mdp/año) | Fija directa | Variable directa |
+|---|---|---|---|---|---|---|---|
+| Manzanillo | Cuyutlán, etapa 1: dos terminales | 200 | 2.52 | 1,452 | 1,122.6 | 763.8 | 590.5 |
+| Manzanillo | Cuyutlán, etapa 2: tres terminales | 300 | 3.78 | 2,178 | 1,683.9 | 1,145.6 | 885.7 |
+| Salina Cruz | Terminal especializada de contenedores | 40 | 1.3 | 290.4 | 579.1 | 152.8 | 304.6 |
+
+Como referencia real: en 2021 la segunda terminal de contenedores de Manzanillo pagó 747.4 mdp y la de Lázaro Cárdenas 821.2 (ASF). En Lázaro Cárdenas, de 21 contratos, 4 se dieron por concurso y 17 por adjudicación directa.
+
+**La aduana.** Cada puerto muestra su aduana con la recaudación de 2025 (ANAM) y el valor de sus operaciones. La recaudación va a la Tesorería, no a la caja de los puertos. Donde la Presidencia publicó cuánto espera que suba con el plan del puerto (Manzanillo +120 %, Veracruz +161 %, Lázaro Cárdenas y Ensenada +85 %, Progreso +57 %), el juego lo cuenta cuando la obra principal de ese plan entra en servicio. Las obras de aduana (Veracruz, Lázaro Cárdenas, Altamira, Coatzacoalcos) se construyen como las demás; no hay dato publicado de cuánto aceleran el despacho, así que no cambian el comercio.
+
+**En el modo Realidad** cada obra se muestra como estaba en la fecha elegida, por sus fechas reales de inicio y de término; una obra en curso sin fecha de término avanza a su plazo oficial y no pasa de 95 %. Los contratos no se muestran: las terminales nuevas no se han adjudicado.
+
+**Lo que no entra todavía.**
+- Servicios a los barcos (combustible, remolque, pilotaje). No hay dato público de quién vende combustible marino ni cuánto; el remolque y el pilotaje los cobran privados y pilotos, no el puerto.
+- Las obras solo privadas (las ampliaciones de Contecon, APM Terminals, Hutchison, las terminales de gas de Guaymas y Topolobampo): el Estado no las decide.
+- Dos Bocas y Puerto Chiapas alargan sus escolleras, pero el costo oficial no se ha publicado.
+- Cruceros y autos por puerto: las cifras de la SEMAR están en la ficha de cada puerto, sin efecto en el juego.
+
+**Fuentes.**
+- Presidencia, versión estenográfica de la conferencia del 23 de julio de 2025: plan de modernización de puertos 2025–2030 (55,179 mdp públicos y 241,051 privados), con las obras y montos por puerto: <https://www.gob.mx/presidencia/es/articulos/version-estenografica-conferencia-de-prensa-de-la-presidenta-claudia-sheinbaum-pardo-del-23-de-julio-de-2025>
+- Presidencia, versión estenográfica de la conferencia del 5 de diciembre de 2024: inversión de 32,875.24 mdp en seis puertos, capacidades antes y después y aumento esperado de la recaudación aduanera: <https://www.gob.mx/presidencia/es/articulos/version-estenografica-conferencia-de-prensa-de-la-presidenta-claudia-sheinbaum-pardo-del-5-de-diciembre-de-2024>
+- SEMAR, presentación del Sistema Portuario Nacional (2024): TEU por puerto en 2023, recintos y áreas disponibles: <https://www.gob.mx/cms/uploads/attachment/file/908224/SPN_ANIERM.pdf>
+- SEMAR, ficha del puerto de Salina Cruz (2024): rompeolas oeste, terminal de usos múltiples (muelle de 275 a 530 m, de 1 a 2 posiciones, calado de 10 a 12 m) y terminal especializada de contenedores (1.3 millones de TEU al año): <https://www.gob.mx/cms/uploads/attachment/file/883619/SALINA_CRUZ.pdf>
+- La Jornada, 27 de febrero de 2024: se inaugura el rompeolas oeste de Salina Cruz (1,600 m, 5,927 mdp): <https://www.jornada.com.mx/noticia/2024/02/27/economia/rompeolas-de-salina-cruz-nueva-puerta-comercial-4999>
+- SEMAR, ficha del puerto de Coatzacoalcos (2024): terminal de usos múltiples del cruce interoceánico (300 mil TEU al año, 494.28 mdp), vías férreas (357.5 mdp), acceso carretero sur y aduana (658 mdp): <https://www.gob.mx/cms/uploads/attachment/file/883617/COATZACOALCOS.pdf>
+- ASIPONA Guaymas, presentación en la VI Conferencia Hemisférica (2024): modernización 2021–2024 en 13 obras (3,926 mdp), canal a −16 m y plan de expansión en la bahía de Guaymas–Empalme (de 12 a 36 millones de toneladas, 12 atraques): <https://www.gob.mx/cms/uploads/attachment/file/882820/1.17_ASIPONA_Presentaci_nVIConfHemisf__ASIPONA_GUAYMAS_.pdf>
+- El Imparcial (prensa regional), 2 de febrero de 2026: primera fase de la expansión de Guaymas, 60 ha y muelle para 3 buques, 6,100 mdp iniciales en dragado y relleno: <https://www.elimparcial.com/son/sonora/2026/02/02/inversion-privada-de-130-mil-millones-de-pesos-impulsara-la-expansion-del-puerto-de-guaymas-y-su-papel-como-eje-logistico/>
+- SCT, 23 de noviembre de 2018: concluye la obra gubernamental del Nuevo Puerto de Veracruz (rompeolas poniente de 4,245 m, 184 ha ganadas al mar); capacidad de 24 a 66 millones de toneladas con la primera etapa y más de 95 con la segunda: <https://www.gob.mx/sct/prensa/concluye-sct-obra-gubernamental-del-nuevo-puerto-de-veracruz>
+- ASF, auditoría 2023-0012 a la ASIPONA Veracruz: nueva aduana (1,513.1 mdp programados, de julio de 2011 a diciembre de 2024, de 40 a más de 100 puestos de revisión) y dragado de mantenimiento: <https://www.asf.gob.mx/Trans/Informes/IR2023c/Documentos/Auditorias/2023_0012_a.pdf>
+- ASF, auditoría 2014-0020 a la API Veracruz: el contrato de ICAVE paga 60.50 pesos por m² al mes y 445.48 pesos por TEU lleno: <https://www.asf.gob.mx/Trans/Informes/IR2014i/Documentos/Auditorias/2014_0020_a.pdf>
+- ASF, auditoría 2012-0018 a la API Lázaro Cárdenas: concurso de la segunda terminal de contenedores (convocatoria el 11 de febrero de 2011, fallo el 15 de diciembre, contrato el 31 de mayo de 2012 por 30 años; ofertas de 4,236.0 y 2,230.0 mdp; parte inicial de 70.0 mdp): <https://www.asf.gob.mx/Trans/Informes/IR2012i/Documentos/Auditorias/2012_0018_a.pdf>
+- ASF, auditoría 2021-0003 a la ASIPONA Lázaro Cárdenas: de 21 contratos de cesión, 4 por concurso y 17 por adjudicación directa; lo que pagó cada cesionario en 2021: <https://www.asf.gob.mx/Trans/Informes/IR2021c/Documentos/Auditorias/2021_0003_a.pdf>
+- ASF, auditoría 2021-0005 a la ASIPONA Manzanillo: 12 contratos de cesión; la segunda terminal de contenedores pagó 747.4 mdp (438.8 fijos y 308.6 variables) y la primera 446.3: <https://www.asf.gob.mx/Trans/Informes/IR2021c/Documentos/Auditorias/2021_0005_a.pdf>
+- ASF, auditoría 2023-0008 a la ASIPONA Progreso: lo que pagó cada cesionario en 2023 (la terminal de contenedores 61.2 mdp, Pemex Logística 81.3): <https://www.asf.gob.mx/Trans/Informes/IR2023a/Documentos/Auditorias/2023_0008_a.pdf>
+- Ley de Puertos (reforma del 7 de diciembre de 2020), artículos 23, 24, 51 y 53: concesiones y contratos de cesión parcial de derechos, por concurso público: <https://www.diputados.gob.mx/LeyesBiblio/pdf/65_071220.pdf>
+- SHCP, Cuenta Pública 2018 y 2024, tomo VII: ingresos por venta de bienes y servicios de cada ASIPONA, y sus programas y proyectos de inversión pagados en 2024: <https://www.cuentapublica.hacienda.gob.mx/es/CP/TomoVII-2024>
+- Gobierno de Yucatán y ASIPONA Progreso, ampliación del puerto de altura: canal de −11.75 a −13.30 m, plataformas de 34 a 114 ha, 16 posiciones nuevas, 2025–2028: <https://www.puertosyucatan.com/ampli/1.%20INFO%20GENERAL.pdf>
+- Progreso Hoy (prensa regional), octubre de 2026: la primera fase (canal) ejerció 1,630 mdp y el dragado de las plataformas empezó en noviembre de 2026: <https://progresohoy.com/noticias/diaz-mena-y-marina-revisan-avances-del-puerto-de-progreso-10192117/>
+- SEMAR, ficha del puerto de Progreso (2024): 12 posiciones de atraque, 2,360 m de muelle: <https://www.gob.mx/cms/uploads/attachment/file/883618/PROGRESO.pdf>
+- SEMAR, ficha del puerto de Tuxpan (2024): libramiento de acceso de 2 a 4 carriles, 297.1 mdp, 2022–2024: <https://www.gob.mx/cms/uploads/attachment/file/883621/TUXPAN.pdf>
+- Mexico Business News (prensa especializada), 2026: la aduana de Altamira se moderniza con más de 1,500 mdp entre 2026 y 2027: <https://mexicobusiness.news/logistics/news/altamira-prepares-six-terminals-mexico-port-plan-advances>
+- Por Esto (prensa regional), 20 de marzo de 2026: dragado del canal y escollera norte del puerto de Isla del Carmen, unos 1,000 mdp federales, desde noviembre de 2025, 18 meses: <https://www.poresto.com/campeche/2026/3/20/puerto-industrial-isla-del-carmen-recibe-inversion-de-mil-millones-para-modernizacion.html>
+- SEMAR, Informe estadístico mensual de diciembre de 2023: cruceros y pasajeros por puerto (pág. 49) y vehículos por puerto (pág. 47): <https://www.gob.mx/cms/uploads/attachment/file/883922/12_Diciembre_2023.pdf>
+- ASIPONA Veracruz, tarifas de infraestructura portuaria (2026): puerto fijo 39,247.38 pesos, 6.01 por unidad de arqueo bruto, atraque 8.47 a 14.23 por metro de eslora-hora, muellaje 8.06 a 11.18 por tonelada: <https://www.puertodeveracruz.com.mx/tarifas/tarifas-de-infraestructura-portuaria-para-embarcaciones-comerciales/>
+- ANAM, Informe mensual de diciembre de 2025: recaudación por aduana: <https://www.anam.gob.mx/wp-content/uploads/IM_12_2025-.pdf>
+
 ### Aeropuertos de carga
 
 No todos los aeropuertos son de carga: casi todos llevan algo en la bodega de los aviones de

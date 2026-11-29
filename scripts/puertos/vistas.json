@@ -1,0 +1,11 @@
+{
+ "salina-cruz": { "lon": -95.21, "lat": 16.168, "media": 5000 },
+ "ensenada": { "lon": -116.665, "lat": 31.872, "media": 5200 },
+ "manzanillo": { "lon": -104.25, "lat": 19.04, "media": 11500, "consultaKm": 13 },
+ "veracruz": { "lon": -96.16, "lat": 19.22, "media": 5500 },
+ "altamira": { "lon": -97.87, "lat": 22.48, "media": 5500 },
+ "tampico": { "lon": -97.82, "lat": 22.235, "media": 4800 },
+ "tuxpan": { "lon": -97.31, "lat": 20.955, "media": 5000 },
+ "ciudad-del-carmen": { "lon": -91.82, "lat": 18.665, "media": 5000 },
+ "progreso": { "lon": -89.665, "lat": 21.315, "media": 5500 }
+}

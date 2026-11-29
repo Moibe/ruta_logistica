@@ -159,6 +159,23 @@ import {
 } from '$lib/domain/combustoleo';
 import { PARTE_ARMADORAS, PLANTAS_INSUMO, PLANTA_INSUMO, parteAutomatica, MEMORIA_DIAS, RESERVA_DIAS, salidaPlanta, insumosAño, ARMADORAS, DIAS_EN_PATIO as DIAS_PATIO_CADENA, FLUJO, FLUJOS, FLUJOS_DEL_ESTADO, autosAño, toneladasAño } from '$lib/domain/cadenas';
 
+import {
+  aduanaDelPuerto,
+  avanzarPuerto,
+  cajaPuertosMes,
+  cederTerminal,
+  comercioCon,
+  faseObraPuerto,
+  obraPuerto,
+  presupuestoObraPuerto,
+  puertoNuevo,
+  puertoReal,
+  PUERTOS_INTERIOR,
+  ZONA_ADUANA,
+  type EstadoPuerto,
+  type ModoContrato,
+} from '$lib/domain/puertosInterior';
+
 const SITIOS_POR_CLAVE = new Map(SITIOS.map((s) => [s.clave, s]));
 
 /** Tonnes moved, in all, by year, by port and by kind of cargo. */
@@ -255,6 +272,15 @@ class Simulacion {
   cajaPemexMes = $state(0);
   /** Every Pemex work of the catalog, by id: phase, progress, payments. */
   obrasPemex = $state.raw<Map<string, ObraViaEstado>>(new Map(OBRAS_PEMEX.map((o) => [o.id, obraViaNueva(o.id)])));
+  /**
+   * The ports from inside (`puertosInterior.ts`): each port's works and
+   * contracts. Their own till: the works' share of what the port
+   * administrations take in, and what the contracts pay.
+   */
+  puertos = $state.raw<Map<string, EstadoPuerto>>(new Map(PUERTOS_INTERIOR.map((id) => [id, puertoNuevo(id)])));
+  dineroPuertos = $state(0);
+  /** What reached the ports' till this month. */
+  cajaPuertosMes = $state(0);
   /** Deer Park is all Pemex's (Shell's half bought): what it makes counts for the country. */
   deerParkPropia = $state(false);
   /** What the refineries run and make with the works as they stand. Recomputed once a game day and when a work ends. */
@@ -445,6 +471,7 @@ class Simulacion {
     obrasVia: Map<string, ObraViaEstado>;
     obrasEnergia: Map<string, ObraViaEstado>;
     obrasPemex: Map<string, ObraViaEstado>;
+    puertos: Map<string, EstadoPuerto>;
     deerParkPropia: boolean;
     trenes: Tren[];
     barcos: Barco[];
@@ -666,6 +693,7 @@ class Simulacion {
       obrasVia: this.obrasVia,
       obrasEnergia: this.obrasEnergia,
       obrasPemex: this.obrasPemex,
+      puertos: this.puertos,
       deerParkPropia: this.deerParkPropia,
       trenes: this.trenes,
       barcos: this.barcos,
@@ -703,6 +731,8 @@ class Simulacion {
     // Pemex's works too; the map and the bar read the refineries' real runs from `petroleo.ts`.
     this.obrasPemex = new Map(OBRAS_PEMEX.map((o) => [o.id, { ...obraViaNueva(o.id), fase: fase(o.id), avance: real.get(o.id)!.avance ?? 0 }]));
     this.deerParkPropia = this.horas >= HORAS_COMPRA_DEER_PARK;
+    // The ports' works by their real dates.
+    this.puertos = new Map(PUERTOS_INTERIOR.map((id) => [id, puertoReal(id, this.horas)]));
     // The polos too: built or not. How full they are isn't published, so they stay at 0 % (no demand, no jobs counted).
     // One built by fronts shows them at the real progress; a rail spur to it hasn't been reported.
     this.obras = new Map(
@@ -734,6 +764,7 @@ class Simulacion {
     this.obrasVia = j.obrasVia;
     this.obrasEnergia = j.obrasEnergia;
     this.obrasPemex = j.obrasPemex;
+    this.puertos = j.puertos;
     this.deerParkPropia = j.deerParkPropia;
     this.trenes = j.trenes;
     this.barcos = j.barcos;
@@ -804,6 +835,7 @@ class Simulacion {
     for (const o of this.obrasVia.values()) n += personasEnObraVia(o);
     for (const o of this.obrasEnergia.values()) n += personasEnObraVia(o);
     for (const o of this.obrasPemex.values()) n += personasEnObraVia(o);
+    for (const e of this.puertos.values()) for (const o of Object.values(e)) n += personasEnObraVia(o.publica);
     return n;
   }
 
@@ -850,8 +882,12 @@ class Simulacion {
     let cajaCfe = this.dineroCfe;
     let cajaPemex = this.dineroPemex;
     let pemexMes = 0;
+    let cajaPuertos = this.dineroPuertos;
+    // The ports' month, at today's trade and contracts.
+    const puertosMes = cajaPuertosMes(this.puertos, this.horas);
     let ultima: Mensualidad | null = null;
     while (this.#mesesCobrados <= mes) {
+      cajaPuertos += puertosMes;
       pemexMes = cajaPemexDelMes(this.#mesesCobrados);
       ultima = mensualidad(this.#mesesCobrados++);
       caja += ultima.total;
@@ -862,6 +898,8 @@ class Simulacion {
     this.dineroCfe = cajaCfe;
     this.dineroPemex = cajaPemex;
     this.cajaPemexMes = pemexMes;
+    this.dineroPuertos = cajaPuertos;
+    this.cajaPuertosMes = puertosMes;
     this.ultimaMensualidad = ultima;
   }
 
@@ -1055,8 +1093,81 @@ class Simulacion {
       this.#actualizarEnergia(true);
     }
 
+    // The ports' works, from the ports' own till.
+    const cajaPuertos = { mdp: this.dineroPuertos };
+    let puertosCambian = false;
+    for (const [id, e] of this.puertos) if (avanzarPuerto(id, e, horas, cajaPuertos, this.horas)) puertosCambian = true;
+    if (cajaPuertos.mdp !== this.dineroPuertos) this.dineroPuertos = cajaPuertos.mdp;
+    if (puertosCambian) this.puertos = new Map(this.puertos);
+
     if (terminadas) this.#reconstruirRed();
     this.#actualizarEnergia();
+  }
+
+  // ---- the ports from inside --------------------------------------------------------------------
+
+  /** A port's trade with what its works add (`comercioCon`). */
+  #comercio(clave: string) {
+    return comercioCon(clave, this.puertos.get(clave.slice('puerto:'.length)), this.horas);
+  }
+
+  /** What the State's part of a port work takes with `cuadrillas` crews. */
+  presupuestoObraPuerto(puerto: string, id: string, cuadrillas: number) {
+    const o = obraPuerto(puerto, id);
+    return o ? presupuestoObraPuerto(o, cuadrillas) : null;
+  }
+
+  /** Order a port work built, paid from the ports' till as it advances. */
+  construirObraPuerto(puerto: string, id: string, cuadrillas: number): boolean {
+    const o = obraPuerto(puerto, id);
+    const e = this.puertos.get(puerto);
+    const plan = this.presupuestoObraPuerto(puerto, id, cuadrillas);
+    if (!o || !e || !plan || this.modo !== 'juego' || faseObraPuerto(puerto, o, e, this.horas) !== 'por-construir') return false;
+    e[id].publica.plan = plan;
+    e[id].publica.fase = 'en-obra';
+    this.puertos = new Map(this.puertos);
+    return true;
+  }
+
+  /** Give a terminal's contract: by tender or directly. */
+  cederTerminal(puerto: string, id: string, modo: ModoContrato): boolean {
+    const o = obraPuerto(puerto, id);
+    const e = this.puertos.get(puerto);
+    if (!o || !e || this.modo !== 'juego' || !cederTerminal(puerto, o, e, modo, this.horas)) return false;
+    this.puertos = new Map(this.puertos);
+    return true;
+  }
+
+  /** How a zone of a port's close-up stands now, for its drawing: its phase, progress and a line for its card. */
+  zonaPuerto(puerto: string, zona: string): { fase: 'por-construir' | 'en-obra' | 'en-servicio'; avance: number; texto: string } {
+    const e = this.puertos.get(puerto);
+    if (zona === ZONA_ADUANA) {
+      const a = aduanaDelPuerto(puerto, e, this.horas);
+      return { fase: 'en-servicio', avance: 1, texto: a ? `Aduana de ${a.nombre} · en operación` : 'En operación' };
+    }
+    const o = obraPuerto(puerto, zona);
+    if (!o || !e) return { fase: 'por-construir', avance: 0, texto: '' };
+    const f = faseObraPuerto(puerto, o, e, this.horas);
+    const s = e[zona];
+    const c = s.contrato;
+    const pct = (x: number) => `${Math.round(x * 100)} %`;
+    const terminal = c ? Math.max(0, Math.min(1, (this.horas - c.firma) / (c.opera - c.firma))) : 0;
+    switch (f) {
+      case 'en-servicio':
+        return { fase: 'en-servicio', avance: 1, texto: 'En servicio' };
+      case 'en-obra':
+        return { fase: 'en-obra', avance: s.publica.avance, texto: `En obra · ${pct(s.publica.avance)}${s.publica.detenida ? ' · detenida: no hay dinero' : ''}` };
+      case 'terminal-en-obra':
+        return { fase: 'en-obra', avance: terminal, texto: `El operador construye la terminal · ${pct(terminal)}` };
+      case 'en-concurso':
+        return { fase: 'en-obra', avance: 0, texto: 'En concurso público' };
+      case 'por-ceder':
+        return { fase: 'por-construir', avance: 0, texto: 'Lista para dar el contrato de la terminal' };
+      case 'bloqueada':
+        return { fase: 'por-construir', avance: 0, texto: `Necesita antes: ${obraPuerto(puerto, o.requiere ?? '')?.nombre ?? ''}` };
+      default:
+        return { fase: 'por-construir', avance: 0, texto: 'Por construir' };
+    }
   }
 
   /**
@@ -1174,7 +1285,7 @@ class Simulacion {
     }
     // The ports: exports come by road to the yard, imports are asked for, and what leaves by rail waits for a train.
     for (const clave of PUERTOS_COMERCIO) {
-      const p = comercioDe(clave)!;
+      const p = this.#comercio(clave)!;
       const patio = this.#patiosPuerto.get(clave);
       const pedido = this.#pedidos.get(clave);
       if (!patio || !pedido) continue;
@@ -2399,7 +2510,7 @@ class Simulacion {
       };
       t.exportado += t.carga;
       // At a port it waits in the yard for a ship, as the kind the port exports most.
-      const p = comercioDe(destino);
+      const p = this.#comercio(destino);
       const patio = this.#patiosPuerto.get(destino);
       if (p && patio) patio[p.deTren] = Math.min(patio[p.deTren] + t.carga, topeExportacion(p, p.deTren));
       t.carga = 0;

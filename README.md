@@ -55,6 +55,7 @@ saltar al siguiente libre.
 | `/mundo/canvas` | d3-geo + Canvas2D | El mundo plano de `global` (tres proyecciones, mundo repetido, centrado en 130° O) con México en ámbar y los barcos. |
 | `/mundo/globo`  | Threlte + three   | El globo de `global`, abre mirando a México; el país va relleno de puntos ámbar; los barcos. Solo cliente. |
 | `/mexico/polo/[id]` | SVG          | Un polo por dentro (los 32; la lista está en `POLOS_INTERIOR` de `scripts/polos/gen-interior.mjs`): su terreno del DOF, sus alrededores de OpenStreetMap y su obra por frentes. Se entra desde la ficha del polo. Solo cliente. |
+| `/mexico/puerto/[id]` | SVG        | Un puerto por dentro (los 18): su dibujo de OpenStreetMap (costa, muelles, rompeolas, recinto, vías) y lo que el Estado decide ahí: obras de ampliación reales, contratos de sus terminales y su aduana. Se entra desde la ficha del puerto (clic en el puerto). Solo cliente. |
 
 ### El tablero (`src/lib/map/MexicoMap.svelte`)
 
@@ -274,6 +275,8 @@ Todo es local en `static/data/` y `src/lib/domain/`: sin tiles, sin proveedor, s
 | `src/lib/domain/datos/interiores.json` | **Polos por dentro**: los frentes de obra de cada polo con vista y su parte del costo, la espuela, la energía, los lotes vendidos y las vocaciones, con sus fuentes. Lo genera `scripts/polos/gen-interior.mjs` |
 | `src/lib/domain/datos/sectores.json` | **Sectores**: lo que pide una empresa de cada vocación de un polo, por trabajador: electricidad y agua contra el promedio de la manufactura (INEGI, Censos Económicos 2019) y toneladas por tren con su parte exportada (ARTF 2018). Lo genera `scripts/polos/gen-sectores.mjs` |
 | `static/data/polos/<polo>.json` | El dibujo de cada polo por dentro (los 32 tienen vista): terreno del DOF en una o varias piezas, franjas excluidas, lotes, calles, espuela, conexión eléctrica y alrededores de OpenStreetMap, en metros (~70 KB cada uno). Lo genera el mismo script |
+| `src/lib/domain/datos/puertos-interior.json` | **Puertos por dentro**: las ampliaciones reales de cada puerto desde 2018 (costo, plazo, capacidad, fechas reales), las reglas de los contratos de cesión, los ingresos de cada ASIPONA (2018 y 2024) y dónde está cada aduana, con sus fuentes. A mano |
+| `static/data/puertos/<puerto>.json` | El dibujo de cada puerto por dentro, todo de OpenStreetMap, en metros (12–330 KB). Lo genera `node scripts/puertos/gen-interior.mjs` desde el extracto de Geofabrik (`scripts/puertos/osm-local.py`, unos 16 minutos la primera vez; después usa `.cache/osm/puerto-<id>/`). El centro y el tamaño de cada vista: `scripts/puertos/vistas.json` |
 | `src/lib/domain/datos/comercio-mar.json` | **Comercio por mar**: lo que cada puerto exportó e importó por mar en 2024 por tipo de carga (SEMAR), lo que entra y sale por tren (ATTRAPI 2025), la carga de cada clase de barco y las reglas de los patios. Lo genera `scripts/comercio/gen-comercio-mar.mjs` |
 | `src/lib/domain/datos/aduanas.json` | **Aduanas** (ANAM): recaudación y valor de operaciones de 2025, su sitio en el tablero y cuáles son salidas |
 | `src/lib/domain/datos/puertas.json`  | Las **6 salidas al mundo** (Asia, Europa, Estados Unidos, Cuba, que es La Habana, el Caribe, que es Kingston, y el resto de América, que es Colón) con su puerto lejano y océano, a mano. Houston y La Habana, con `canal` (el tramo trazado a mano: la bahía de Galveston; la boca de la bahía de La Habana) y `enTablero`: el tablero las dibuja ahí, como puertos, y sigue toda su travesía (`mar.ts`, `enTravesia`); `rotulo` cuando «Hacia {nombre}» no lee bien y `nota` para decir a dónde llega un barco en el puerto del tablero |
@@ -698,6 +701,8 @@ src/lib/
     obras.ts         construir polos: presupuesto, cuadrillas, avance, ocupación y empleos
     interior.ts      un polo por dentro: su obra por frentes y su espuela
     interiorGeo.ts   el dibujo de un polo por dentro (se baja al entrar)
+    puertosInterior.ts  un puerto por dentro: sus obras, sus contratos, la caja de los puertos y su aduana
+    puertoGeo.ts     el dibujo de un puerto por dentro (se baja al entrar)
     sectores.ts      lo que pide una empresa de cada sector (luz, agua, carga por tren)
     trayecto.ts      un recorrido como polilínea con velocidad por segmento; avanzar sobre él
     servicio.ts      el motor común: un vehículo recorriendo sus paradas (ida y vuelta o circuito)
@@ -723,6 +728,7 @@ src/lib/
     GlobeBarcos.svelte   los barcos sobre el globo
     MexicoMap.svelte     el tablero
     InteriorPolo.svelte  un polo por dentro (SVG)
+    InteriorPuerto.svelte  un puerto por dentro (SVG)
   ui/
     ViewNav.svelte   las vistas, plegadas arriba a la derecha junto al librito: Mundo (Canvas · Globo) | México
     Reloj.svelte · Flota.svelte · Trazado.svelte · formato.ts   paneles (Reloj y Flota también en el mundo)
@@ -817,7 +823,8 @@ costa del mundo solo sube de resolución). Además:
   carga de contenedores, granel y autos; tarifas por año.
 - **Exportaciones por mar, lo que sigue**: que el combustóleo y la gasolina que sobren también salgan
   en petroleros.
-- **Otros sitios por dentro**: la vista de un puerto o una refinería, como la de los polos.
+- **Otros sitios por dentro**: la vista de una refinería, como la de los polos y los puertos.
+- **Puertos por dentro, lo que falta**: servicios a los barcos (combustible, remolque, pilotaje) cuando los barcos tengan costo; la caja de los puertos en la barra del Erario.
 - **Comercio por mar, lo que sigue**: el cabotaje de carga entre puertos del país; más salidas al mundo (Sudamérica) para que las rutas
   reales tengan a dónde ir; que el crudo del «resto de América» y el combustóleo exportado salgan por la salida del resto de América (Colón), lo que va a Cuba desde 2023 por la de Cuba (La Habana) y lo de las Antillas por la del Caribe (Kingston), que ya existen pero no las usa nada; el valor en dólares de lo que se mueve.
 - **Sitios**: que el jugador pueda colocar los suyos (bodegas, plantas, terminales), además de
