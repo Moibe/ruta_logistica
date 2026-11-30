@@ -686,6 +686,11 @@
     display: inline;
   }
 
+  /* The barest level is for the narrowest window: its cells sit closer, so the last one (the works) isn't cut at 1,366 px. */
+  .minimo .celda {
+    padding: 0 0.42rem;
+  }
+
   .minimo .celda.opcional {
     display: none;
   }
