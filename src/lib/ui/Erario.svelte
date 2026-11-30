@@ -296,11 +296,12 @@
   /**
    * How much the bar says, richest first: everything; without the ships' cell
    * (its figures stay in the exports' title); with the works' counts in their
-   * title and without the air cargo; and without the jobs. It says the most
+   * title and without the air cargo; without the jobs; and, for a 1,280 px
+   * window, with its labels abbreviated (`justo`). It says the most
    * that fits. Hidden copies of the bar, one per level, give each level's
    * width, so a figure that grows or another window size needs no breakpoint.
    */
-  const NIVELES = ['todo', 'sin-mar', 'corto', 'minimo'] as const;
+  const NIVELES = ['todo', 'sin-mar', 'corto', 'minimo', 'minimo justo'] as const;
   let nivel = $state<(typeof NIVELES)[number]>('todo');
   let barra: HTMLElement;
   const copias: HTMLElement[] = [];
@@ -322,20 +323,20 @@
 {#snippet celdas()}
   {#if real}
     <div class="celda caja" title={`Presupuesto federal para ferrocarriles de ese año: ${mdp(real.federal)} de pesos (Cuenta Pública y Presupuesto de Egresos): subfunción de transporte por ferrocarril, Tren Maya y Ferrocarril del Istmo.`}>
-      <span class="label">Trenes {real.año} · {real.serie}</span>
+      <span class="label">Trenes {real.año}<span class="l2"> · {real.serie}</span></span>
       <span class="valor"><b class="mono">{corto(real.federal)}</b></span>
     </div>
     <div class="celda doble" title={`Vías del catálogo en su etapa real. Además, ${real.anunciadas} vías anunciadas sin obra.`}>
-      <span class="label">Vías operando</span>
+      <span class="label">Vías<span class="l2"> operando</span></span>
       <span class="valor"><b class="mono">{real.enOperacion}</b> · <b class="mono">{km(real.kmOperacion)}</b></span>
       <span class="label">En obra</span>
       <span class="valor"><b class="mono">{real.enObra}</b> · <b class="mono">{km(real.kmObra)}</b></span>
     </div>
     <div class="celda doble" title={`Centrales de la CFE del catálogo en su etapa real: ${real.cfe.enOperacion} en operación, ${real.cfe.enObra} en obra. Polos del Bienestar con declaratoria en el DOF, y los que ya operan.`}>
-      <span class="label cfe">Centrales CFE</span>
-      <span class="valor"><b class="mono">{personas(real.cfe.mwOperacion)}</b> MW <span class="dim">· {real.cfe.enObra} en obra</span></span>
+      <span class="label cfe"><span class="l2">Centrales </span>CFE</span>
+      <span class="valor"><b class="mono">{personas(real.cfe.mwOperacion)}</b> MW <span class="dim l1">· {real.cfe.enObra} en obra</span></span>
       <span class="label">Polos</span>
-      <span class="valor"><b class="mono">{real.polos.operando}</b> de {real.polos.operando + real.polos.declarados} operando</span>
+      <span class="valor"><b class="mono">{real.polos.operando}</b> de {real.polos.operando + real.polos.declarados}<span class="l2"> operando</span></span>
     </div>
     <div class="celda opcional" class:doble={real.ferro !== null && real.ferroNacional !== null} title="Millones de toneladas que llevó el tren ese año: las que salieron del país por fronteras y puertos, y la carga nacional (ATTRAPI)">
       {#if real.ferro !== null && real.ferroNacional !== null}
@@ -350,12 +351,12 @@
     </div>
     <!-- Crude run that year, and the share of the gasoline, diesel and jet fuel Pemex sold that it made (imports and crude exports: in the title). -->
     <div class="celda doble" title={realPetroleo}>
-      <span class="label pemex">Refinación {real.año}{real.refino?.parcial ? '*' : ''}</span>
+      <span class="label pemex"><span class="l2">Refinación</span><span class="c2">Refino</span> {real.año}{real.refino?.parcial ? '*' : ''}</span>
       <span class="valor">{#if real.refino}<b class="mono">{mil(real.refino.mbd)}</b> mil b/d{:else}<span class="dim">sin dato aún</span>{/if}</span>
-      <span class="label combustible">Combustibles{real.petroleo?.parcial ? '*' : ''}</span>
+      <span class="label combustible"><span class="l2">Combustibles</span><span class="c2">Combust.</span>{real.petroleo?.parcial ? '*' : ''}</span>
       <span class="valor">
         {#if real.petroleo?.hecho != null && real.petroleo.importado != null}
-          <b class="mono">{Math.round((real.petroleo.hecho / (real.petroleo.hecho + real.petroleo.importado)) * 100)} %</b> hechos aquí
+          <b class="mono">{Math.round((real.petroleo.hecho / (real.petroleo.hecho + real.petroleo.importado)) * 100)} %</b><span class="l1"> hechos aquí</span>
         {:else}
           <span class="dim">sin dato aún</span>
         {/if}
@@ -422,9 +423,9 @@
       class="celda doble"
       title={`Exportado: lo que tus trenes llevaron de un origen a una salida del país (aduana fronteriza, puerto o aeropuerto); en total, ${personas(exportado.total)} t.\nNacional: lo que entregaron de una parada a la siguiente; este año ${personas(nacional.tkm / 1e6)} millones de toneladas-km, en total ${personas(nacional.total)} t.\n\nBarcos: este año exportaron ${personas(mar.exp)} t e importaron ${personas(mar.imp)} t. ${mar.detalle}`}
     >
-      <span class="label export">Exportado {exportado.año}</span>
+      <span class="label export"><span class="l2">Exportado</span><span class="c2">Exp.</span> {exportado.año}</span>
       <span class="valor"><b class="mono export">{toneladas(exportado.t)}</b> t</span>
-      <span class="label">Carga nacional</span>
+      <span class="label"><span class="l2">Carga nacional</span><span class="c2">Nacional</span></span>
       <span class="valor"><b class="mono">{toneladas(nacional.t)}</b> t</span>
     </div>
     <div class="celda doble opcional mar-celda" title={mar.detalle}>
@@ -439,10 +440,10 @@
         class="celda doble"
         title={`${refino.detalle}\n\n${combustible.detalle}\n\n${combustible.detalleCombustoleo ? `${combustible.detalleCombustoleo}\n\n` : ''}${combustible.detalleCrudo}`}
       >
-        <span class="label pemex">Refinación</span>
+        <span class="label pemex"><span class="l2">Refinación</span><span class="c2">Refino</span></span>
         <span class="valor"><b class="mono">{refino.proceso}</b> mil b/d</span>
-        <span class="label combustible">Combustibles</span>
-        <span class="valor"><b class="mono">{combustible.pct} %</b> del país</span>
+        <span class="label combustible"><span class="l2">Combustibles</span><span class="c2">Combust.</span></span>
+        <span class="valor"><b class="mono">{combustible.pct} %</b><span class="l2"> del país</span></span>
       </div>
     {/if}
     <!-- The State's works and the way into their catalog, in one cell. -->
@@ -689,6 +690,17 @@
   /* The barest level is for the narrowest window: its cells sit closer, so the last one (the works) isn't cut at 1,366 px. */
   .minimo .celda {
     padding: 0 0.42rem;
+  }
+
+  /* Narrower still (1,280 px): the labels abbreviated; the whole words stay in each cell's title. */
+  .c2,
+  .minimo .l1,
+  .justo .l2 {
+    display: none;
+  }
+
+  .justo .c2 {
+    display: inline;
   }
 
   .minimo .celda.opcional {
