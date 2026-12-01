@@ -166,6 +166,12 @@
     return { margen, criticas: criticas.length, justas: justas.length, detalle };
   });
 
+  /** Refinación's cell: shows the refineries and the fuel layer; if both are on, hides them. */
+  function verRefinacion() {
+    const ambas = tablero.capas.refinerias && tablero.capas.combustibles;
+    for (const c of ['refinerias', 'combustibles'] as const) if (tablero.capas[c] === ambas) tablero.alternar(c);
+  }
+
   /** Presupuesto: the four tills of the State together, and what reaches them a month. */
   const sumaCajas = $derived(cuenta.dinero + sim.dineroCfe + sim.dineroPemex + sim.dineroPuertos);
   const sumaMes = $derived((llegada?.total ?? 0) + CAJA_CFE_MES + sim.cajaPemexMes + sim.cajaPuertosMes);
@@ -494,20 +500,23 @@
     </div>
     {#if refino && combustible}
       <!-- Crude run, and the share of the fuel the states got this year that came from the country (the rest, imported: in the title). -->
-      <div
-        class="celda doble"
-        title={`${refino.detalle}\n\n${combustible.detalle}\n\n${combustible.detalleCombustoleo ? `${combustible.detalleCombustoleo}\n\n` : ''}${combustible.detalleCrudo}`}
+      <!-- A click shows what goes with it on the map: the refineries and the fuel layer (and hides them again). -->
+      <button
+        class="celda doble capa-boton"
+        class:abierto={tablero.capas.refinerias && tablero.capas.combustibles}
+        title={`${refino.detalle}\n\n${combustible.detalle}\n\n${combustible.detalleCombustoleo ? `${combustible.detalleCombustoleo}\n\n` : ''}${combustible.detalleCrudo}\n\nClic para ver las refinerías y la capa de combustibles.`}
+        onclick={verRefinacion}
       >
         <span class="label pemex"><span class="l2">Refinación</span><span class="c2">Refino</span></span>
         <span class="valor"><b class="mono">{refino.proceso}</b> mil b/d</span>
         <span class="label combustible"><span class="l2">Combustibles</span><span class="c2">Combust.</span></span>
         <span class="valor"><b class="mono">{combustible.pct} %</b><span class="l2"> del país</span></span>
-      </div>
+      </button>
     {/if}
     {#if electricidad}
       <!-- The country's electricity: its margin, and the regions short of it. A click shows the energy layer. -->
       <button
-        class="celda doble electricidad"
+        class="celda doble electricidad capa-boton"
         class:abierto={tablero.capas.energia}
         title={electricidad.detalle}
         onclick={() => tablero.alternar('energia')}
@@ -706,8 +715,8 @@
     color: var(--ink);
   }
 
-  /* Electricity: a button that shows the energy layer; its counts in the energy legend's colours. */
-  .electricidad {
+  /* A cell that is a button (electricity, refining): it shows its layers on the map. */
+  .capa-boton {
     background: none;
     border-top: 0;
     border-bottom: 0;
@@ -718,8 +727,8 @@
     cursor: pointer;
   }
 
-  .electricidad:hover,
-  .electricidad.abierto {
+  .capa-boton:hover,
+  .capa-boton.abierto {
     background: rgba(255, 255, 255, 0.04);
   }
 
