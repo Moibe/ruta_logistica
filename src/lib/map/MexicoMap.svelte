@@ -91,7 +91,7 @@
   import { LARGO_TREN_KM, type Tren } from '$lib/domain/trenes';
   import type { Barco } from '$lib/domain/barcos';
   import { sim, type Unidad } from '$lib/state/simulacion.svelte';
-  import { tablero } from '$lib/state/tablero.svelte';
+  import { grupoDueño, tablero } from '$lib/state/tablero.svelte';
   import { duracion, estadoUnidad, km as fmtKm } from '$lib/ui/formato';
   import { loadMexico, type EstadoProps, type IslaProps, type MexicoGeometry } from './mexico';
   import { COLOR_DUEÑO, COLOR_USO, INDUSTRIA, MINERIA, AEROPUERTO, COMBUSTIBLE, COMBUSTOLEO, CRUDO, GAS, PLATAFORMA, POLO, PUNTOS_AVION, REFINERIA } from './simbolos';
@@ -1273,6 +1273,8 @@
     }
 
     if (layers.vias && viaPrimaria && viaSecundaria) {
+      // In «Dueño» the player can uncheck owners: their track leaves the map, crossties and all.
+      const filtrando = modoVias === 'dueño' && tablero.dueñosOcultos.length > 0 && !!sim.red;
       if (k >= TIES_AT) {
         // Crossties: a wide stroke dashed into short bars, under the rail.
         ctx.save();
@@ -1280,13 +1282,16 @@
         ctx.strokeStyle = 'rgba(255, 209, 102, 0.32)';
         ctx.lineWidth = 3.6 / k;
         ctx.setLineDash([0.9 / k, 3.4 / k]);
-        ctx.stroke(viaPrimaria);
-        ctx.stroke(viaSecundaria);
+        if (filtrando) sim.red!.vias.forEach((v, i) => viaPaths[i] && v.operando && dueñoVisible(v.dueño) && ctx.stroke(viaPaths[i].path));
+        else {
+          ctx.stroke(viaPrimaria);
+          ctx.stroke(viaSecundaria);
+        }
         ctx.restore();
       }
       // The State's own track: an ink-white casing, so a parallel line reads
       // as a second track beside the private one.
-      if (viaDelEstado) {
+      if (viaDelEstado && !(filtrando && !dueñoVisible('EST'))) {
         ctx.strokeStyle = 'rgba(244, 241, 222, 0.42)';
         ctx.lineWidth = 3.6 / k;
         ctx.stroke(viaDelEstado);
@@ -1326,6 +1331,7 @@
           const vp = viaPaths[i];
           if (!vp || !v.operando) return;
           if (modoVias === 'dueño') {
+            if (!dueñoVisible(v.dueño)) return;
             ctx.strokeStyle = v.dueño ? COLOR_DUEÑO[v.dueño] : COLOR_SIN_DUEÑO;
             ctx.globalAlpha = vp.primaria ? 0.9 : 0.6;
             ctx.lineWidth = (vp.primaria ? 1.5 : 1) / k;
@@ -2476,6 +2482,9 @@
   /** Screen px a second the tape's dashes run along the line. */
   const CINTA_PX_S = 14;
 
+  /** In «Dueño», whether an owner's track shows (the player can uncheck it in the legend). Track with no owner always does. */
+  const dueñoVisible = (dueño: string | null | undefined) => !dueño || !tablero.dueñosOcultos.includes(grupoDueño(dueño));
+
   /** By use, the saturated lines (more trains than fit): they blink. */
   function viasSaturadas(): Path2D[] {
     if (!layers.vias || modoVias !== 'uso' || !sim.red) return [];
@@ -2831,6 +2840,8 @@
       for (let i = viaPaths.length - 1; i >= 0; i--) {
         const [[x0, y0], [x1, y1]] = viaPaths[i].bounds;
         if (px < x0 - margen || px > x1 + margen || py < y0 - margen || py > y1 + margen) continue;
+        // An owner unchecked in «Dueño» isn't on the map: nothing to hover.
+        if (modoVias === 'dueño' && !dueñoVisible(sim.red?.vias[i]?.dueño)) continue;
         if (hitCtx.isPointInStroke(viaPaths[i].path, px, py)) return { kind: 'via', base: i };
       }
     }
@@ -3160,6 +3171,7 @@
     layers.estados;
     layers.vias;
     modoVias;
+    tablero.dueñosOcultos;
     sim.seleccion;
     tablero.trazando;
     ensuciaCapa();

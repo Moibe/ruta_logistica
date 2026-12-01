@@ -7,8 +7,15 @@ import { sim } from './simulacion.svelte';
 
 export type TipoUnidad = 'tren' | 'barco';
 
-/** Where this browser keeps the layers left on. */
+/** Where this browser keeps the layers left on, and the track owners hidden in «Dueño». */
 const CLAVE_CAPAS = 'ruta-logistica:capas';
+const CLAVE_DUEÑOS = 'ruta-logistica:duenos-ocultos';
+
+/**
+ * The legend's group of a track owner: the State's own track (the Isthmus railway, the Tijuana–Tecate
+ * short line and the player's works) is one row, «Del Estado»; each concessionaire, its own.
+ */
+export const grupoDueño = (dueño: string): string => (dueño === 'FIT' || dueño === 'EST' || dueño === 'ADMICARGA' ? 'estado' : dueño);
 
 /** The board's layers, as the layers panel toggles them and the map draws them. */
 export type Capa =
@@ -60,6 +67,18 @@ class Tablero {
   });
   /** What the track's colour says: its class (the default), its owner, or how full it is. */
   modoVias = $state<'clase' | 'dueño' | 'uso'>('clase');
+  /** In «Dueño», the owners' groups (`grupoDueño`) the player unchecked: their track leaves the map. */
+  dueñosOcultos = $state.raw<string[]>([]);
+
+  /** Show or hide an owner's track in «Dueño». Each browser remembers it. */
+  alternarDueño(grupo: string) {
+    this.dueñosOcultos = this.dueñosOcultos.includes(grupo) ? this.dueñosOcultos.filter((g) => g !== grupo) : [...this.dueñosOcultos, grupo];
+    try {
+      localStorage.setItem(CLAVE_DUEÑOS, JSON.stringify(this.dueñosOcultos));
+    } catch {
+      // No storage: for this visit only.
+    }
+  }
   /** The kind of vehicle being laid out: the one whose roster's "＋ Nuevo" was clicked. */
   tipoNuevo = $state<TipoUnidad>('tren');
 
@@ -93,6 +112,12 @@ class Tablero {
       if (this.capas.energia && this.capas.combustibles) this.capas.combustibles = false;
     } catch {
       // No storage: the defaults.
+    }
+    try {
+      const ocultos = JSON.parse(localStorage.getItem(CLAVE_DUEÑOS) ?? 'null');
+      if (Array.isArray(ocultos)) this.dueñosOcultos = ocultos.filter((g) => typeof g === 'string');
+    } catch {
+      // No storage: every owner shows.
     }
   }
 

@@ -4,7 +4,7 @@
   import { COLOR_DUEÑO, COLOR_USO } from '$lib/map/simbolos';
   import { Plegable } from '$lib/state/plegable.svelte';
   import { sim } from '$lib/state/simulacion.svelte';
-  import { tablero } from '$lib/state/tablero.svelte';
+  import { grupoDueño, tablero } from '$lib/state/tablero.svelte';
 
   /**
    * The track's legend, in the left column under the trains' roster: what the
@@ -58,12 +58,21 @@
         <li><span class="raya primaria"></span>Primaria</li>
         <li><span class="raya secundaria"></span>Secundaria</li>
       {:else if tablero.modoVias === 'dueño'}
+        <!-- Each owner can be unchecked: its track leaves the map. -->
         {#each Object.entries(DUEÑOS) as [id, d] (id)}
-          {#if id === 'FIT'}
-            <!-- The State's own track in one row: the Isthmus railway it had in 2018 and the player's works. -->
-            <li><span class="raya estado"></span>Del Estado · Istmo y tus obras</li>
-          {:else if id !== 'ADMICARGA' && id !== 'EST'}
-            <li><span class="raya" style:background={COLOR_DUEÑO[id]}></span>{d.nombre}</li>
+          {#if id === 'FIT' || (id !== 'ADMICARGA' && id !== 'EST')}
+            {@const grupo = grupoDueño(id)}
+            <li>
+              <label class="dueño">
+                <input type="checkbox" checked={!tablero.dueñosOcultos.includes(grupo)} onchange={() => tablero.alternarDueño(grupo)} />
+                {#if id === 'FIT'}
+                  <!-- The State's own track in one row: the Isthmus railway it had in 2018 and the player's works. -->
+                  <span class="raya estado"></span>Del Estado · Istmo y tus obras
+                {:else}
+                  <span class="raya" style:background={COLOR_DUEÑO[id]}></span>{d.nombre}
+                {/if}
+              </label>
+            </li>
           {/if}
         {/each}
       {:else if tablero.modoVias === 'uso'}
@@ -212,6 +221,28 @@
   .raya.secundaria {
     height: 2px;
     background: rgba(255, 209, 102, 0.36);
+  }
+
+  /* By owner, each row a checkbox: unchecked, its track leaves the map. */
+  .dueño {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    cursor: pointer;
+  }
+
+  .dueño input {
+    flex: none;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .dueño:has(input:not(:checked)) {
+    opacity: 0.45;
   }
 
   /* By use, the width as on the map (1, 2.2 and 3.4 px); saturated, blinking. */
