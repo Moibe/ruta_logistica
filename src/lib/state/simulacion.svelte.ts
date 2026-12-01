@@ -1,5 +1,5 @@
 import { browser } from '$app/environment';
-import { COLORES_BARCO, crearBarco, NOMBRES_BARCO, SERVICIOS_BARCO, type Barco, type ClaseBarco } from '$lib/domain/barcos';
+import { CLASES_BARCO, COLORES_BARCO, crearBarco, ESTANCIA_LEJANA_H, NOMBRES_BARCO, SERVICIOS_BARCO, type Barco, type ClaseBarco } from '$lib/domain/barcos';
 import { construirMar, rutaMar, type Mar, type RutasMarJson } from '$lib/domain/mar';
 import {
   barrilesPorPetrolero,
@@ -164,7 +164,13 @@ import { PARTE_ARMADORAS, PLANTAS_INSUMO, PLANTA_INSUMO, parteAutomatica, MEMORI
 import {
   aduanaDelPuerto,
   avanzarPuerto,
+  aduanasInfraestructuraMes,
   cajaPuertosMes,
+  caladoPuerto,
+  cargaPorCalado,
+  diasDespacho,
+  factorMuelle,
+  horasCerrado,
   cederTerminal,
   comercioCon,
   faseObraPuerto,
@@ -287,6 +293,8 @@ class Simulacion {
   dineroPuertos = $state(0);
   /** What reached the ports' till this month. */
   cajaPuertosMes = $state(0);
+  /** What the works' extra customs revenue put into the Infraestructura till this month. */
+  aduanasMes = $state(0);
   /** Deer Park is all Pemex's (Shell's half bought): what it makes counts for the country. */
   deerParkPropia = $state(false);
   /** Iberdrola's plants are the State's (bought, as in 2023): they count as the State's capacity. */
@@ -565,13 +573,14 @@ class Simulacion {
         }
         for (const p of ARMADORAS) this.#patiosAutos.set(p.id, (autosAño(p, this.horas, añoDe(this.horas)) / 365.25) * 7);
         for (const f of FLUJOS) this.#patiosCadena.set(f.id, ((toneladasAño(f, this.horas, añoDe(this.horas)) * (1 - parteAutomatica(f))) / 365.25) * 7);
-        // The ports open with a week of their trade waiting.
-        const h = 24 * DIAS_INICIO;
+        // The ports open with a week of their trade waiting, cleared, and what's still being cleared.
         for (const clave of PUERTOS_COMERCIO) {
           const p = comercioDe(clave)!;
-          this.#patiosPuerto.set(clave, porTipo((t) => Math.min(flujoExportacion(p, t) * h, topeExportacion(p, t))));
+          const h = 24 * DIAS_INICIO;
+          const hd = h + 24 * this.#diasDespacho(clave);
+          this.#patiosPuerto.set(clave, porTipo((t) => Math.min(flujoExportacion(p, t) * hd, topeExportacion(p, t))));
           this.#pedidos.set(clave, porTipo((t) => flujoImportacion(p, t) * h));
-          this.#patiosImportacion.set(clave, flujoImportacionTren(p) * h);
+          this.#patiosImportacion.set(clave, flujoImportacionTren(p) * hd);
         }
         this.#saturar();
         this.#cobrar();
@@ -607,7 +616,8 @@ class Simulacion {
             this.#cargarCrudo(b, b.paradas[0], b.destinos.length - 1);
           }
         // Half the complexes' storage full, and a supply vessel that has just left its base sails loaded.
-        for (const b of barcos) if (b.clase === 'abastecedor' && BASES_ABASTO.has(b.paradas[0])) b.abasto = TONELADAS_ABASTECEDOR;
+        for (const b of barcos)
+          if (b.clase === 'abastecedor' && BASES_ABASTO.has(b.paradas[0])) b.abasto = TONELADAS_ABASTECEDOR * this.#porCalado('abastecedor', b.paradas[0]);
         // A cargo ship sails with what it loaded at its first stop.
         for (const b of barcos) this.#comerciar(b, b.paradas[0], false);
         this.estado = 'lista';
@@ -647,9 +657,41 @@ class Simulacion {
       clase,
       paradas,
       ...opciones,
+      esperaEn: (d) => this.#horasEnPuerto(clase, d),
     });
     if (b) this.#siguienteBarco++;
     return b;
+  }
+
+  /** Hours a ship of class `clase` stays at stop `destino`: its class's, sped up by the port's works. */
+  #horasEnPuerto(clase: ClaseBarco, destino: string): number {
+    const base = CLASES_BARCO[clase].enPuerto;
+    if (!destino.startsWith('puerto:')) return base;
+    const id = destino.slice('puerto:'.length);
+    return base * factorMuelle(id, this.puertos.get(id), this.horas, clase);
+  }
+
+  /** Days the cargo waits at port `clave` to be cleared (0 without data). */
+  #diasDespacho(clave: string): number {
+    if (!clave.startsWith('puerto:')) return 0;
+    const id = clave.slice('puerto:'.length);
+    return diasDespacho(id, this.puertos.get(id), this.horas) ?? 0;
+  }
+
+  /** The share of a ship's load it can carry at stop `destino`: a port short of depth takes less (`cargaPorCalado`). */
+  #porCalado(clase: ClaseBarco, destino: string): number {
+    if (!destino.startsWith('puerto:')) return 1;
+    const id = destino.slice('puerto:'.length);
+    return cargaPorCalado(clase, caladoPuerto(id, this.puertos.get(id), this.horas, clase));
+  }
+
+  /** Once a day, each ship's hours at its stops, as the ports' works stand (a work may have just ended). */
+  #diaEsperas = -1;
+  #ajustarEsperas() {
+    const dia = Math.floor(this.horas / 24);
+    if (dia === this.#diaEsperas) return;
+    this.#diaEsperas = dia;
+    for (const b of this.barcos) b.esperas = b.destinos.map((d) => (puerta(d) ? ESTANCIA_LEJANA_H : this.#horasEnPuerto(b.clase, d)));
   }
 
   /** Put a new train in service. Null when the stops can't be joined by rail. */
@@ -897,12 +939,14 @@ class Simulacion {
     let cajaPuertos = this.dineroPuertos;
     // The ports' month, at today's trade and contracts.
     const puertosMes = cajaPuertosMes(this.puertos, this.horas);
+    // What the works' extra customs revenue brings Infraestructura (its share of the federal budget).
+    const aduanasMes = aduanasInfraestructuraMes(this.puertos, this.horas, añoDe(this.horas));
     let ultima: Mensualidad | null = null;
     while (this.#mesesCobrados <= mes) {
       cajaPuertos += puertosMes;
       pemexMes = cajaPemexDelMes(this.#mesesCobrados);
       ultima = mensualidad(this.#mesesCobrados++);
-      caja += ultima.total;
+      caja += ultima.total + aduanasMes;
       cajaCfe += CAJA_CFE_MES;
       cajaPemex += pemexMes;
     }
@@ -912,6 +956,7 @@ class Simulacion {
     this.cajaPemexMes = pemexMes;
     this.dineroPuertos = cajaPuertos;
     this.cajaPuertosMes = puertosMes;
+    this.aduanasMes = aduanasMes;
     this.ultimaMensualidad = ultima;
   }
 
@@ -1542,7 +1587,7 @@ class Simulacion {
     if (!salida || (b.crudoA && b.crudoA !== salida)) return;
     const k = `${destino}|${salida}`;
     const hay = this.#cargaPetroleros.get(k) ?? 0;
-    const sube = Math.min(hay, BARRILES_POR_TANQUE - b.combustible - b.combustibleImp - b.combustoleo - b.crudo);
+    const sube = Math.min(hay, this.#tanqueEn(b) - b.combustible - b.combustibleImp - b.combustoleo - b.crudo);
     if (sube < 1) return;
     this.#cargaPetroleros.set(k, hay - sube);
     b.crudo += sube;
@@ -1660,7 +1705,10 @@ class Simulacion {
   /** At a port, load the imports waiting for a train, for the next stop. */
   #cargarImportacion(t: Tren, destino: string) {
     const hay = this.#patiosImportacion.get(destino) ?? 0;
-    const sube = Math.min(this.#espacioTren(t), hay);
+    // What's still being cleared stays: the last days' worth of what leaves by rail.
+    const p = this.#comercio(destino);
+    const enDespacho = p ? flujoImportacionTren(p) * 24 * this.#diasDespacho(destino) : 0;
+    const sube = Math.min(this.#espacioTren(t), Math.max(0, hay - enDespacho));
     if (sube < 1) return;
     this.#patiosImportacion.set(destino, hay - sube);
     t.importacion += sube;
@@ -1678,6 +1726,15 @@ class Simulacion {
     while (llegadas.length) {
       const pierna = llegadas.shift()!;
       const destino = b.destinos[pierna];
+      // A port closed for weather: the ship waits at anchor until it reopens.
+      if (destino.startsWith('puerto:') && b.estado === 'parada' && b.pierna === pierna) {
+        const id = destino.slice('puerto:'.length);
+        const cerrado = horasCerrado(id, this.puertos.get(id), this.horas);
+        if (cerrado > 0) {
+          b.espera += cerrado;
+          b.fondeadoHasta = this.horas + cerrado;
+        }
+      }
       if (b.clase === 'abastecedor') {
         this.#abastecerEscala(b, destino);
         continue;
@@ -1716,7 +1773,9 @@ class Simulacion {
       }
       b.exportacion = 0;
       b.exportacionDe = {};
-      if (b.paradas.some((p) => (comercioDe(p)?.imp[tipo] ?? 0) > 0)) b.importacion = Math.max(b.importacion, cabe);
+      // It brings as much as the shallowest port of its loop that asks for imports lets it.
+      const piden = b.paradas.filter((p) => (comercioDe(p)?.imp[tipo] ?? 0) > 0);
+      if (piden.length) b.importacion = Math.max(b.importacion, cabe * Math.min(...piden.map((p) => this.#porCalado(b.clase, p))));
       return;
     }
     const pedido = this.#pedidos.get(destino);
@@ -1730,7 +1789,11 @@ class Simulacion {
       this.comercio = { ...this.comercio, importado: sumar(this.comercio.importado, baja, año, { [destino]: baja }, tipo) };
     }
     if (!b.paradas.some((p) => puerta(p))) return;
-    const sube = Math.min(patio[tipo], cabe - b.importacion - b.exportacion);
+    // What's still being cleared stays in the yard: the last days' worth of what reaches it.
+    const p = this.#comercio(destino);
+    const llega = p ? (p.exp[tipo] * p.caminoExp + (tipo === p.deTren ? p.trenExp : 0)) / (365.25 * 24) : 0;
+    const listo = Math.max(0, patio[tipo] - llega * 24 * this.#diasDespacho(destino));
+    const sube = Math.min(listo, cabe * this.#porCalado(b.clase, destino) - b.importacion - b.exportacion);
     if (sube < 1) return;
     patio[tipo] -= sube;
     b.exportacion += sube;
@@ -1748,7 +1811,7 @@ class Simulacion {
 
   #abastecerEscala(b: Barco, destino: string) {
     if (BASES_ABASTO.has(destino)) {
-      b.abasto = TONELADAS_ABASTECEDOR;
+      b.abasto = TONELADAS_ABASTECEDOR * this.#porCalado('abastecedor', destino);
       return;
     }
     if (!destino.startsWith('plataforma:') || b.abasto <= 0) return;
@@ -2211,7 +2274,8 @@ class Simulacion {
     const quiere = this.#combustoleoQuiere(u, destino, pierna);
     // The fuel oil's room in barrels of fuel: a tanker's are barrels, a train's tonnes.
     const reservar = u.tipo === 'tren' ? (quiere * T_POR_BARRIL_CO) / T_POR_BARRIL : quiere;
-    const cabe = u.tipo === 'tren' ? u.combustible + u.combustibleImp + this.#espacioTren(u) / T_POR_BARRIL : BARRILES_POR_TANQUE - u.combustoleo - u.crudo;
+    const cabe =
+      u.tipo === 'tren' ? u.combustible + u.combustibleImp + this.#espacioTren(u) / T_POR_BARRIL : this.#tanqueEn(u) - u.combustoleo - u.crudo;
     this.#cargarCombustible(u, destino, cabe, pierna, reservar);
     this.#cargarCombustoleo(u, destino, quiere);
   }
@@ -2389,6 +2453,12 @@ class Simulacion {
   }
 
   /** Fuel oil a vehicle should load at this stop for the plants on its run, barrels: one refinery's at a time. */
+  /** The barrels a tanker can carry: its capacity, as much as the shallowest port of its loop lets it in with. */
+  #tanqueEn(u: Tren | Barco): number {
+    if (u.tipo !== 'barco') return BARRILES_POR_TANQUE;
+    return BARRILES_POR_TANQUE * Math.min(1, ...u.paradas.map((p) => this.#porCalado('tanque', p)));
+  }
+
   #combustoleoQuiere(u: Tren | Barco, destino: string, pierna: number): number {
     const id = this.#refineriaDe(destino);
     const hay = id ? (this.#patiosCo.get(id) ?? 0) : 0;
@@ -2399,7 +2469,7 @@ class Simulacion {
   #cargarCombustoleo(u: Tren | Barco, destino: string, quiere: number) {
     const id = this.#refineriaDe(destino);
     if (!id || quiere < 1) return;
-    const libre = u.tipo === 'tren' ? this.#espacioTren(u) / T_POR_BARRIL_CO : BARRILES_POR_TANQUE - u.combustible - u.combustibleImp - u.combustoleo - u.crudo;
+    const libre = u.tipo === 'tren' ? this.#espacioTren(u) / T_POR_BARRIL_CO : this.#tanqueEn(u) - u.combustible - u.combustibleImp - u.combustoleo - u.crudo;
     const sube = Math.min(quiere, this.#patiosCo.get(id) ?? 0, libre);
     if (sube < 1) return;
     this.#patiosCo.set(id, (this.#patiosCo.get(id) ?? 0) - sube);
@@ -2641,6 +2711,7 @@ class Simulacion {
         this.#cobrar();
         this.#avanzarObras(horas);
         this.horas += horas;
+        this.#ajustarEsperas();
       }
       this.#frame = requestAnimationFrame(tick);
     };

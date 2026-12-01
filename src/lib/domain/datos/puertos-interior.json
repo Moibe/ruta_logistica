@@ -2,6 +2,134 @@
  "corte": "2026-11-28",
  "nota": "Los puertos por dentro: las obras reales de ampliación desde 2018 (cifras del gobierno federal salvo donde se dice), los contratos de cesión, los ingresos de cada ASIPONA y sus aduanas. Las ubicaciones de las obras son aproximadas.",
  "fuentes": {
+  "cp-gasto": {
+   "fuente": "SHCP, Cuenta Pública 2018 a 2025, tomo I, gasto presupuestario: gasto neto total del sector público presupuestario de cada año",
+   "url": "https://www.cuentapublica.hacienda.gob.mx/work/models/CP/2025/tomo/I/I50.06.GPF.pdf"
+  },
+  "pef-2026": {
+   "fuente": "DOF, Presupuesto de Egresos de la Federación 2026 (21 de noviembre de 2025), artículo 2: gasto neto total de 10,193,683.7 millones de pesos",
+   "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/PEF_2026.pdf"
+  },
+  "ppef-2027": {
+   "fuente": "Cámara de Diputados, Gaceta Parlamentaria del 8 de septiembre de 2026 (Paquete Económico 2027): el gasto neto total ascenderá a 10,515.1 mil millones de pesos",
+   "url": "https://gaceta.diputados.gob.mx/PDF/66/2026/sep/20260908-C.pdf"
+  },
+  "sat-despacho-2018": {
+   "fuente": "SAT, Estudio sobre Tiempo de Despacho en México, informe final (2019): medición en Manzanillo en septiembre de 2018; un contenedor de importación tarda 174 h 53 min (7.3 días) de su llegada al recinto fiscalizado a su salida, sin reconocimiento previo, de ellas 37 h 37 min hasta que llega el transportista (págs. 20–21)",
+   "url": "https://www.sat.gob.mx/minisitio/Transparencia/documentos/planes_programas_informes/Estudio_sobre_Tiempo_Despacho_Mexico.pdf"
+  },
+  "anam-23-2025": {
+   "fuente": "ANAM, comunicado 023/2025 (23 de noviembre de 2025): la ampliación de la zona norte de la aduana de Veracruz, con una «reducción del 50% en los tiempos de despacho aduanero y un incremento de 2 a 3 mil operaciones diarias»",
+   "url": "https://www.anam.gob.mx/wp-content/uploads/com_prensa_23_2025.pdf"
+  },
+  "semar-rendimientos": {
+   "fuente": "SEMAR, Dirección General de Puertos, Informe de Rendimientos por Tipo de Carga, enero–diciembre de 2024 y 2025 (toneladas y cajas por hora de buque en muelle, por puerto)",
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/1055373/4T_2025.pdf"
+  },
+  "asipona-guaymas-2023": {
+   "fuente": "ASIPONA Guaymas, Avance y Resultados 2023 (pág. 15): las obras de la modernización y los rendimientos después de ellas; la carga general fraccionada pasa de 16.7 a 62 toneladas por hora de buque en muelle",
+   "url": "https://puertodeguaymas.com.mx/Documentos/transparencia/2023_ASIPONA_GUAYMAS_Avances_y_Resultados.pdf"
+  },
+  "asipona-tuxpan-cierres": {
+   "fuente": "ASIPONA Tuxpan, bitácoras de cierres y aperturas de puerto 2021–2022 y 2022–2023 (embarcaciones mayores): 41.6, 50.6 y 43.5 días cerrado en 2021, 2022 y 2023, casi todo de octubre a abril, por viento y oleaje",
+   "url": "https://puertotuxpan.com.mx/wp-content/uploads/2024/04/Cierres-de-Puerto-2022-2023.pdf"
+  },
+  "asipona-coatza-comite": {
+   "fuente": "ASIPONA Coatzacoalcos, presentaciones del Comité de Operaciones de 2022 (págs. 29–31) y de febrero de 2024 (págs. 30–34): horas de cierre a la navegación mayor en enero y febrero de 2022 a 2024",
+   "url": "https://www.puertocoatzacoalcos.com.mx/coatza_docs/pdf/II_COMITE_DE_OPERACIONES_FEBRERO_2024.pdf"
+  },
+  "datatur-cruceros": {
+   "fuente": "SECTUR, DATATUR, Resultados de la Actividad Turística, diciembre de 2019 (pág. 23): Ensenada recibió 269 cruceros con 674,469 pasajeros en 2019",
+   "url": "https://datatur.sectur.gob.mx/Documentoscompartidos/rat/RAT-2019-12(ES).pdf"
+  },
+  "asipona-ensenada-tarifas": {
+   "fuente": "ASIPONA Ensenada, tarifas de uso de infraestructura (DOF, 5 de febrero de 2025; pág. 3): puerto fijo de 23,874.95 pesos por buque y variable de 4.93 pesos por unidad de arqueo bruto; no cobra por pasajero",
+   "url": "https://www.puertoensenada.com.mx/upl/sec/Tarifas%20Uso%20de%20Infraestructura%202025.pdf"
+  },
+  "asipona-ensenada-poa": {
+   "fuente": "ASIPONA Ensenada, programa operativo anual, segundo trimestre de 2026 (pág. 8): la dársena de ciaboga (clave 2513J2R0002) con 411.75 mdp para 2026, sin ejercer; solo acciones preparatorias",
+   "url": "https://puertoensenada.com.mx/upl/sec/POA_2_TRIMESTRE_2026.pdf"
+  },
+  "asf-pajaritos": {
+   "fuente": "ASF, auditoría 2022-0001 a la ASIPONA Coatzacoalcos (págs. 2 y 8): las vías férreas de acceso a la nueva terminal de contenedores y a Pajaritos, contrato de 345.78 mdp de octubre de 2022 a septiembre de 2023; la Cuenta Pública 2024 las da por concluidas",
+   "url": "https://www.asf.gob.mx/Trans/Informes/IR2022b/Documentos/Auditorias/2022_0001_a.pdf"
+  },
+  "jornada-sauzal": {
+   "fuente": "La Jornada, 5 de septiembre de 2025: un juez suspendió las obras en El Sauzal por un amparo (leída en el resumen del buscador); Jornada Baja California, 26 de noviembre de 2025: la terminal de carga sigue suspendida y solo avanza la parte pesquera",
+   "url": "https://www.jornada.com.mx/2025/09/05/estados/026n3est"
+  },
+  "dof-2021-apis": {
+   "fuente": "DOF, 16 de febrero de 2021: programas institucionales 2020–2024 de 14 administraciones portuarias, con el calado oficial de cada puerto hacia 2019–2020",
+   "url": "https://docs.mexico.justia.com/recursos/covid-19/2021-02-16/secretaria-de-comunicaciones-y-transportes-01.pdf"
+  },
+  "calado-ensenada": {
+   "fuente": "API Ensenada, Reglas de Operación del puerto (2014, vigentes en 2018), págs. 14–16: canal y ciaboga con calado oficial de 14.50 m; El Sauzal, 6.30 m",
+   "url": "http://web.archive.org/web/20160509114106/http://www.puertoensenada.com.mx/upl/sec/Modificacion_Reglas_de_Operacion_Ensenada.pdf"
+  },
+  "calado-guaymas": {
+   "fuente": "Capitanía de Puerto de Guaymas, oficio 2245/25 (septiembre de 2025): canal, ciaboga y muelles 1 a 4 a −16 m con calado de 15.00 m, después de la modernización; hacia 2020 el calado era de 13.32 m (DOF, 2021)",
+   "url": "https://www.puertodeguaymas.com.mx/descargas/calados_septiembre_2025.pdf"
+  },
+  "calado-lapaz": {
+   "fuente": "API Baja California Sur, puerto de Pichilingue (julio de 2018): muelle de usos múltiples 2 con calado de 9.15 m",
+   "url": "http://web.archive.org/web/20180726115233/http://apibcs.com.mx/puerto-de-pichilingue/"
+  },
+  "calado-mazatlan": {
+   "fuente": "API Mazatlán, áreas de agua (julio de 2018): canal de navegación y ciaboga de 12.20 m",
+   "url": "http://web.archive.org/web/20180720220546/http://www.puertomazatlan.com.mx/infraestructura/areas-de-agua"
+  },
+  "calado-manzanillo": {
+   "fuente": "Capitanía Regional de Manzanillo, calados oficiales del puerto (en vigor desde el 18 de marzo de 2016): canal y dársenas con calado de 15.00 m",
+   "url": "http://web.archive.org/web/20180820082150/http://www.puertomanzanillo.com.mx/upl/sec/Calados.pdf"
+  },
+  "calado-lazaro": {
+   "fuente": "API Lázaro Cárdenas, Programa Maestro de Desarrollo Portuario 2015–2020 (págs. 5 y 34): calado oficial de 16 m en el canal de acceso y 15.5 m en los canales interiores y dársenas",
+   "url": "http://web.archive.org/web/20160508213241/http://www.puertolazarocardenas.com.mx/Docs%20pdf/marcolegal/pmdp%202015_2020.pdf"
+  },
+  "calado-acapulco": {
+   "fuente": "ASIPONA Acapulco, Programa Maestro de Desarrollo Portuario 2024–2029 (págs. 12 y 72): muelle con 8.80 m en su primer tramo (dato de 2022)",
+   "url": "https://puertoacapulco.com.mx/wp-content/uploads/2026/07/PROGRAMA_MAESTRO-DE-DESARROLLO_PORTUARIO_2024_2029.pdf"
+  },
+  "calado-salina-cruz": {
+   "fuente": "API Salina Cruz, áreas de navegación (revisado en 2017): canal con calado de 12.00 m, muelle de contenedores con 10.00 m y amarradero 9 de Pemex con 12.65 m",
+   "url": "http://web.archive.org/web/20170330090500/http://www.puertosalinacruz.com.mx/esps/0020302/Areas-de-navegacion"
+  },
+  "calado-chiapas": {
+   "fuente": "Capitanía de Puerto Chiapas, oficio 7.2.521.0155/2016 (23 de marzo de 2016): «el Calado Oficial de Puerto Chiapas es de 9 metros»",
+   "url": "http://web.archive.org/web/20170228021058/http://puertochiapas.com.mx/documentos/Calado_oficial_9metros.pdf"
+  },
+  "calado-altamira": {
+   "fuente": "API Altamira, Reglas de Operación (2012), págs. 19–20: calado de 12.19 m (40 pies) en los canales y la ciaboga",
+   "url": "https://puertoaltamira.com.mx/upl/sec/REGLAS_DE_OPERACION_ACTUALES_CON_SEGUNDA_ACTUALIZACION.pdf"
+  },
+  "calado-tampico": {
+   "fuente": "ASIPONA Tampico, Programa Maestro de Desarrollo Portuario 2021–2026 (pág. 9): calado oficial variable de 9.75 a 6.75 m en sus 22 km de canal",
+   "url": "https://puertodetampico.com.mx/wp-content/uploads/2026/05/PMDP_ASIPONA_TAMPICO.pdf"
+  },
+  "calado-tuxpan": {
+   "fuente": "API Tuxpan, Programa Maestro de Desarrollo Portuario 2017–2022 (pág. 12): calado oficial de 13.10 m en el canal exterior hasta la terminal de contenedores",
+   "url": "https://sipot.puertotuxpan.com.mx/4_T_I/4_T_NORMAS/Pmdp.pdf"
+  },
+  "calado-veracruz": {
+   "fuente": "ASIPONA Veracruz, Programa Maestro de Desarrollo Portuario 2022–2027 (págs. 64–65): los muelles de la Bahía Norte, abierta en noviembre de 2018, con calado máximo de 13.30 m",
+   "url": "https://www.puertodeveracruz.com.mx/wp-content/uploads/2026/11/PMDP%202022-2027%20Aut_27%20oct%202026.pdf"
+  },
+  "calado-coatza": {
+   "fuente": "API Coatzacoalcos, memoria documental del dragado de mantenimiento 2017–2018 (págs. 10–15): calado oficial de 37 pies (11.28 m) en la dársena de Coatzacoalcos y de 39 pies (11.89 m) hasta Pajaritos",
+   "url": "https://www.puertocoatzacoalcos.com.mx/docs/Rendicion/MD_Dragado_17_18.pdf"
+  },
+  "calado-carmen": {
+   "fuente": "API Campeche, Programa Maestro de Desarrollo Portuario 2025–2029 (págs. 39, 150 y 187–188): canal de 4.5 m y muelles de 4.0 m en Ciudad del Carmen (plano de 2022); el proyecto lleva el canal a −7 m",
+   "url": "https://www.apicam.mx/transp/2026/PMDP2025-2029(3MY1S)291026-03-11-2026-17-43-02-87539672.pdf"
+  },
+  "calado-progreso": {
+   "fuente": "ASIPONA Progreso, fases del proyecto de ampliación (mayo de 2026): el canal de −11.75 m (calado de 9.75 m) pasa a −13.30 m, terminado el 19 de marzo de 2026",
+   "url": "https://www.puertosyucatan.com/ampli/Fases%20del%20Proyecto%2012%20may%2026.pdf"
+  },
+  "buques-man": {
+   "fuente": "MAN Energy Solutions, Propulsion trends in container vessels (2024), in bulk carriers (2022) y in MR tankers (2019): calado y toneladas por centímetro de inmersión de cada tipo de barco",
+   "url": "https://www.man-es.com/marine/strategic-expertise/vessel-types"
+  },
   "presidencia-2025": {
    "fuente": "Presidencia, versión estenográfica de la conferencia del 23 de julio de 2025: plan de modernización de puertos 2025–2030 (55,179 mdp públicos y 241,051 privados), con las obras y montos por puerto",
    "url": "https://www.gob.mx/presidencia/es/articulos/version-estenografica-conferencia-de-prensa-de-la-presidenta-claudia-sheinbaum-pardo-del-23-de-julio-de-2025"
@@ -115,6 +243,17 @@
   "tPorTeuDato": "6.4 toneladas por TEU: los 23.6 millones de toneladas en contenedores de Manzanillo (2024) entre sus 3.7 millones de TEU (2023). Estimación del juego.",
   "añosLlenado": 5,
   "añosLlenadoDato": "Una capacidad nueva se llena en 5 años, parejo. Estimación del juego: no hay dato publicado.",
+  "calado": {
+   "clases": { "contenedores": { "m": 8.2, "perdida": 0.155 }, "granel": { "m": 10.3, "perdida": 0.14 }, "roro": { "m": 8.6, "perdida": 0.25 } },
+   "minimo": 0.25,
+   "dato": "Cada barco de carga cala lo que su tipo con la carga que el juego le pone: el portacontenedores, un feeder de 2,000 TEU con unas 14 mil toneladas, 8.2 m; el granelero, un Handysize lleno con 30 mil, 10.3 m; el ro-ro de autos, 8.6 m. Por cada metro que le falta al puerto deja la carga que mide su barco en toneladas por centímetro de inmersión: 15.5 % el portacontenedores y 14 % el granelero (MAN, barcos reales); 25 % el ro-ro (estimación del juego, por su forma). Por mucho que le falte, entra con una cuarta parte (estimación del juego). El calado de un puerto es el que fija su capitanía: la profundidad menos un margen bajo la quilla. Los buques tanque y los abastecedores no se limitan: el juego tiene un solo tamaño de cada uno, y a los puertos bajos van en la realidad barcos más chicos o con menos carga (un abastecedor lleva en promedio 918 toneladas, muy por debajo de su capacidad, y así cala unos 4 m).",
+   "fuentes": ["buques-man", "dof-2021-apis"]
+  },
+  "recaudacion": {
+   "gastoNetoMdp": { "2018": 5611559.1, "2019": 5814441.5, "2020": 6007719.3, "2021": 6748950.7, "2022": 7595307.9, "2023": 8162986.8, "2024": 9205438.2, "2025": 9775287.9, "2026": 10193683.7, "2027": 10515100 },
+   "dato": "Una aduana recauda por tonelada lo que recaudó en 2025 (ANAM) entre las toneladas de su puerto (SEMAR, 2024); lo que las obras suman de comercio suma recaudación a ese ritmo. Esa recaudación es de la Federación, que la reparte en todo su gasto: a la caja de Infraestructura le llega la parte que el presupuesto le da a los trenes, el presupuesto de trenes del año entre el gasto neto total del sector público (Cuenta Pública 2018–2025; PEF 2026; proyecto 2027; después se repite 2027).",
+   "fuentes": ["cp-gasto", "pef-2026", "ppef-2027"]
+  },
   "contrato": {
    "pesosM2Mes": 60.5,
    "pesosTeu": 445.48,
@@ -150,11 +289,15 @@
  "puertos": {
   "ensenada": {
    "administra": "ASIPONA Ensenada",
+   "calado": {"m": 14.5, "dato": "Calado oficial de 14.50 m en el canal y la ciaboga (Reglas de Operación de 2014, vigentes en 2018).", "fuentes": ["calado-ensenada", "dof-2021-apis"]},
+   "cruceros": {"pasajeros": 674469, "pesosPasajero": 180, "crece": 0.25, "dato": "Recibió 674,469 pasajeros de crucero en 2019 (DATATUR). El puerto cobra por buque, no por pasajero: un crucero de 130 mil unidades de arqueo con 3,700 pasajeros paga unos 665 mil pesos, 180 por pasajero (tarifa de 2025, estimación del juego). Con la dársena mayor entran los cruceros más grandes: el juego le da 25 % más pasajeros (estimación del juego, sin cifra oficial).", "fuentes": ["datatur-cruceros", "asipona-ensenada-tarifas"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "427,499 TEU y 4.29 millones de toneladas en 2025 (ASIPONA). En 2023 recibió 320 cruceros con 1,006,890 pasajeros.",
    "aduana": { "punto": [-116.622, 31.861] },
    "obras": [
     {
      "id": "ciaboga", "nombre": "Dársena de ciaboga y canales", "corto": "Ciaboga", "punto": [-116.63, 31.853],
+     "efectos": {"habilita": ["cruceros"], "dato": "La SEMAR la anunció para que entren «los cruceros más grandes del mundo»; en 2026 tiene 411.75 mdp y solo acciones preparatorias (ASIPONA)."},
      "que": "Ampliar la dársena de ciaboga y los canales secundarios para recibir cruceros mayores.",
      "publicoMdp": 600, "meses": 18, "mesesDato": "Sin plazo oficial: 18 meses es estimación del juego.",
      "inicio": "2025-08-01", "fin": null,
@@ -163,6 +306,8 @@
     },
     {
      "id": "el-sauzal", "nombre": "Ampliación de El Sauzal", "corto": "El Sauzal", "punto": [-116.708, 31.893],
+     "creceDato": "Estimación del juego: no hay terminal definida ni licitación (la obra de carga está suspendida por un amparo desde 2025), así que el comercio crece lo que el gobierno espera que crezca la recaudación de su aduana, 85 %.",
+     "crece": {"contenedores": 0.85, "granel": 0.85, "general": 0.85},
      "que": "Llevar a El Sauzal los contenedores, los hidrocarburos y la pesca: ampliar sus escolleras y licitar terminales de contenedores.",
      "publicoMdp": 4900, "meses": 36, "mesesDato": "Anunciada para 2025–2028.",
      "inicio": null, "fin": null, "recaudacion": 0.85,
@@ -173,11 +318,14 @@
   },
   "guaymas": {
    "administra": "ASIPONA Guaymas",
+   "calado": {"m": 13.3, "dato": "Calado de 13.32 m en el canal hacia 2020 (DOF, 2021); en 2016 la profundidad oficial era de 14.32 m.", "fuentes": ["dof-2021-apis", "calado-guaymas"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "Canal de 5.2 km a −16 m, 83 ha y 15 km de vía interior (ASIPONA, 2024).",
    "aduana": { "punto": [-110.868, 27.926] },
    "obras": [
     {
      "id": "modernizacion", "nombre": "Modernización 2021–2024", "corto": "Modernización", "punto": [-110.8705, 27.921],
+     "efectos": {"calado": 15.0, "muelle": {"roro": 0.27}, "dato": "Después de la modernización, la carga general fraccionada pasó de 16.7 a 62 toneladas por hora de buque en muelle (ASIPONA, SEMAR): los barcos de carga general pasan 73 % menos horas en el muelle. El granel mineral bajó de 560 a 467 t/h, que el juego no cuenta. Dejó el canal, la ciaboga y los muelles 1 a 4 a −16 m, con calado de 15.00 m (Capitanía, 2025)."},
      "que": "Trece obras: muelle 1, dragado a −16 m, tablestacado, patio, circuito ferroviario, almacén de minerales, muelle de cruceros y la carretera a Chihuahua.",
      "publicoMdp": 3926, "meses": 36, "mesesDato": "De 2021 a 2024.",
      "inicio": "2021-06-01", "fin": "2024-09-01",
@@ -198,24 +346,32 @@
   },
   "topolobampo": {
    "administra": "ASIPONA Topolobampo",
+   "calado": {"m": 12.8, "dato": "Calado oficial de 12.8 m (DOF, 2021); su sitio de 2017–2019 decía 13.40 m.", "fuentes": ["dof-2021-apis"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "Canal de 22 km, calado de 13.40 m, 11 posiciones en 9 muelles (ASIPONA). El plan federal le cuenta 84,862 mdp de inversión privada, sin desglose ni obra pública.",
    "aduana": null,
    "obras": []
   },
   "la-paz": {
    "administra": "API de Baja California Sur (estatal)",
+   "calado": {"m": 9.15, "dato": "El muelle de usos múltiples 2 de Pichilingue, con calado de 9.15 m (API Baja California Sur, 2018).", "fuentes": ["calado-lapaz"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "Pichilingue: terminal de ferris a Mazatlán y Topolobampo. En 2023 recibió 24 cruceros con 36,527 pasajeros. Sin ampliaciones federales con cifras.",
    "aduana": { "punto": [-110.325, 24.275] },
    "obras": []
   },
   "mazatlan": {
    "administra": "ASIPONA Mazatlán",
+   "calado": {"m": 12.2, "dato": "Canal y ciaboga de 12.20 m (API Mazatlán, 2018), que la ASIPONA llama calado desde 2021.", "fuentes": ["calado-mazatlan"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "Calado de 12.20 m, 1,300 m de muelles. En 2023 recibió 128 cruceros con 468,970 pasajeros y más de 150 mil autos. Sin ampliaciones con cifras desde 2018.",
    "aduana": { "punto": [-106.4268, 23.1977] },
    "obras": []
   },
   "manzanillo": {
    "administra": "ASIPONA Manzanillo",
+   "calado": {"m": 15.0, "dato": "Calado oficial de 15.00 m en el canal y las dársenas (Capitanía, desde 2016).", "fuentes": ["calado-manzanillo"]},
+   "despacho": {"dias": 7.3, "dato": "Un contenedor de importación tarda 7.3 días de su llegada al recinto a su salida, sin reconocimiento previo (SAT, medición de septiembre de 2018).", "fuentes": ["sat-despacho-2018"]},
    "linea": "3.7 millones de TEU en 2023 en 447.8 ha, con 10 % de áreas disponibles (SEMAR): el puerto de San Pedrito está lleno.",
    "aduana": { "punto": [-104.288, 19.082] },
    "contratos": "En 2021 tenía 12 contratos de cesión. La segunda terminal de contenedores pagó 747.4 mdp (438.8 fijos y 308.6 variables) y la primera 446.3 (ASF).",
@@ -253,6 +409,8 @@
   },
   "lazaro-cardenas": {
    "administra": "ASIPONA Lázaro Cárdenas",
+   "calado": {"m": 15.5, "dato": "Calado oficial de 16 m en el canal de acceso y 15.5 m en los canales interiores y las dársenas (PMDP 2015–2020).", "fuentes": ["calado-lazaro"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "Recibe buques de hasta 165 mil toneladas de desplazamiento. Movió 32 millones de toneladas en 2024.",
    "aduana": { "punto": [-102.192, 17.953] },
    "contratos": "De sus 21 contratos de cesión, 4 se dieron por concurso y 17 por adjudicación directa. En 2021 la segunda terminal de contenedores pagó 821.2 mdp (247.1 fijos y 574.1 variables) y la primera 287.6 (ASF).",
@@ -270,6 +428,7 @@
     },
     {
      "id": "aduana", "nombre": "Ampliación de la aduana", "corto": "Aduana", "punto": [-102.195, 17.951], "aduana": true,
+     "efectos": {"despacho": 0.5, "dato": "Estimación del juego: sin meta publicada, despacha la mitad de rápido, como promete la ANAM para la aduana nueva de Veracruz. A fines de 2025 iba en 28 % (Cuenta Pública)."},
      "que": "Ampliar la aduana y su salida sur, y el patio fiscal.",
      "publicoMdp": 363, "meses": 18, "mesesDato": "Sin plazo oficial: 18 meses es estimación del juego.",
      "inicio": null, "fin": null,
@@ -280,17 +439,23 @@
   },
   "acapulco": {
    "administra": "ASIPONA Acapulco",
+   "calado": {"m": 8.8, "tanque": 9.9, "dato": "Su muelle tiene 8.80 m y el de Pemex 9.90 m, donde atracan los buques tanque (dato de 2022, ASIPONA): lo que limita, porque la bahía es profunda.", "fuentes": ["calado-acapulco"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "Puerto de cruceros: 13 arribos y 22,516 pasajeros en 2025 (ASIPONA). El plan federal le da 386 mdp en muelles y malecón; su terminal de cruceros se concesionó en abril de 2026.",
    "aduana": { "punto": [-99.902, 16.849] },
    "obras": []
   },
   "salina-cruz": {
    "administra": "ASIPONA Salina Cruz · Corredor Interoceánico",
+   "calado": {"m": 10.0, "tanque": 12.65, "dato": "Calado de 12.00 m en el canal, pero su muelle de contenedores tiene 10.00 m; los buques tanque atracan en el amarradero 9 de Pemex, con 12.65 m (API Salina Cruz, 2017).", "fuentes": ["calado-salina-cruz", "semar-salina-cruz"]},
+   "cierre": {"dias": 32, "meses": [11, 12, 1, 2], "pesos": [18.7, 10.8, 15.1, 17.7], "duracion": 1.4, "dato": "Estimación del juego: los vientos del istmo (tehuanos) los empujan los mismos frentes fríos que cierran Coatzacoalcos; soplan sobre todo de noviembre a febrero, cuando caen el 62 % de los cierres del Golfo: unos 32 días al año.", "fuentes": ["asipona-coatza-comite", "asipona-tuxpan-cierres"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "El puerto del Pacífico del Corredor Interoceánico. Antes de las obras: un muelle de 275 m y calado de 10 m.",
    "aduana": { "punto": [-95.1901, 16.171] },
    "obras": [
     {
      "id": "rompeolas", "nombre": "Rompeolas oeste", "corto": "Rompeolas", "punto": [-95.228, 16.157], "principal": true,
+     "efectos": {"abrigo": 0.5, "dato": "Estimación del juego: ningún documento oficial dice cuántos cierres le quita; abriga el puerto petrolero y comercial (ASF), y el juego le quita la mitad."},
      "que": "Un rompeolas de 1,600 m en 25 m de profundidad, que abriga el puerto petrolero y comercial.",
      "publicoMdp": 5536, "meses": 36, "mesesDato": "Sin fecha de inicio publicada: 36 meses es estimación del juego.",
      "inicio": "2021-02-01", "inicioDato": "estimado", "fin": "2024-02-26",
@@ -299,6 +464,7 @@
     },
     {
      "id": "usos-multiples", "nombre": "Terminal de usos múltiples", "corto": "Usos múltiples", "punto": [-95.1969, 16.1715],
+     "efectos": {"calado": 12, "muelle": {"contenedores": 0.8, "granel": 0.8, "roro": 0.8, "tanque": 0.8}, "dato": "El calado pasa de 10 a 12 m y la navegación, de solo de día a las 24 horas (SEMAR). Sin esperar el día, un barco ahorra unas horas por escala: el juego le quita una quinta parte a las que pasa en puerto (estimación del juego)."},
      "que": "Alinear el muelle, ampliar la bocana y dragar 900,000 m³: el muelle pasa de 275 a 530 m, de 1 a 2 posiciones, y el calado de 10 a 12 m.",
      "publicoMdp": 1370, "meses": 18, "mesesDato": "Obras programadas de 2023 a fin de 2024.",
      "inicio": "2023-07-01", "fin": "2025-01-01",
@@ -309,6 +475,7 @@
     },
     {
      "id": "tec", "nombre": "Terminal especializada de contenedores", "corto": "Contenedores", "punto": [-95.224, 16.166],
+     "efectos": {"calado": 22, "dato": "Su calado proyectado es de 22 m, para buques de más de 18,000 TEU (SEMAR)."},
      "que": "800 m de muelle, 2 posiciones y 22 m de calado, para buques de más de 18,000 TEU. El Estado pone la conectividad y el dragado; la terminal, quien gane el contrato.",
      "publicoMdp": 1536, "privadoMdp": 14735, "meses": 24, "mesesDato": "Sin plazo oficial: 24 meses por parte es estimación del juego.",
      "inicio": null, "fin": null, "requiere": "rompeolas",
@@ -321,17 +488,23 @@
   },
   "puerto-chiapas": {
    "administra": "ASIPONA Puerto Chiapas · Corredor Interoceánico",
+   "calado": {"m": 9.0, "dato": "La Capitanía fijó el calado oficial en 9 m (oficio de 2016).", "fuentes": ["calado-chiapas"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "Calado de 10 m, muelle de contenedores de 250 m. Amplía sus escolleras contra el azolve; ni los metros ni el costo se han publicado.",
    "aduana": null,
    "obras": []
   },
   "altamira": {
    "administra": "ASIPONA Altamira",
+   "calado": {"m": 12.2, "dato": "Calado de 12.19 m (40 pies) en sus canales y la ciaboga (Reglas de Operación de 2012; DOF, 2021).", "fuentes": ["calado-altamira", "dof-2021-apis"]},
+   "cierre": {"dias": 45, "meses": [10, 11, 12, 1, 2, 3, 4], "pesos": [10.8, 18.7, 10.8, 15.1, 17.7, 11.9, 9.0], "duracion": 1.4, "dato": "Estimación del juego: sin cifra publicada, cierra por los nortes como Tuxpan, el único puerto del Golfo con sus cierres publicados (45 días al año, ASIPONA Tuxpan). Caen de octubre a abril, repartidos por mes como en Tuxpan (2021–2023), en cierres de 1.4 días en promedio.", "fuentes": ["asipona-tuxpan-cierres"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "Calado de 13.5 m; unos 0.9 millones de TEU en 2023. En 2023 exportó 429,317 autos.",
    "aduana": { "punto": [-97.905, 22.478] },
    "obras": [
     {
      "id": "aduana", "nombre": "Modernización de la aduana", "corto": "Aduana", "punto": [-97.9, 22.475], "aduana": true,
+     "efectos": {"despacho": 0.5, "dato": "Estimación del juego: sin meta publicada, despacha la mitad de rápido, como promete la ANAM para Veracruz. A fines de 2025 iba en 10.8 % (Cuenta Pública)."},
      "que": "Modernizar la aduana del puerto.",
      "publicoMdp": 1500, "meses": 18, "mesesDato": "De 2026 a 2027.",
      "inicio": "2026-01-01", "fin": null,
@@ -342,17 +515,24 @@
   },
   "tampico": {
    "administra": "ASIPONA Tampico",
+   "calado": {"m": 9.75, "dato": "Calado oficial de 9.75 m, que baja a 6.75 m en partes de sus 22 km de canal (PMDP 2021–2026).", "fuentes": ["calado-tampico"]},
+   "cierre": {"dias": 45, "meses": [10, 11, 12, 1, 2, 3, 4], "pesos": [10.8, 18.7, 10.8, 15.1, 17.7, 11.9, 9.0], "duracion": 1.4, "dato": "Estimación del juego: sin cifra publicada, cierra por los nortes como Tuxpan, el único puerto del Golfo con sus cierres publicados (45 días al año, ASIPONA Tuxpan). Caen de octubre a abril, repartidos por mes como en Tuxpan (2021–2023), en cierres de 1.4 días en promedio.", "fuentes": ["asipona-tuxpan-cierres"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "Puerto fluvial: 22 km del río Pánuco. Sin ampliaciones con cifras desde 2018.",
    "aduana": { "punto": [-97.853, 22.212] },
    "obras": []
   },
   "tuxpan": {
    "administra": "ASIPONA Tuxpan",
+   "calado": {"m": 13.1, "dato": "Calado oficial de 13.10 m en el canal exterior hasta la terminal de contenedores (PMDP 2017–2022).", "fuentes": ["calado-tuxpan"]},
+   "cierre": {"dias": 45.2, "meses": [10, 11, 12, 1, 2, 3, 4], "pesos": [10.8, 18.7, 10.8, 15.1, 17.7, 11.9, 9.0], "duracion": 1.4, "dato": "Cerró a los buques mayores 41.6, 50.6 y 43.5 días en 2021, 2022 y 2023 por viento y oleaje: 45.2 en promedio (ASIPONA Tuxpan). Caen de octubre a abril, repartidos por mes como en Tuxpan (2021–2023), en cierres de 1.4 días en promedio.", "fuentes": ["asipona-tuxpan-cierres"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "60,419 TEU y 15.35 millones de toneladas en 2025, casi todo combustibles. Los ductos de Pemex limitan su calado.",
    "aduana": { "punto": [-97.33, 20.955] },
    "obras": [
     {
      "id": "libramiento", "nombre": "Libramiento de acceso", "corto": "Libramiento", "punto": [-97.345, 20.935],
+     "efectos": {"despacho": 0.89, "dato": "Estimación del juego: de los 7.3 días que espera un contenedor, 1.6 son la espera del camión (SAT, 2018); con el doble de carriles se va la mitad de esa espera, 11 % del total."},
      "que": "Ampliar de 2 a 4 carriles el libramiento por el que entra la carga al puerto.",
      "publicoMdp": 297.1, "meses": 24, "mesesDato": "De 2022 a 2024.",
      "inicio": "2022-06-01", "fin": "2024-06-01",
@@ -363,6 +543,9 @@
   },
   "veracruz": {
    "administra": "ASIPONA Veracruz",
+   "calado": {"m": 13.3, "dato": "Los muelles de la Bahía Norte, abierta en noviembre de 2018, con calado máximo de 13.30 m (PMDP 2022–2027).", "fuentes": ["calado-veracruz"]},
+   "cierre": {"dias": 45, "meses": [10, 11, 12, 1, 2, 3, 4], "pesos": [10.8, 18.7, 10.8, 15.1, 17.7, 11.9, 9.0], "duracion": 1.4, "dato": "Estimación del juego: sin cifra publicada, cierra por los nortes como Tuxpan, el único puerto del Golfo con sus cierres publicados (45 días al año, ASIPONA Tuxpan). Caen de octubre a abril, repartidos por mes como en Tuxpan (2021–2023), en cierres de 1.4 días en promedio.", "fuentes": ["asipona-tuxpan-cierres"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "El Nuevo Puerto (Bahía Norte) se entregó el 23 de noviembre de 2018, una semana antes de que empiece la partida: llevó la capacidad de 24 a 66 millones de toneladas. Movió 1.1 millones de TEU en 2023.",
    "aduana": { "punto": [-96.182, 19.222] },
    "contratos": "El contrato de ICAVE (1995) paga 60.50 pesos por m² al mes por 41.4 ha y 445.48 por TEU lleno (ASF, 2014). En 2024 las cesiones dieron 1,607.6 de los 3,011.4 mdp de la ASIPONA.",
@@ -370,6 +553,7 @@
    "obras": [
     {
      "id": "rompeolas-oriente", "nombre": "Rompeolas oriente (segunda etapa)", "corto": "Rompeolas oriente", "punto": [-96.152, 19.245], "principal": true,
+     "efectos": {"abrigo": 0.5, "dato": "Estimación del juego: ningún documento oficial dice cuántos cierres le quita; cierra la Bahía Norte por el oriente, y el juego le quita la mitad de los cierres por norte."},
      "que": "Más de 3,000 m de rompeolas que cierran la Bahía Norte por el oriente y abren la segunda etapa del puerto nuevo.",
      "publicoMdp": 7750, "meses": 39, "mesesDato": "De septiembre de 2025 a diciembre de 2028, lo anunciado.",
      "inicio": "2025-09-01", "fin": null, "recaudacion": 1.61,
@@ -380,6 +564,7 @@
     },
     {
      "id": "aduana", "nombre": "Módulos de exportación de la aduana", "corto": "Aduana", "punto": [-96.186, 19.226], "aduana": true,
+     "efectos": {"despacho": 0.5, "dato": "La ANAM promete «reducción del 50% en los tiempos de despacho aduanero» y de 2 a 3 mil operaciones diarias. A fines de 2025 la obra iba en 54.9 % (Cuenta Pública)."},
      "que": "Los módulos de exportación de la aduana nueva, que pasa de 40 a más de 100 puestos de revisión con rayos X y gamma.",
      "publicoMdp": 1141, "meses": 16, "mesesDato": "De agosto de 2024 a diciembre de 2025.",
      "inicio": "2024-08-01", "fin": "2025-12-01",
@@ -390,11 +575,15 @@
   },
   "coatzacoalcos": {
    "administra": "ASIPONA Coatzacoalcos · Corredor Interoceánico",
+   "calado": {"m": 11.3, "tanque": 11.9, "dato": "Calado oficial de 37 pies (11.28 m) en la dársena de Coatzacoalcos y de 39 pies (11.89 m) hasta Pajaritos, donde atracan los buques tanque (dragado de 2017–2018).", "fuentes": ["calado-coatza"]},
+   "cierre": {"dias": 52, "meses": [10, 11, 12, 1, 2, 3, 4], "pesos": [10.8, 18.7, 10.8, 15.1, 17.7, 11.9, 9.0], "duracion": 1.4, "dato": "Estimación del juego: en enero y febrero de 2022 a 2024 cerró a la navegación mayor 17 días en promedio (ASIPONA Coatzacoalcos), y en Tuxpan esos dos meses son el 32.8 % de los cierres del año: unos 52 días. Caen de octubre a abril, repartidos por mes como en Tuxpan (2021–2023), en cierres de 1.4 días en promedio.", "fuentes": ["asipona-coatza-comite", "asipona-tuxpan-cierres"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "35.4 millones de toneladas en 2023, casi todo petróleo y petroquímica; 7,192 TEU en 2025. El puerto del Golfo del Corredor Interoceánico.",
    "aduana": { "punto": [-94.4211, 18.1316] },
    "obras": [
     {
      "id": "usos-multiples", "nombre": "Terminal de usos múltiples del cruce interoceánico", "corto": "Usos múltiples", "punto": [-94.417, 18.137], "principal": true,
+     "efectos": {"muelle": {"contenedores": 0.55}, "dato": "Con la terminal, los contenedores pasaron de 11 a 20 cajas por hora de buque en muelle de 2024 a 2025 (SEMAR): los portacontenedores pasan 45 % menos horas en el muelle."},
      "que": "La terminal de contenedores del cruce del istmo: 6.8 ha para 300 mil TEU al año.",
      "publicoMdp": 494.28, "meses": 12, "mesesDato": "De 2024 al primer trimestre de 2025.",
      "inicio": "2024-03-01", "fin": "2025-03-01",
@@ -405,6 +594,7 @@
     },
     {
      "id": "vias", "nombre": "Vías férreas a la terminal y a Pajaritos", "corto": "Vías", "punto": [-94.4, 18.127],
+     "efectos": {"habilita": ["tren-terminal"], "dato": "Vía para que el tren del istmo entre a la terminal de contenedores y a Pajaritos, terminada en 2024 (ASF, Cuenta Pública). No hay cifras de la carga que mueve."},
      "que": "4.64 km de vía y un túnel, para que el tren del istmo entre a la terminal de contenedores y a la laguna de Pajaritos.",
      "publicoMdp": 357.5, "meses": 18, "mesesDato": "Sin fecha de inicio publicada (iba al 91 % en enero de 2024): 18 meses es estimación del juego.",
      "inicio": "2022-09-01", "inicioDato": "estimado", "fin": "2024-03-01",
@@ -413,6 +603,7 @@
     },
     {
      "id": "aduana", "nombre": "Acceso carretero sur y aduana", "corto": "Aduana", "punto": [-94.423, 18.126], "aduana": true,
+     "efectos": {"despacho": 0.5, "dato": "Estimación del juego: sin meta publicada, despacha la mitad de rápido, como promete la ANAM para Veracruz. Su objetivo oficial: más capacidad de recepción, maniobra y almacenaje (SEMAR)."},
      "que": "Un acceso carretero por el sur y la aduana nueva del puerto.",
      "publicoMdp": 658, "meses": 18, "mesesDato": "De 2023 a 2024.",
      "inicio": "2023-03-01", "fin": "2024-09-01",
@@ -423,17 +614,24 @@
   },
   "dos-bocas": {
    "administra": "ASIPONA Dos Bocas · Corredor Interoceánico",
+   "calado": {"m": 9.75, "dato": "Canal y ciaboga con calado de 9.75 m (DOF, 2021).", "fuentes": ["dof-2021-apis"]},
+   "cierre": {"dias": 45, "meses": [10, 11, 12, 1, 2, 3, 4], "pesos": [10.8, 18.7, 10.8, 15.1, 17.7, 11.9, 9.0], "duracion": 1.4, "dato": "Estimación del juego: sin cifra publicada, cierra por los nortes como Tuxpan, el único puerto del Golfo con sus cierres publicados (45 días al año, ASIPONA Tuxpan). Caen de octubre a abril, repartidos por mes como en Tuxpan (2021–2023), en cierres de 1.4 días en promedio.", "fuentes": ["asipona-tuxpan-cierres"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "Calado de 27 pies. Alarga sus escolleras (la norte de 1,100 a 2,600 m; la sur de 800 a 1,500) y construye un muelle de granel mineral de 434 m para la refinería; el costo oficial no se ha publicado.",
    "aduana": { "punto": [-93.203, 18.43] },
    "obras": []
   },
   "ciudad-del-carmen": {
    "administra": "API de Campeche (estatal)",
+   "calado": {"m": 4.0, "dato": "Sus muelles tienen 4.0 m y su canal 4.5 m (plano de 2022, PMDP de la API Campeche; no hay cifra de 2018).", "fuentes": ["calado-carmen"]},
+   "cierre": {"dias": 45, "meses": [10, 11, 12, 1, 2, 3, 4], "pesos": [10.8, 18.7, 10.8, 15.1, 17.7, 11.9, 9.0], "duracion": 1.4, "dato": "Estimación del juego: sin cifra publicada, cierra por los nortes como Tuxpan, el único puerto del Golfo con sus cierres publicados (45 días al año, ASIPONA Tuxpan). Caen de octubre a abril, repartidos por mes como en Tuxpan (2021–2023), en cierres de 1.4 días en promedio.", "fuentes": ["asipona-tuxpan-cierres"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "La base de abasto de las plataformas de la Sonda de Campeche.",
    "aduana": { "punto": [-91.838, 18.648] },
    "obras": [
     {
      "id": "dragado", "nombre": "Dragado del canal y escollera norte", "corto": "Dragado", "punto": [-91.85, 18.652],
+     "efectos": {"calado": 6.1, "muelle": {"abastecedor": 0.5}, "dato": "Hoy el canal tiene 4.5 m y Laguna Azul 3.66 m en bajamar y 4.20 en pleamar (PMDP de la API Campeche): los barcos entran y salen con la marea. Con el canal a −7 m ya no la esperan: el juego le quita la mitad de las horas en puerto a los abastecedores (estimación del juego). Con el margen de 0.9 m que pide la Capitanía de Manzanillo, el canal queda en unos 6.1 m de calado."},
      "que": "Dragar los 11.6 km del canal de acceso y corregir la escollera norte.",
      "publicoMdp": 1000, "meses": 18, "mesesDato": "Desde noviembre de 2025, 18 meses.",
      "inicio": "2025-11-01", "fin": null,
@@ -444,6 +642,9 @@
   },
   "progreso": {
    "administra": "ASIPONA Progreso",
+   "calado": {"m": 9.75, "dato": "Canal de 11.75 m de profundidad con calado de 9.75 m (DOF, 2021; PMDP 2020–2025).", "fuentes": ["dof-2021-apis", "calado-progreso"]},
+   "cierre": {"dias": 45, "meses": [10, 11, 12, 1, 2, 3, 4], "pesos": [10.8, 18.7, 10.8, 15.1, 17.7, 11.9, 9.0], "duracion": 1.4, "dato": "Estimación del juego: sin cifra publicada, cierra por los nortes como Tuxpan, el único puerto del Golfo con sus cierres publicados (45 días al año, ASIPONA Tuxpan). Caen de octubre a abril, repartidos por mes como en Tuxpan (2021–2023), en cierres de 1.4 días en promedio.", "fuentes": ["asipona-tuxpan-cierres"]},
+   "despacho": {"dias": 7.3, "dato": "Estimación del juego: los 7.3 días de Manzanillo (SAT, 2018), la única medición oficial del tiempo que la carga espera en un puerto mexicano.", "fuentes": ["sat-despacho-2018"]},
    "linea": "El puerto de altura está al final de un viaducto de 6.5 km mar adentro: 12 posiciones, 2,360 m de muelle, calado oficial de 9.75 m. En 2023 recibió 75 cruceros con 261,003 pasajeros.",
    "aduana": { "punto": [-89.67, 21.3332] },
    "contratos": "En 2023 la terminal de contenedores pagó 61.2 mdp (40.4 fijos y 20.8 variables) y Pemex Logística 81.3, todo fijo (ASF).",
@@ -451,6 +652,7 @@
    "obras": [
     {
      "id": "canal", "nombre": "Fase 1: canal de navegación", "corto": "Canal", "punto": [-89.685, 21.358],
+     "efectos": {"calado": 11.3, "dato": "Lleva el canal de −11.75 a −13.30 m (terminado en marzo de 2026); con el mismo margen de 2 m que tenía, unos 11.3 m de calado (estimación del juego: no hay calado oficial nuevo)."},
      "que": "Dragar el canal de −11.75 a −13.30 m, ensancharlo de 150 a 180 m y alargarlo de 7.4 a 8.1 km.",
      "publicoMdp": 1630, "meses": 17, "mesesDato": "De enero de 2025 a junio de 2026.",
      "inicio": "2025-01-11", "fin": "2026-06-15",

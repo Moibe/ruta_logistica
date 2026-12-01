@@ -1,8 +1,9 @@
 import DATOS from './datos/puertos-interior.json';
 import ADUANAS from './datos/aduanas.json';
-import { añoDecimal, horasDeFecha } from './calendario';
+import { añoDe as añoDeHoras, añoDecimal, horasDeFecha } from './calendario';
 import { comercioDe, TIPOS_CARGA, type ComercioPuerto, type TipoCarga } from './comercioMar';
 import { HORAS_POR_MES, type Caja } from './obras';
+import { federalDe } from './presupuesto';
 import { avanzarObraVia, obraViaNueva, presupuestarObra, type ObraViaEstado, type PresupuestoObra } from './obrasVia';
 
 /**
@@ -56,14 +57,42 @@ export type ObraPuerto = {
   terminal?: { ha: number; teu: number; haDato?: string };
   /** A customs work. */
   aduana?: boolean;
+  /** What it does once in service, besides its capacity (`crece`, `terminal`) and freeing the works that require it. */
+  efectos?: EfectosObra;
   real: string;
   fuentes: string[];
 };
+
+/** A port work's benefits in play. */
+export type EfectosObra = {
+  /** The port's depth (m) once it's done: ships draw more and load more (`cargaPorCalado`). */
+  calado?: number;
+  /** Ships' hours at its berths, by class, times this (0.8: a fifth less). */
+  muelle?: Partial<Record<'contenedores' | 'granel' | 'roro' | 'tanque' | 'abastecedor', number>>;
+  /** Share of the days the port closes for weather that it takes away (0.5: half). */
+  abrigo?: number;
+  /** The days the cargo waits in the port to be cleared, times this, once it's done (0.5: half). */
+  despacho?: number;
+  /** What it makes possible: «cruceros» (more cruise passengers), «tren-terminal» (its containers go by train). */
+  habilita?: ('cruceros' | 'tren-terminal')[];
+  /** Why, with its figures and sources: shown on its card. */
+  dato?: string;
+};
+
+export type Dato = { dato: string; fuentes: string[] };
 
 export type PuertoInterior = {
   administra: string;
   linea: string;
   aduana: { punto: [number, number] } | null;
+  /** Its draft limit before its works (m): its commercial berths', and its oil terminal's if that's apart. */
+  calado?: Dato & { m: number; tanque?: number };
+  /** Days a year it closes for weather, in which months (with each month's weight) and for how many days each time. */
+  cierre?: Dato & { dias: number; meses: number[]; pesos?: number[]; duracion: number };
+  /** Days its customs takes to clear the cargo before its works. */
+  despacho?: Dato & { dias: number };
+  /** Cruise passengers a year, what the port charges each one, and how many more its works let in (0.3 = 30 % more). */
+  cruceros?: Dato & { pasajeros: number; pesosPasajero: number; crece: number };
   contratos?: string;
   contratosFuentes?: string[];
   obras: ObraPuerto[];
@@ -77,6 +106,10 @@ type Reglas = {
   añosLlenado: number;
   añosLlenadoDato: string;
   contrato: { pesosM2Mes: number; pesosTeu: number; pagoInicialMdp: number; mesesConcurso: number; parteDirecta: number; años: number; dato: string };
+  /** Each ship class's draft with the game's load (m) and the share of it it gives up per metre the port lacks. */
+  calado?: { clases: Partial<Record<string, { m: number; perdida: number }>>; minimo: number; dato: string; fuentes: string[] };
+  /** The federal government's net total spending by year (millions of pesos), to share the extra customs revenue. */
+  recaudacion: { gastoNetoMdp: Record<string, number>; dato: string; fuentes: string[] };
   fuentes: string[];
 };
 
@@ -244,7 +277,11 @@ export function comercioCon(clave: string, e: EstadoPuerto | undefined, ahora: n
   }
   const antes = TIPOS_CARGA.reduce((s, t) => s + c.exp[t] + c.imp[t], 0);
   const f = antes > 0 ? (antes + TIPOS_CARGA.reduce((s, t) => s + mas[t], 0)) / antes : 1;
-  return { ...c, exp, imp, trenExp: c.trenExp * f, trenImp: c.trenImp * f };
+  // With the track into the terminal, the containers its works add leave by train (cargo for the player's trains).
+  const puerto = clave.slice('puerto:'.length);
+  const base = c.exp.contenedores + c.imp.contenedores;
+  const porTren = habilitado(puerto, e, ahora, 'tren-terminal') ? mas.contenedores * (base > 0 ? c.imp.contenedores / base : 0.5) : 0;
+  return { ...c, exp, imp, trenExp: c.trenExp * f, trenImp: c.trenImp * f + porTren };
 }
 
 /** How much bigger the port's trade is now than without works (1 = the same). */
@@ -357,10 +394,102 @@ export const INGRESO_POR_TONELADA = (() => {
  */
 export function aportePuerto(puerto: string, e: EstadoPuerto | undefined, horas: number): { ingresos: number; contratos: number } {
   const mas = agregadoAhora(puerto, e, horas);
-  const añadido = TIPOS_CARGA.reduce((s, t) => s + mas[t], 0) * INGRESO_POR_TONELADA;
+  const añadido = TIPOS_CARGA.reduce((s, t) => s + mas[t], 0) * INGRESO_POR_TONELADA + crucerosExtra(puerto, e, horas);
   const ingresos = (ingresoPuerto(puerto, horas) + añadido) * D.reglas.parteInversion;
   const contratos = (puertoInterior(puerto)?.obras ?? []).reduce((s, o) => s + pagoContrato(o, e?.[o.id], horas), 0);
   return { ingresos, contratos };
+}
+
+/** Millions of pesos a year the port's cruise works add to its income: the passengers they let in, at its fee. */
+export function crucerosExtra(puerto: string, e: EstadoPuerto | undefined, horas: number): number {
+  const c = puertoInterior(puerto)?.cruceros;
+  if (!c) return 0;
+  const obra = conEfecto(puerto, e, horas, 'habilita').find((o) => o.efectos!.habilita!.includes('cruceros'));
+  return obra ? ((c.pasajeros * c.crece * c.pesosPasajero) / 1e6) * llenado(obra, e?.[obra.id], horas) : 0;
+}
+
+// ---- what each work is for ---------------------------------------------------------------------
+
+/** One thing a work does: a short tag for its row, and the sentence for its card. */
+export type Beneficio = { tipo: 'libera' | 'carga' | 'contrato' | 'calado' | 'muelle' | 'abrigo' | 'despacho' | 'cruceros' | 'tren' | 'recaudacion'; corto: string; largo: string };
+
+const entero = (n: number) => Math.round(n).toLocaleString('es-MX');
+const millones = (n: number) =>
+  n >= 1000 ? `${(n / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 })} mil millones de pesos` : `${entero(n)} millones de pesos`;
+
+/** What a work is for: the works it frees, and each of its benefits in play. Every work has at least one. */
+export function beneficiosObra(puerto: string, o: ObraPuerto): Beneficio[] {
+  const p = puertoInterior(puerto);
+  if (!p) return [];
+  const out: Beneficio[] = [];
+  const libera = p.obras.filter((x) => x.requiere === o.id);
+  if (libera.length)
+    out.push({
+      tipo: 'libera',
+      corto: `Libera: ${libera.map((x) => x.corto).join(', ')}`,
+      largo: `Sin ella no se puede empezar ${libera.map((x) => `«${x.nombre}»`).join(' ni ')}.`,
+    });
+  const mas = agregaObra(puerto, o);
+  const t = TIPOS_CARGA.reduce((s, k) => s + mas[k], 0);
+  if (o.terminal)
+    out.push({
+      tipo: 'contrato',
+      corto: 'Abre el contrato de una terminal',
+      largo: `Una terminal de ${entero(o.terminal.ha)} ha y ${entero(o.terminal.teu)} TEU al año, que construye y opera quien gane el contrato, y le paga al puerto.`,
+    });
+  else if (t > 0) out.push({ tipo: 'carga', corto: 'Más carga', largo: `El comercio del puerto crece ${entero(t / 1000)} mil toneladas al año cuando se llena.` });
+  const ef = o.efectos ?? {};
+  // Deeper: only if some class of the game's ships gains (a port that already takes them all doesn't change).
+  if (ef.calado !== undefined && p.calado) {
+    const ganan = clasesQueGanan(p.calado.m, ef.calado);
+    const m = (n: number) => n.toLocaleString('es-MX', { maximumFractionDigits: 2 });
+    if (ganan.length)
+      out.push({
+        tipo: 'calado',
+        corto: 'Barcos más grandes',
+        largo: `El calado pasa de ${m(p.calado.m)} a ${m(ef.calado)} m: ${ganan.join(', ')} entran con toda su carga, o con más.`,
+      });
+  }
+  if (ef.muelle !== undefined) {
+    const NOMBRE: Record<string, string> = { contenedores: 'portacontenedores', granel: 'graneleros', roro: 'barcos de carga general', tanque: 'buques tanque', abastecedor: 'abastecedores' };
+    const partes = Object.entries(ef.muelle).map(([c, f]) => `los ${NOMBRE[c] ?? c}, ${Math.round((1 - (f ?? 1)) * 100)} %`);
+    out.push({ tipo: 'muelle', corto: 'Barcos más rápidos', largo: `Pasan menos horas en el muelle: ${partes.join('; ')} menos.` });
+  }
+  if (ef.abrigo !== undefined) {
+    const dias = p.cierre?.dias;
+    out.push({
+      tipo: 'abrigo',
+      corto: 'Cierra menos por mal tiempo',
+      largo: dias
+        ? `Abrigado, el puerto cierra unos ${entero(dias * (1 - ef.abrigo))} días al año por mal tiempo en vez de ${entero(dias)}.`
+        : `El puerto cierra ${Math.round(ef.abrigo * 100)} % menos por mal tiempo.`,
+    });
+  }
+  if (ef.despacho !== undefined) {
+    const antes = p.despacho?.dias;
+    const dias = (n: number) => n.toLocaleString('es-MX', { maximumFractionDigits: 1 });
+    out.push({
+      tipo: 'despacho',
+      corto: 'Despacho más rápido',
+      largo: `La carga espera ${Math.round((1 - ef.despacho) * 100)} % menos en el puerto${antes !== undefined ? `: de ${dias(antes)} a ${dias(antes * ef.despacho)} días` : ''}. Los barcos y tus trenes la encuentran lista antes.`,
+    });
+  }
+  if (ef.habilita?.includes('cruceros') && p.cruceros)
+    out.push({
+      tipo: 'cruceros',
+      corto: 'Cruceros mayores',
+      largo: `Recibe cruceros más grandes: ${Math.round(p.cruceros.crece * 100)} % más pasajeros, a ${entero(p.cruceros.pesosPasajero)} pesos cada uno para el puerto.`,
+    });
+  if (ef.habilita?.includes('tren-terminal'))
+    out.push({ tipo: 'tren', corto: 'Carga para tus trenes', largo: 'Los contenedores que suma la terminal se van por tren: tus trenes del istmo se los llevan.' });
+  const porT = recaudacionPorTonelada(puerto);
+  if (t > 0 && porT > 0)
+    out.push({
+      tipo: 'recaudacion',
+      corto: 'Más recaudación',
+      largo: `Con la carga que suma, la aduana recauda ${millones(t * porT)} más al año. Es de la Federación: a la caja de Infraestructura le llega la parte del presupuesto que va a los trenes.`,
+    });
+  return out;
 }
 
 /** What reaches the ports' till in a month, millions of pesos. */
@@ -377,9 +506,158 @@ export function cajaPuertosMes(puertos: ReadonlyMap<string, EstadoPuerto>, horas
 
 type AduanaJson = { id: string; nombre: string; sitio: string | null; recaudacion2025: number; valorOperaciones2025: number };
 
+// ---- what the works do in play ------------------------------------------------------------------
+
+const enServicio = (puerto: string, o: ObraPuerto, e: EstadoPuerto | undefined, ahora: number) =>
+  !!e && faseObraPuerto(puerto, o, e, ahora) === 'en-servicio';
+
+/** The works of a port in service now that have a given effect. */
+const conEfecto = <K extends keyof EfectosObra>(puerto: string, e: EstadoPuerto | undefined, ahora: number, k: K) =>
+  (puertoInterior(puerto)?.obras ?? []).filter((o) => o.efectos?.[k] !== undefined && enServicio(puerto, o, e, ahora));
+
+/**
+ * The port's draft limit now (m) for a ship of class `clase`: its own (a tanker's at its oil
+ * terminal, where it has one), or the deepest its works in service dredged. Null without data.
+ */
+export function caladoPuerto(puerto: string, e: EstadoPuerto | undefined, ahora: number, clase?: string): number | null {
+  const c = puertoInterior(puerto)?.calado;
+  if (!c) return null;
+  const base = clase === 'tanque' && c.tanque !== undefined ? c.tanque : c.m;
+  return conEfecto(puerto, e, ahora, 'calado').reduce((m, o) => Math.max(m, o.efectos!.calado!), base);
+}
+
+/**
+ * The share of its load a ship can carry into or out of a port whose draft limit is `calado` (m):
+ * all of it if the ship draws no more; for each metre short, its class's `perdida` less, down to
+ * `minimo`.
+ */
+export function cargaPorCalado(clase: string, calado: number | null): number {
+  const c = D.reglas.calado;
+  const k = c?.clases[clase];
+  if (!c || !k || calado === null) return 1;
+  return Math.max(c.minimo, Math.min(1, 1 - Math.max(0, k.m - calado) * k.perdida));
+}
+
+/** The game's ship classes a draft limit `antes` → `despues` lets carry more, by name. */
+function clasesQueGanan(antes: number, despues: number): string[] {
+  const NOMBRE: Record<string, string> = { contenedores: 'portacontenedores', granel: 'graneleros', roro: 'ro-ro', tanque: 'buques tanque', abastecedor: 'abastecedores' };
+  return Object.entries(D.reglas.calado?.clases ?? {})
+    .filter(([, k]) => k && k.m > antes && despues > antes)
+    .map(([c]) => NOMBRE[c] ?? c);
+}
+
+/** Hours a ship of class `clase` spends at the port's berths, times this: the product of its works in service. */
+export function factorMuelle(puerto: string, e: EstadoPuerto | undefined, ahora: number, clase: string): number {
+  return conEfecto(puerto, e, ahora, 'muelle').reduce((f, o) => f * ((o.efectos!.muelle as Record<string, number>)[clase] ?? 1), 1);
+}
+
+/** Days a year the port closes for weather now: its own, less what its breakwaters in service shelter. */
+export function diasCierre(puerto: string, e: EstadoPuerto | undefined, ahora: number): number {
+  const base = puertoInterior(puerto)?.cierre?.dias ?? 0;
+  return conEfecto(puerto, e, ahora, 'abrigo').reduce((d, o) => d * (1 - o.efectos!.abrigo!), base);
+}
+
+/** Days the cargo waits in the port to be cleared now: its own, less what its works in service save. Null without data. */
+export function diasDespacho(puerto: string, e: EstadoPuerto | undefined, ahora: number): number | null {
+  const base = puertoInterior(puerto)?.despacho?.dias;
+  if (base === undefined) return null;
+  return conEfecto(puerto, e, ahora, 'despacho').reduce((d, o) => d * o.efectos!.despacho!, base);
+}
+
+/** Whether a function is on at the port now (a work in service makes it possible). */
+export const habilitado = (puerto: string, e: EstadoPuerto | undefined, ahora: number, f: 'cruceros' | 'tren-terminal') =>
+  conEfecto(puerto, e, ahora, 'habilita').some((o) => o.efectos!.habilita!.includes(f));
+
+/** A small deterministic generator: the same port and year always close on the same days. */
+function aleatorio(semilla: number) {
+  let a = semilla >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const semillaDe = (texto: string) => [...texto].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+
+/**
+ * The port's weather closures in a year, as [start, end) game hours: episodes of `duracion` days,
+ * each in a stormy month picked by its weight, at the same places every time. With fewer days a
+ * year (a breakwater) the last episodes drop: the ones that stay are the same.
+ */
+export function cierresDelAño(puerto: string, año: number, dias: number): [number, number][] {
+  const c = puertoInterior(puerto)?.cierre;
+  if (!c || dias <= 0 || !c.meses.length) return [];
+  const azar = aleatorio(semillaDe(`${puerto}:${año}`));
+  // The stormy months as stretches of game hours, with their weights.
+  const tramos = c.meses.map((m, i) => {
+    const desde = horasDeFecha(`${año}-${String(m).padStart(2, '0')}-01`);
+    const hasta = horasDeFecha(new Date(Date.UTC(año, m, 1)).toISOString().slice(0, 10));
+    return { desde, hasta, peso: c.pesos?.[i] ?? hasta - desde };
+  });
+  const totalPeso = tramos.reduce((s, t) => s + t.peso, 0);
+  const n = Math.round(dias / c.duracion);
+  const out: [number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    // Two draws per episode: which month (by weight), and where in it.
+    let x = azar() * totalPeso;
+    const dentro = azar();
+    const t = tramos.find((t) => (x -= t.peso) < 0) ?? tramos[tramos.length - 1];
+    const a = t.desde + dentro * (t.hasta - t.desde);
+    out.push([a, a + c.duracion * 24]);
+  }
+  return out.sort((p, q) => p[0] - q[0]);
+}
+
+/** Hours until the port reopens if it's closed for weather at game hour `horas` (0 if it's open). */
+export function horasCerrado(puerto: string, e: EstadoPuerto | undefined, horas: number): number {
+  const dias = diasCierre(puerto, e, horas);
+  if (dias <= 0) return 0;
+  const año = añoDeHoras(horas);
+  let hasta = 0;
+  for (const [a, b] of cierresDelAño(puerto, año, dias)) if (horas >= a && horas < b) hasta = Math.max(hasta, b);
+  return hasta > horas ? hasta - horas : 0;
+}
+
+const aduanaDe = (puerto: string) => (ADUANAS.aduanas as unknown as AduanaJson[]).find((x) => x.sitio === `puerto:${puerto}`) ?? null;
+
+/** Millions of pesos a port's customs collects per tonne of its trade: its 2025 revenue (ANAM) over its 2024 tonnes (SEMAR). */
+export function recaudacionPorTonelada(puerto: string): number {
+  const a = aduanaDe(puerto);
+  const c = comercioDe(`puerto:${puerto}`);
+  const t = c ? TIPOS_CARGA.reduce((s, k) => s + c.exp[k] + c.imp[k], 0) : 0;
+  return a && t > 0 ? a.recaudacion2025 / t : 0;
+}
+
+/** Millions of pesos a year the works in service add to a port's customs revenue: their added tonnes at its rate. */
+export function recaudacionExtra(puerto: string, e: EstadoPuerto | undefined, ahora: number): number {
+  const mas = agregadoAhora(puerto, e, ahora);
+  return TIPOS_CARGA.reduce((s, t) => s + mas[t], 0) * recaudacionPorTonelada(puerto);
+}
+
+/**
+ * Of each peso the federal government takes in, what the game's Infraestructura till gets: the
+ * year's rail budget over the year's net total spending (past the data, the last year's).
+ */
+export function parteDeInfraestructura(año: number): number {
+  const g = D.reglas.recaudacion.gastoNetoMdp;
+  const años = Object.keys(g).map(Number);
+  const a = Math.min(Math.max(año, Math.min(...años)), Math.max(...años));
+  return federalDe(año).mdp / g[String(a)];
+}
+
+/** What the extra customs revenue of every port puts into the Infraestructura till in a month, millions of pesos. */
+export function aduanasInfraestructuraMes(puertos: ReadonlyMap<string, EstadoPuerto>, horas: number, año: number): number {
+  let total = 0;
+  for (const id of PUERTOS_INTERIOR) total += recaudacionExtra(id, puertos.get(id), horas);
+  return (total * parteDeInfraestructura(año)) / 12;
+}
+
 /** The port's customs house (ANAM, 2025), and what its works in service add to its revenue. */
 export function aduanaDelPuerto(puerto: string, e: EstadoPuerto | undefined, ahora: number) {
-  const a = (ADUANAS.aduanas as unknown as AduanaJson[]).find((x) => x.sitio === `puerto:${puerto}`);
+  const a = aduanaDe(puerto);
   if (!a) return null;
   let sube = 0;
   let esperado = 0;
@@ -388,7 +666,18 @@ export function aduanaDelPuerto(puerto: string, e: EstadoPuerto | undefined, aho
     esperado += o.recaudacion;
     if (e && faseObraPuerto(puerto, o, e, ahora) === 'en-servicio') sube += o.recaudacion;
   }
-  return { nombre: a.nombre, recaudacion: a.recaudacion2025, valor: a.valorOperaciones2025, sube, esperado, conObras: a.recaudacion2025 * (1 + sube) };
+  const extra = recaudacionExtra(puerto, e, ahora);
+  return {
+    nombre: a.nombre,
+    recaudacion: a.recaudacion2025,
+    valor: a.valorOperaciones2025,
+    sube,
+    esperado,
+    conObras: a.recaudacion2025 * (1 + sube),
+    /** What its works add now, a year, and what of it reaches the Infraestructura till. */
+    extra,
+    aInfraestructura: extra * parteDeInfraestructura(añoDeHoras(ahora)),
+  };
 }
 
 // ---- Realidad ----------------------------------------------------------------------------------

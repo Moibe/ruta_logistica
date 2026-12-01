@@ -50,6 +50,8 @@ export type Barco = Marcha & {
   nombre: string;
   color: string;
   clase: ClaseBarco;
+  /** Waiting at anchor until this game hour: its port is closed for weather. */
+  fondeadoHasta?: number;
   /**
    * Fuel aboard (barrels), the refinery it came from, and the barrels it has
    * delivered so far. Only tankers carry it (`combustibles.ts`).
@@ -129,6 +131,8 @@ export type NuevoBarco = {
   /** Start under way out of the first stop instead of loading there. */
   zarpando?: boolean;
   desfase?: number;
+  /** Hours at a stop of the board, if not its class's (a port's works can speed its berths up). */
+  esperaEn?: (destino: string) => number;
 };
 
 export function crearBarco(mar: Mar, def: NuevoBarco): Barco | null {
@@ -137,7 +141,7 @@ export function crearBarco(mar: Mar, def: NuevoBarco): Barco | null {
     paradas: def.paradas,
     recorrido: 'circular',
     ruta: (a, b) => rutaMar(mar, a, b, kmh),
-    espera: (destino) => (puerta(destino) ? ESTANCIA_LEJANA_H : CLASES_BARCO[def.clase].enPuerto),
+    espera: (destino) => (puerta(destino) ? ESTANCIA_LEJANA_H : (def.esperaEn?.(destino) ?? CLASES_BARCO[def.clase].enPuerto)),
     zarpando: def.zarpando,
     desfase: def.desfase,
   });

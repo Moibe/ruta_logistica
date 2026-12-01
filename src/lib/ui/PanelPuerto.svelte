@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { fechaLarga } from '$lib/domain/calendario';
   import { comercioDe, NOMBRE_CARGA, TIPOS_CARGA } from '$lib/domain/comercioMar';
   import { MAX_CUADRILLAS, HORAS_POR_MES } from '$lib/domain/obras';
@@ -6,6 +7,10 @@
     aduanaDelPuerto,
     agregaObra,
     aportePuerto,
+    beneficiosObra,
+    caladoPuerto,
+    diasCierre,
+    diasDespacho,
     faseObraPuerto,
     factorComercio,
     fuentePuerto,
@@ -69,6 +74,7 @@
         pago: pagoContrato(o, s, ahora),
         ofertas: ofertas(o),
         requiere: o.requiere ? datos.obras.find((x) => x.id === o.requiere) : null,
+        beneficios: beneficiosObra(id, o),
       };
     });
     const alMes = obras.reduce((t, x) => t + (x.fase === 'en-obra' && x.s?.publica.plan ? x.s.publica.plan.costoMdp / x.s.publica.plan.meses : 0), 0);
@@ -81,16 +87,23 @@
       factor: factorComercio(id, e, ahora),
       aduana: aduanaDelPuerto(id, e, ahora),
       toneladas: com ? TIPOS_CARGA.reduce((t, k) => t + com.exp[k] + com.imp[k], 0) : 0,
+      // The port as it stands now: its depth, its days closed for weather, its customs' days.
+      calado: caladoPuerto(id, e, ahora),
+      cierre: diasCierre(id, e, ahora),
+      despacho: diasDespacho(id, e, ahora),
     };
   });
 
   const conTerminal = $derived(vista.obras.filter((x) => x.o.terminal));
   const deAduana = $derived(vista.obras.filter((x) => x.o.aduana || x.o.recaudacion));
 
-  // Picking a zone on the map opens its tab.
+  // Picking a zone on the map opens its tab. Only the pick: a tab clicked by hand stays (the work open or not).
   $effect(() => {
-    if (zonaSel === ZONA_ADUANA) pestaña = 'aduana';
-    else if (zonaSel && pestaña === 'aduana') pestaña = 'obras';
+    const z = zonaSel;
+    untrack(() => {
+      if (z === ZONA_ADUANA) pestaña = 'aduana';
+      else if (z && pestaña === 'aduana') pestaña = 'obras';
+    });
   });
 
   function elegir(zona: string) {
@@ -149,6 +162,13 @@
   </div>
 
   {#if pestaña === 'obras'}
+    {#if vista.calado !== null || vista.cierre > 0 || vista.despacho !== null}
+      <dl class="hoy">
+        {#if vista.calado !== null}<div><dt>Calado</dt><dd class="mono">{vista.calado.toLocaleString('es-MX', { maximumFractionDigits: 2 })} m</dd></div>{/if}
+        {#if vista.cierre > 0}<div><dt>Cierra por mal tiempo</dt><dd class="mono">{Math.round(vista.cierre)} días al año</dd></div>{/if}
+        {#if vista.despacho !== null}<div><dt>La aduana despacha en</dt><dd class="mono">{vista.despacho.toLocaleString('es-MX', { maximumFractionDigits: 1 })} días</dd></div>{/if}
+      </dl>
+    {/if}
     {#if vista.obras.length === 0}
       <p class="nota">Este puerto no tiene ampliaciones con cifras publicadas desde 2018: no hay obra que el juego pueda ofrecer con su costo real.</p>
     {/if}
@@ -162,6 +182,9 @@
             <span class="costo mono">{x.o.publicoMdp > 0 ? mdp(x.o.publicoMdp) : 'Privada'}</span>
           </button>
           <p class="estado" class:parada={x.s?.publica.detenida}>{x.estado.texto}</p>
+          {#if x.beneficios.length}
+            <p class="fines">{x.beneficios.map((b) => b.corto).join(' · ')}</p>
+          {/if}
           {#if x.fase === 'en-obra' || x.fase === 'terminal-en-obra'}
             <div class="barra"><span style:width="{x.estado.avance * 100}%" class:parada={x.s?.publica.detenida}></span></div>
           {/if}
@@ -173,9 +196,15 @@
                 {x.fase === 'en-servicio' ? `Lleva llena el ${pct(x.lleno)}.` : `Se llena en ${REGLAS_PUERTOS.añosLlenado} años.`}
                 {x.o.creceDato}
               </p>
-            {:else}
-              <p class="detalle tenue">No cambia el comercio del puerto en el juego.</p>
             {/if}
+            {#if x.beneficios.some((b) => b.tipo !== 'carga')}
+              <ul class="beneficios">
+                {#each x.beneficios.filter((b) => b.tipo !== 'carga') as b (b.tipo)}
+                  <li class={b.tipo}>{b.largo}</li>
+                {/each}
+              </ul>
+            {/if}
+            {#if x.o.efectos?.dato}<p class="detalle tenue">{x.o.efectos.dato}</p>{/if}
             {#if realidad}
               <p class="detalle real">{x.o.real}</p>
             {:else if x.fase === 'por-construir' && x.plan}
@@ -270,15 +299,17 @@
       <dl>
         <div><dt>Aduana de {a.nombre} · recaudó en 2025</dt><dd class="mono">{mdp(a.recaudacion)}</dd></div>
         <div><dt>Valor de sus operaciones</dt><dd class="mono">{mdp(a.valor)}</dd></div>
-        {#if a.sube > 0}
-          <div><dt>Con las obras hechas (+{pct(a.sube)})</dt><dd class="mono">{mdp(a.conObras)}</dd></div>
+        {#if !realidad && a.extra > 0}
+          <div><dt>Más, por la carga que suman las obras</dt><dd class="mono">{mdp(a.extra)} al año</dd></div>
+          <div><dt>De eso, a la caja de Infraestructura</dt><dd class="mono">{mdp(a.aInfraestructura)} al año</dd></div>
         {/if}
+        {#if vista.despacho !== null}<div><dt>Despacha la carga en</dt><dd class="mono">{vista.despacho.toLocaleString('es-MX', { maximumFractionDigits: 1 })} días</dd></div>{/if}
       </dl>
       <p class="nota">
-        La recaudación es de la ANAM y va a la Tesorería, no a la caja de los puertos.
-        {a.esperado > 0
-          ? `El gobierno espera que el plan de este puerto la suba ${pct(a.esperado)}; el juego la cuenta cuando la obra que la trae entra en servicio.`
-          : 'Ninguna obra de este puerto tiene publicado cuánto la subiría.'}
+        La recaudación es de la ANAM y va a la Tesorería, no a la caja de los puertos. Cuando las obras suman carga, la aduana recauda más a
+        su ritmo por tonelada; a la caja de Infraestructura le llega la parte del presupuesto federal que va a los trenes.
+        {REGLAS_PUERTOS.recaudacion.dato}
+        {a.esperado > 0 ? `El gobierno espera que el plan de este puerto la suba ${pct(a.esperado)}.` : ''}
       </p>
     {:else}
       <p class="nota">Este puerto no tiene aduana propia en el informe de la ANAM.</p>
@@ -439,7 +470,7 @@
     gap: 0.45rem;
   }
 
-  .lista li {
+  .lista > li {
     --c: var(--ks-ffd166);
     padding: 0.5rem 0.6rem 0.55rem;
     border: 1px solid var(--line);
@@ -448,11 +479,11 @@
     background: var(--ks-ffffff-a20);
   }
 
-  .lista li.aduana {
+  .lista > li.aduana {
     --c: var(--ks-a7f3d0);
   }
 
-  .lista li.abierta {
+  .lista > li.abierta {
     background: var(--ks-ffffff-a50);
     border-color: color-mix(in srgb, var(--c) 45%, transparent);
     border-left-color: var(--c);
@@ -545,6 +576,34 @@
 
   .detalle.tenue {
     color: var(--dim);
+  }
+
+  /* What each work is for, short, under its state. */
+  .fines {
+    margin: 0.2rem 0 0 1.7rem;
+    font-size: 0.64rem;
+    color: var(--muted);
+  }
+
+  .beneficios {
+    margin: 0.45rem 0 0;
+    padding-left: 1rem;
+    font-size: 0.7rem;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .beneficios li {
+    margin-bottom: 0.2rem;
+  }
+
+  .beneficios li.libera {
+    color: var(--muted);
+  }
+
+  /* The port as it stands: depth, days closed, customs. */
+  .hoy {
+    margin: 0 0 0.6rem;
   }
 
   .detalle.real {

@@ -328,7 +328,7 @@
 
   /** Presupuesto: the four tills of the State together, and what reaches them a month. */
   const sumaCajas = $derived(cuenta.dinero + sim.dineroCfe + sim.dineroPemex + sim.dineroPuertos);
-  const sumaMes = $derived((llegada?.total ?? 0) + CAJA_CFE_MES + sim.cajaPemexMes + sim.cajaPuertosMes);
+  const sumaMes = $derived((llegada?.total ?? 0) + sim.aduanasMes + CAJA_CFE_MES + sim.cajaPemexMes + sim.cajaPuertosMes);
 
   /** "+988/mes", "+15.5 mil/mes": a monthly payment, short (millions of pesos, like the till; the tooltip says so). */
   const alMes = (n: number) =>
@@ -336,7 +336,7 @@
 
   /** The four tills for Presupuesto's panel. */
   const cajas = $derived([
-    { nombre: 'Infraestructura', clase: 'infra', paga: 'vías y polos', saldo: cuenta.dinero, mes: llegada?.total ?? 0, agotada: cuenta.dinero < 1 },
+    { nombre: 'Infraestructura', clase: 'infra', paga: 'vías y polos', saldo: cuenta.dinero, mes: (llegada?.total ?? 0) + sim.aduanasMes, agotada: cuenta.dinero < 1 },
     { nombre: 'CFE', clase: 'cfe', paga: 'centrales y gasoductos', saldo: sim.dineroCfe, mes: CAJA_CFE_MES, agotada: sim.dineroCfe < 1 },
     {
       nombre: 'Pemex',
@@ -358,6 +358,8 @@
     }
     if (crudoAño.barriles > 0) n.push(`Tus buques tanque en ${crudoAño.año} cobraron ${mdp(crudoAño.mdp)} de flete por el crudo de exportación.`);
     if (gastoPipas > 0) n.push(`Pipas de emergencia por el desabasto: ${mdp(gastoPipas)} de Infraestructura.`);
+    if (sim.aduanasMes > 0)
+      n.push(`Las obras de puertos suman carga y las aduanas recaudan más: a Infraestructura le llegan ${mdp(sim.aduanasMes)} al mes, su parte del presupuesto federal.`);
     if (deerParkCaja) n.push(deerParkCaja.trim());
     return n;
   });

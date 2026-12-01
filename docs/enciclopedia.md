@@ -374,7 +374,7 @@ Cada puerto del tablero se abre por dentro, como un polo: clic en el puerto, y e
 | Puerto | Obra | Pública (mdp) | Privada (mdp) | Meses | Suma al comercio | En la realidad |
 |---|---|---|---|---|---|---|
 | Ensenada | Dársena de ciaboga y canales | 600 | — | 18 | — | En obra o anunciada (2025) |
-| Ensenada | Ampliación de El Sauzal | 4,900 | — | 36 | — | Anunciada o en proyecto |
+| Ensenada | Ampliación de El Sauzal | 4,900 | — | 36 | +2.28 Mt | Anunciada o en proyecto |
 | Guaymas | Modernización 2021–2024 | 3,926 | — | 36 | — | Hecha (2024) |
 | Guaymas | Expansión en la bahía, fase 1 | 6,100 | — | 36 | +1.33 Mt | Anunciada o en proyecto |
 | Manzanillo | Nuevo Puerto Manzanillo–Cuyutlán: dragado | 18,748 | — | 32 | — | En obra o anunciada (2024) |
@@ -401,7 +401,45 @@ Cada puerto del tablero se abre por dentro, como un polo: clic en el puerto, y e
 - Sin obras con cifras publicadas: Topolobampo, La Paz, Mazatlán, Acapulco, Puerto Chiapas, Tampico, Dos Bocas. Se pueden abrir y ver, pero no tienen nada que construir.
 - El Nuevo Puerto de Veracruz (Bahía Norte) no está en la lista: su obra pública se entregó el 23 de noviembre de 2018, una semana antes de que empiece la partida.
 
-**Cuánto crece el comercio.** Una obra con capacidad publicada suma toneladas al año al comercio del puerto, por tipo de carga. Una capacidad nueva se llena en 5 años, parejo. Estimación del juego: no hay dato publicado. Las toneladas nuevas se reparten entre exportación e importación como el comercio que el puerto ya tiene de ese tipo (mitad y mitad donde no tiene), y su carga por tren crece en la misma proporción. 6.4 toneladas por TEU: los 23.6 millones de toneladas en contenedores de Manzanillo (2024) entre sus 3.7 millones de TEU (2023). Estimación del juego. Una obra sin capacidad publicada (un dragado, un rompeolas, un libramiento) no cambia el comercio: el juego no le inventa una cifra.
+**Para qué sirve cada obra.** Cada obra tiene una finalidad en el juego: libera la siguiente, da un beneficio, o las dos cosas. El panel del puerto lo dice en el renglón de cada obra y lo explica al abrirla (`beneficiosObra` en `puertosInterior.ts`). Hay ocho tipos de beneficio:
+
+1. **Libera otra obra:** la que la requiere no se puede empezar antes.
+2. **Más carga:** el comercio del puerto crece hasta llenar la capacidad nueva.
+3. **Barcos más rápidos:** tus barcos pasan menos horas en el muelle.
+4. **Barcos más grandes:** con más calado, los barcos de carga entran con toda su carga.
+5. **Despacho más rápido:** la carga espera menos días en el puerto.
+6. **Más recaudación:** la carga que suma una obra le suma recaudación a la aduana.
+7. **Una función nueva:** el contrato de una terminal, cruceros más grandes o carga para tus trenes.
+8. **Abrigo:** el puerto cierra menos días por mal tiempo.
+
+| Puerto | Obra | Libera | Para qué |
+|---|---|---|---|
+| Ensenada | Dársena de ciaboga y canales | — | Cruceros mayores |
+| Ensenada | Ampliación de El Sauzal | — | Más carga · Más recaudación |
+| Guaymas | Modernización 2021–2024 | La expansión | Barcos más rápidos |
+| Guaymas | Expansión en la bahía, fase 1 | — | Más carga · Más recaudación |
+| Manzanillo | Nuevo Puerto Manzanillo–Cuyutlán: dragado | Cuyutlán, etapa 1 | — |
+| Manzanillo | Cuyutlán, etapa 1: dos terminales | Cuyutlán, etapa 2 | Contrato de una terminal · Más recaudación |
+| Manzanillo | Cuyutlán, etapa 2: tres terminales | — | Contrato de una terminal · Más recaudación |
+| Lázaro Cárdenas | Isla de la Palma | — | Más carga · Más recaudación |
+| Lázaro Cárdenas | Ampliación de la aduana | — | Despacho más rápido |
+| Salina Cruz | Rompeolas oeste | La terminal de contenedores | Cierra menos por mal tiempo |
+| Salina Cruz | Terminal de usos múltiples | — | Más carga · Barcos más grandes · Barcos más rápidos · Más recaudación |
+| Salina Cruz | Terminal especializada de contenedores | — | Contrato de una terminal · Barcos más grandes · Más recaudación |
+| Altamira | Modernización de la aduana | — | Despacho más rápido |
+| Tuxpan | Libramiento de acceso | — | Despacho más rápido |
+| Veracruz | Rompeolas oriente (segunda etapa) | — | Más carga · Cierra menos por mal tiempo · Más recaudación |
+| Veracruz | Módulos de exportación de la aduana | — | Despacho más rápido |
+| Coatzacoalcos | Terminal de usos múltiples del cruce interoceánico | — | Más carga · Barcos más rápidos · Más recaudación |
+| Coatzacoalcos | Vías férreas a la terminal y a Pajaritos | — | Carga para tus trenes |
+| Coatzacoalcos | Acceso carretero sur y aduana | — | Despacho más rápido |
+| Ciudad del Carmen | Dragado del canal y escollera norte | — | Barcos más grandes · Barcos más rápidos |
+| Progreso | Fase 1: canal de navegación | Las plataformas | Barcos más grandes |
+| Progreso | Fase 3: plataformas | — | Más carga · Más recaudación |
+
+No se agregaron cadenas nuevas entre obras: en la realidad la aduana de Veracruz y las vías de Coatzacoalcos se hicieron antes que el rompeolas oriente y que la terminal, y una cadena las habría puesto al revés.
+
+**Cuánto crece el comercio.** Una obra con capacidad publicada suma toneladas al año al comercio del puerto, por tipo de carga. Una capacidad nueva se llena en 5 años, parejo. Estimación del juego: no hay dato publicado. Las toneladas nuevas se reparten entre exportación e importación como el comercio que el puerto ya tiene de ese tipo (mitad y mitad donde no tiene), y su carga por tren crece en la misma proporción. 6.4 toneladas por TEU: los 23.6 millones de toneladas en contenedores de Manzanillo (2024) entre sus 3.7 millones de TEU (2023). Estimación del juego. Una obra sin capacidad publicada (un dragado, un rompeolas, un libramiento) no cambia el comercio: el juego no le inventa una cifra, y su beneficio es otro (ver abajo). La excepción es **El Sauzal**: no tiene terminal definida ni licitación, y su obra de carga está suspendida por un amparo desde agosto de 2025 (La Jornada). El juego le da al comercio de Ensenada lo que el gobierno espera que crezca la recaudación de su aduana, 85 %: 2.28 millones de toneladas al año (estimación del juego).
 
 **La caja de los puertos.** Las obras no se pagan del presupuesto ferroviario sino de una caja propia, como la CFE y Pemex. De lo que ingresan, las ASIPONA ponen 26.4 % en obra: en 2024 ocho de ellas (Manzanillo, Veracruz, Lázaro Cárdenas, Altamira, Ensenada, Progreso, Tuxpan y Coatzacoalcos) pagaron 3,398.5 mdp de inversión sobre 12,887.7 mdp de ingresos. Esa parte es la caja de los puertos. Ingresos por venta de bienes y servicios de cada ASIPONA, en millones de pesos corrientes (Cuenta Pública). Entre 2018 y 2024 el juego va parejo de una cifra a la otra; después repite 2024. Acapulco no se consultó; La Paz y Ciudad del Carmen son administraciones estatales y no están en la Cuenta Pública federal.
 
@@ -441,7 +479,96 @@ Una terminal cedida paga lo que el contrato de ICAVE en Veracruz: 60.50 pesos po
 
 Como referencia real: en 2021 la segunda terminal de contenedores de Manzanillo pagó 747.4 mdp y la de Lázaro Cárdenas 821.2 (ASF). En Lázaro Cárdenas, de 21 contratos, 4 se dieron por concurso y 17 por adjudicación directa.
 
-**La aduana.** Cada puerto muestra su aduana con la recaudación de 2025 (ANAM) y el valor de sus operaciones. La recaudación va a la Tesorería, no a la caja de los puertos. Donde la Presidencia publicó cuánto espera que suba con el plan del puerto (Manzanillo +120 %, Veracruz +161 %, Lázaro Cárdenas y Ensenada +85 %, Progreso +57 %), el juego lo cuenta cuando la obra principal de ese plan entra en servicio. Las obras de aduana (Veracruz, Lázaro Cárdenas, Altamira, Coatzacoalcos) se construyen como las demás; no hay dato publicado de cuánto aceleran el despacho, así que no cambian el comercio.
+**La aduana y la recaudación.** Cada puerto muestra su aduana con la recaudación de 2025 (ANAM) y el valor de sus operaciones. Una aduana recauda por tonelada lo que recaudó en 2025 entre las toneladas de su puerto (SEMAR, 2024): Manzanillo unos 6,176 pesos, Veracruz 5,441, Progreso 2,795. Lo que las obras suman de comercio le suma recaudación a ese ritmo.
+
+Esa recaudación es de la Federación, que la reparte en todo su gasto. A la **caja de Infraestructura** le llega la parte que el presupuesto le da a los trenes: el presupuesto de trenes del año entre el gasto neto total del sector público (Cuenta Pública 2018 a 2025, PEF 2026, proyecto 2027). Es 0.19 % en 2019, 0.56 % en 2021, 2.25 % en 2024 y 1.45 % en 2027. Mandarla completa a la caja no se puede: Manzanillo sola recaudó 185.6 mil millones en 2025, y un +120 % superaría varias veces el presupuesto de trenes. El panel de cada puerto dice cuánto recauda de más y cuánto de eso llega a Infraestructura.
+
+Lo que la Presidencia espera que suba la recaudación con el plan de cada puerto (Manzanillo +120 %, Veracruz +161 %, Lázaro Cárdenas y Ensenada +85 %, Progreso +57 %) queda en el panel como referencia.
+
+**El despacho.** La carga espera unos días en el puerto antes de estar lista. Los barcos solo suben la exportación ya despachada y tus trenes solo se llevan la importación despachada. La única medición oficial es la de Manzanillo: un contenedor de importación tarda 7.3 días de su llegada al recinto a su salida, sin reconocimiento previo (SAT, estudio de tiempo de despacho, septiembre de 2018). El juego usa esos 7.3 días en todos los puertos; fuera de Manzanillo es estimación. La partida abre con esos días de más en cada patio, para que la apertura no cambie. Lo que acortan las obras:
+
+| Obra | Días que espera la carga | Fuente |
+|---|---|---|
+| Módulos de exportación de la aduana de Veracruz | 7.3 → 3.7 | La ANAM promete «reducción del 50% en los tiempos de despacho aduanero» y de 2 a 3 mil operaciones diarias (comunicado 023/2025) |
+| Ampliación de la aduana de Lázaro Cárdenas | 7.3 → 3.7 | Estimación del juego, como Veracruz: sin meta publicada |
+| Modernización de la aduana de Altamira | 7.3 → 3.7 | Estimación del juego, como Veracruz |
+| Acceso carretero sur y aduana de Coatzacoalcos | 7.3 → 3.7 | Estimación del juego, como Veracruz |
+| Libramiento de acceso de Tuxpan | 7.3 → 6.5 | Estimación del juego: de los 7.3 días, 1.6 son la espera del camión (SAT); con el doble de carriles se va la mitad |
+
+**El calado.** Cada puerto tiene el calado que fija su capitanía: la profundidad menos un margen bajo la quilla. Si un barco de carga cala más que eso, entra y sale con menos carga.
+
+Cada clase cala lo que su tipo de barco con la carga que el juego le pone:
+
+| Clase | Calado | Pierde por metro que falta |
+|---|---:|---:|
+| Portacontenedores (un feeder de 2,000 TEU con unas 14 mil toneladas) | 8.2 m | 15.5 % |
+| Granelero (un Handysize lleno, 30 mil toneladas) | 10.3 m | 14 % |
+| Ro-ro de autos | 8.6 m | 25 % (estimación del juego) |
+
+Lo que pierde por metro es lo que mide un barco real en toneladas por centímetro de inmersión (MAN Energy Solutions). Por mucho que le falte, un barco entra con una cuarta parte de su carga (estimación del juego). Las importaciones que trae un barco se limitan por el puerto menos profundo de su ruta que las pide.
+
+Los buques tanque y los abastecedores no se limitan. El juego tiene un solo tamaño de cada uno, y a los puertos bajos van en la realidad barcos más chicos o con menos carga: un abastecedor lleva en promedio 918 toneladas, muy por debajo de su capacidad, y así cala unos 4 m. Limitarlos habría dejado sin combustible a Yucatán y al Pacífico desde la apertura, por un defecto del modelo y no de la realidad.
+
+| Puerto | Calado (m) | Graneleros entran con | Fuente |
+|---|---:|---:|---|
+| Ensenada | 14.5 | 100 % | Reglas de Operación de 2014 |
+| Guaymas | 13.3 | 100 % | DOF, 2021 |
+| Topolobampo | 12.8 | 100 % | DOF, 2021 (su sitio decía 13.40) |
+| La Paz (Pichilingue) | 9.15 | 84 % | API Baja California Sur, 2018 |
+| Mazatlán | 12.2 | 100 % | API Mazatlán, 2018 |
+| Manzanillo | 15 | 100 % | Capitanía, 2016 |
+| Lázaro Cárdenas | 15.5 | 100 % | PMDP 2015–2020 |
+| Acapulco | 8.8 (Pemex 9.9) | 79 % | PMDP 2024–2029 (dato de 2022) |
+| Salina Cruz | 10 (Pemex 12.65) | 96 % | API Salina Cruz, 2017 |
+| Puerto Chiapas | 9 | 82 % | Capitanía, 2016 |
+| Altamira | 12.2 | 100 % | Reglas de Operación de 2012; DOF, 2021 |
+| Tampico | 9.75 | 92 % | PMDP 2021–2026 |
+| Tuxpan | 13.1 | 100 % | PMDP 2017–2022 |
+| Veracruz | 13.3 | 100 % | PMDP 2022–2027 (Bahía Norte, abierta en noviembre de 2018) |
+| Coatzacoalcos | 11.3 (Pajaritos 11.9) | 100 % | Dragado de 2017–2018 |
+| Dos Bocas | 9.75 | 92 % | DOF, 2021 |
+| Ciudad del Carmen | 4 | 25 % | PMDP de la API Campeche (plano de 2022) |
+| Progreso | 9.75 | 92 % | DOF, 2021 |
+
+Lo que dejan las obras:
+- **El canal de Progreso:** de −11.75 a −13.30 m, terminado en marzo de 2026. Con el margen de 2 m que tenía, unos 11.3 m de calado (estimación del juego: no hay calado oficial nuevo). Los graneleros de grano entran llenos.
+- **La terminal de usos múltiples de Salina Cruz:** de 10 a 12 m (SEMAR).
+- **La terminal de contenedores de Salina Cruz:** 22 m proyectados.
+- **El dragado de Ciudad del Carmen:** el canal a −7 m (PMDP), unos 6.1 m de calado con el margen de 0.9 m que pide la Capitanía de Manzanillo (estimación del juego).
+- **La modernización de Guaymas:** la deja en 15 m (Capitanía, 2025). Ya recibía a todas las clases del juego, así que su calado no cambia nada.
+- **El dragado de Cuyutlán:** tampoco cambia el calado del juego, por la misma razón; su finalidad es liberar las terminales.
+
+**Barcos más rápidos.** Cada clase pasa en puerto sus horas de siempre (portacontenedores 18, granelero 36, buque tanque 24, ro-ro 14, abastecedor 8). Algunas obras las acortan:
+- **La modernización de Guaymas:** la carga general fraccionada pasó de 16.7 a 62 toneladas por hora de buque en muelle (ASIPONA Guaymas; SEMAR, rendimientos 2022–2025). Los barcos de carga general pasan 73 % menos horas. El granel mineral bajó de 560 a 467 t/h; el juego no lo cuenta.
+- **La terminal de Coatzacoalcos:** los contenedores pasaron de 11 a 20 cajas por hora de buque en muelle de 2024 a 2025 (SEMAR). Los portacontenedores pasan 45 % menos horas.
+- **La terminal de usos múltiples de Salina Cruz:** la navegación pasa de solo de día a las 24 horas (SEMAR). El juego le quita una quinta parte a las horas en puerto (estimación del juego).
+- **El dragado de Ciudad del Carmen:** hoy Laguna Azul tiene 3.66 m en bajamar y 4.20 en pleamar, y los barcos esperan la marea. Con el canal a −7 m ya no: los abastecedores pasan la mitad de horas en su base (estimación del juego).
+
+Las horas de cada barco se recalculan cada día, así que una obra que termina acelera también a los barcos que ya están en servicio.
+
+**Los cierres por mal tiempo.** Con nortes y vientos fuertes la capitanía cierra el puerto, y un barco que llega cerrado espera fondeado hasta que reabra. Los cierres caen en las mismas fechas cada año, repartidos por mes según la temporada, en episodios de 1.4 días.
+
+| Puerto | Días al año | Meses | Fuente |
+|---|---:|---|---|
+| Tuxpan | 45.2 | Octubre a abril | ASIPONA Tuxpan: 41.6, 50.6 y 43.5 días en 2021–2023, buques mayores |
+| Coatzacoalcos | 52 | Octubre a abril | Estimación del juego: 17 días en promedio en enero y febrero (ASIPONA), y en Tuxpan esos dos meses son el 32.8 % del año |
+| Altamira, Tampico, Veracruz, Dos Bocas, Ciudad del Carmen, Progreso | 45 | Octubre a abril | Estimación del juego: como Tuxpan, el único puerto del Golfo con sus cierres publicados |
+| Salina Cruz | 32 | Noviembre a febrero | Estimación del juego: los vientos del istmo los empujan los mismos frentes fríos; esos meses son el 62 % de los cierres del Golfo |
+
+Los meses pesan como en Tuxpan, sacado de sus bitácoras de 2021 a 2023:
+
+| Oct | Nov | Dic | Ene | Feb | Mar | Abr |
+|---:|---:|---:|---:|---:|---:|---:|
+| 10.8 % | 18.7 % | 10.8 % | 15.1 % | 17.7 % | 11.9 % | 9.0 % |
+
+Los rompeolas de Salina Cruz y Veracruz le quitan la mitad de los días al puerto. Ningún documento oficial dice cuántos cierres reducen, así que es estimación del juego. Los demás puertos del Pacífico no cierran todavía: los huracanes quedan para cuando el juego tenga fenómenos meteorológicos.
+
+En una partida de prueba de tres meses, los nortes demoran al buque tanque del Golfo y faltan unos 32 mil barriles de combustible en Yucatán, sin llegar a pipas. Pasa de verdad: Progreso reporta menos hidrocarburos por cierres de puerto (Comité de Operación, 2024).
+
+**Cruceros en Ensenada.** Recibió 674,469 pasajeros de crucero en 2019 (DATATUR). El puerto cobra por buque, no por pasajero (tarifas de 2025, DOF): un crucero de 130 mil unidades de arqueo con 3,700 pasajeros paga unos 665 mil pesos, 180 por pasajero (estimación del juego). Con la dársena de ciaboga mayor entran los cruceros más grandes. El juego le da 25 % más pasajeros, que se llenan en 5 años como una capacidad (estimación del juego, sin cifra oficial): unos 30 millones de pesos al año para la ASIPONA, de los que su 26.4 % va a la caja de los puertos.
+
+**Carga para tus trenes.** Las vías férreas de Coatzacoalcos, terminadas en 2024 (ASF; Cuenta Pública 2024), dejan que el tren del istmo entre a la terminal de contenedores. En el juego, los contenedores de importación que suma la terminal de usos múltiples se van por tren: esperan en el patio a que tus trenes se los lleven. No hay cifras oficiales de la carga que mueve esa vía. Pajaritos queda conectado para cuando los fertilizantes sean carga.
+
 
 **En el modo Realidad** cada obra se muestra como estaba en la fecha elegida, por sus fechas reales de inicio y de término; una obra en curso sin fecha de término avanza a su plazo oficial y no pasa de 95 %. Los contratos no se muestran: las terminales nuevas no se han adjudicado.
 
@@ -449,7 +576,9 @@ Como referencia real: en 2021 la segunda terminal de contenedores de Manzanillo 
 - Servicios a los barcos (combustible, remolque, pilotaje). No hay dato público de quién vende combustible marino ni cuánto; el remolque y el pilotaje los cobran privados y pilotos, no el puerto.
 - Las obras solo privadas (las ampliaciones de Contecon, APM Terminals, Hutchison, las terminales de gas de Guaymas y Topolobampo): el Estado no las decide.
 - Dos Bocas y Puerto Chiapas alargan sus escolleras, pero el costo oficial no se ha publicado.
-- Cruceros y autos por puerto: las cifras de la SEMAR están en la ficha de cada puerto, sin efecto en el juego.
+- Cruceros y autos por puerto: las cifras de la SEMAR están en la ficha de cada puerto. Solo los cruceros de Ensenada tienen efecto en el juego, por su dársena.
+- Los rendimientos de cada puerto (toneladas y cajas por hora en muelle, SEMAR desde 2021): el juego usa horas por clase iguales en todos los puertos y solo las cambia con las obras.
+- La terminal de cruceros II de Ensenada: su convocatoria depende de que se prorrogue la concesión.
 
 **Fuentes.**
 - Presidencia, versión estenográfica de la conferencia del 23 de julio de 2025: plan de modernización de puertos 2025–2030 (55,179 mdp públicos y 241,051 privados), con las obras y montos por puerto: <https://www.gob.mx/presidencia/es/articulos/version-estenografica-conferencia-de-prensa-de-la-presidenta-claudia-sheinbaum-pardo-del-23-de-julio-de-2025>
@@ -478,6 +607,20 @@ Como referencia real: en 2021 la segunda terminal de contenedores de Manzanillo 
 - SEMAR, Informe estadístico mensual de diciembre de 2023: cruceros y pasajeros por puerto (pág. 49) y vehículos por puerto (pág. 47): <https://www.gob.mx/cms/uploads/attachment/file/883922/12_Diciembre_2023.pdf>
 - ASIPONA Veracruz, tarifas de infraestructura portuaria (2026): puerto fijo 39,247.38 pesos, 6.01 por unidad de arqueo bruto, atraque 8.47 a 14.23 por metro de eslora-hora, muellaje 8.06 a 11.18 por tonelada: <https://www.puertodeveracruz.com.mx/tarifas/tarifas-de-infraestructura-portuaria-para-embarcaciones-comerciales/>
 - ANAM, Informe mensual de diciembre de 2025: recaudación por aduana: <https://www.anam.gob.mx/wp-content/uploads/IM_12_2025-.pdf>
+- SHCP, Cuenta Pública 2018 a 2025, tomo I: gasto neto total del sector público de cada año (de 5,611,559.1 mdp en 2018 a 9,775,287.9 en 2025); DOF, Presupuesto de Egresos 2026 (10,193,683.7 mdp); Gaceta Parlamentaria del 8 de septiembre de 2026 (proyecto 2027, 10,515.1 mil millones): <https://www.cuentapublica.hacienda.gob.mx/work/models/CP/2025/tomo/I/I50.06.GPF.pdf>
+- SAT, Estudio sobre Tiempo de Despacho en México (informe final 2019), medición en Manzanillo de septiembre de 2018 (págs. 20–21): <https://www.sat.gob.mx/minisitio/Transparencia/documentos/planes_programas_informes/Estudio_sobre_Tiempo_Despacho_Mexico.pdf>
+- ANAM, comunicado 023/2025: ampliación de la aduana de Veracruz, −50 % en tiempos de despacho: <https://www.anam.gob.mx/wp-content/uploads/com_prensa_23_2025.pdf>
+- SEMAR, Dirección General de Puertos, Informe de Rendimientos por Tipo de Carga, enero–diciembre de 2025: <https://www.gob.mx/cms/uploads/attachment/file/1055373/4T_2025.pdf>
+- ASIPONA Guaymas, Avance y Resultados 2023 (pág. 15): <https://puertodeguaymas.com.mx/Documentos/transparencia/2023_ASIPONA_GUAYMAS_Avances_y_Resultados.pdf>
+- ASIPONA Tuxpan, cierres y aperturas de puerto 2021–2022 y 2022–2023: <https://puertotuxpan.com.mx/wp-content/uploads/2024/04/Cierres-de-Puerto-2022-2023.pdf>
+- ASIPONA Coatzacoalcos, Comité de Operaciones de febrero de 2024 (págs. 30–34): <https://www.puertocoatzacoalcos.com.mx/coatza_docs/pdf/II_COMITE_DE_OPERACIONES_FEBRERO_2024.pdf>
+- SECTUR, DATATUR, Resultados de la Actividad Turística, diciembre de 2019 (pág. 23): <https://datatur.sectur.gob.mx/Documentoscompartidos/rat/RAT-2019-12(ES).pdf>
+- ASIPONA Ensenada, tarifas de uso de infraestructura 2025: <https://www.puertoensenada.com.mx/upl/sec/Tarifas%20Uso%20de%20Infraestructura%202025.pdf>
+- ASF, auditoría 2022-0001 a la ASIPONA Coatzacoalcos: vías a la terminal y a Pajaritos: <https://www.asf.gob.mx/Trans/Informes/IR2022b/Documentos/Auditorias/2022_0001_a.pdf>
+- DOF, 16 de febrero de 2021: programas institucionales 2020–2024 de 14 administraciones portuarias, con el calado de cada puerto (copia): <https://docs.mexico.justia.com/recursos/covid-19/2021-02-16/secretaria-de-comunicaciones-y-transportes-01.pdf>
+- Calados de cada puerto: los documentos de la tabla del calado (reglas de operación, capitanías y programas maestros), con su enlace en `puertos-interior.json`.
+- MAN Energy Solutions, propulsion trends in container vessels (2024), in bulk carriers (2022) y in MR tankers (2019): calado y toneladas por centímetro de inmersión: <https://www.man-es.com/marine/strategic-expertise/vessel-types>
+- La Jornada, 5 de septiembre de 2025: suspensión de las obras de El Sauzal por un amparo (leída en el resumen del buscador): <https://www.jornada.com.mx/2025/09/05/estados/026n3est>
 
 ### Aeropuertos de carga
 
