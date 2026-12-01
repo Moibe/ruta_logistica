@@ -140,6 +140,32 @@
           : '')
   );
 
+  /**
+   * The country's electricity: its reserve margin at the tighter of the two peaks (the regions
+   * summed: capacity over demand), and how many regions are short (critical: under the operating
+   * minimum, their polos don't fill) or tight (under the planning reserve). Region by region in the title.
+   */
+  const electricidad = $derived.by(() => {
+    const rs = sim.energia;
+    if (!rs.length) return null;
+    const demanda = rs.reduce((x, r) => x + r.demanda, 0);
+    const margen = Math.min(
+      ...(['tarde', 'noche'] as const).map((e) => ((rs.reduce((x, r) => x + r.capacidad[e], 0) - demanda) / demanda) * 100)
+    );
+    const criticas = rs.filter((r) => r.nivel === 'critico');
+    const justas = rs.filter((r) => r.nivel === 'justo');
+    const NIVEL = { holgado: 'holgada', justo: 'justa', critico: 'crítica' } as const;
+    const detalle =
+      `Electricidad: margen de reserva del país, ${margen.toFixed(1)} % en el pico más apretado (la tarde o la noche), con ` +
+      `${Math.round(demanda).toLocaleString('es-MX')} MW de demanda. Una región crítica está debajo del mínimo para operar: sus polos no ` +
+      'se llenan. Clic para ver la capa de energía.\n\n' +
+      [...rs]
+        .sort((a, b) => a.margenMinimo - b.margenMinimo)
+        .map((r) => `${r.region.nombre}: ${r.margen.tarde.toFixed(1)} % en la tarde y ${r.margen.noche.toFixed(1)} % en la noche (${NIVEL[r.nivel]})`)
+        .join('\n');
+    return { margen, criticas: criticas.length, justas: justas.length, detalle };
+  });
+
   /** Presupuesto: the four tills of the State together, and what reaches them a month. */
   const sumaCajas = $derived(cuenta.dinero + sim.dineroCfe + sim.dineroPemex + sim.dineroPuertos);
   const sumaMes = $derived((llegada?.total ?? 0) + CAJA_CFE_MES + sim.cajaPemexMes + sim.cajaPuertosMes);
@@ -478,6 +504,26 @@
         <span class="valor"><b class="mono">{combustible.pct} %</b><span class="l2"> del país</span></span>
       </div>
     {/if}
+    {#if electricidad}
+      <!-- The country's electricity: its margin, and the regions short of it. A click shows the energy layer. -->
+      <button
+        class="celda doble electricidad"
+        class:abierto={tablero.capas.energia}
+        title={electricidad.detalle}
+        onclick={() => tablero.alternar('energia')}
+      >
+        <span class="label energia"><span class="l2">Electricidad</span><span class="c2">Electr.</span></span>
+        <span class="valor"><b class="mono" class:agotado={electricidad.margen < 6}>{electricidad.margen.toFixed(1)} %</b><span class="l2"> de margen</span></span>
+        <span class="label"><span class="l2">Regiones</span><span class="c2">Reg.</span></span>
+        <span class="valor">
+          {#if electricidad.criticas || electricidad.justas}
+            {#if electricidad.criticas}<b class="mono critica">{electricidad.criticas}</b> crít.{/if}{#if electricidad.criticas && electricidad.justas}{' · '}{/if}{#if electricidad.justas}<b class="mono justa">{electricidad.justas}</b> justa{electricidad.justas > 1 ? 's' : ''}{/if}
+          {:else}
+            <span class="holgada">todas holgadas</span>
+          {/if}
+        </span>
+      </button>
+    {/if}
     <!-- The State's works and the way into their catalog, in one cell. -->
     <button
       class="celda obras-via"
@@ -658,6 +704,39 @@
 
   .label.infra {
     color: var(--ink);
+  }
+
+  /* Electricity: a button that shows the energy layer; its counts in the energy legend's colours. */
+  .electricidad {
+    background: none;
+    border-top: 0;
+    border-bottom: 0;
+    border-right: 0;
+    color: var(--muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .electricidad:hover,
+  .electricidad.abierto {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .label.energia {
+    color: #fde68a;
+  }
+
+  .electricidad .critica {
+    color: #f87171;
+  }
+
+  .electricidad .justa {
+    color: #fbbf24;
+  }
+
+  .electricidad .holgada {
+    color: #4ade80;
   }
 
   /* The four tills, dropped down under Presupuesto (the bar's first cell). */
