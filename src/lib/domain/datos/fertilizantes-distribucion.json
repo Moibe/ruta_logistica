@@ -1,0 +1,238 @@
+{
+ "corte": "2026-12-01",
+ "nota": "La distribución del fertilizante: cuánto pide el campo de cada estado, cuánto hace el país y por qué puertos entra el importado. Mantenido a mano; las cifras por estado y por puerto se sumaron de los cuadros oficiales citados.",
+ "fuentes": {
+  "siap-tecnologia-2016": {
+   "fuente": "SIAP, Uso de tecnología y de servicios en el campo, cuadros tabulares 2016 (cuadros 2.1 y 2.2, págs. 205–206): superficie fertilizada con químicos por entidad, año agrícola 2016 (la última edición)",
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/268251/Cuadros_tabulares_2016.pdf"
+  },
+  "siap-cierre-2018": {
+   "fuente": "SIAP, cierre de la producción agrícola 2018, datos abiertos por municipio: superficie sembrada (21,163,051 ha en el país)",
+   "url": "https://nube.agricultura.gob.mx/datosAbiertos/Agricola.php"
+  },
+  "siap-expectativas-2022": {
+   "fuente": "SADER-SIAP, Expectativas Agroalimentarias 2022 (págs. 14–15): consumo nacional aparente de fertilizantes de 2019 (5,797,720 t: producción 2,504,887, importación 4,115,259, exportación 822,426), 2020 y 2021",
+   "url": "https://www.gob.mx/agricultura/dgsiap/documentos/expectativas-agroalimentarias-2022"
+  },
+  "semar-anuario-2020": {
+   "fuente": "SEMAR, Anuario Estadístico de los Puertos de México 2020, productos principales de cada puerto: fertilizantes importados (el de 2018 no está en línea)",
+   "url": "https://www.gob.mx/puertosymarinamercante/documentos/anuario-estadistico-de-los-puertos-de-mexico-2020"
+  },
+  "semarnat-comercio-2018": {
+   "fuente": "SEMARNAT, Compendio de Estadísticas Ambientales 2021: exportación de fertilizantes en 2018 (DAP 233,508 t; MAP 349,887 t)",
+   "url": "https://apps1.semarnat.gob.mx:8443/dgeia/compendio_2021/archivos/02_agrigan/d2_agrigan05_02.pdf"
+  }
+ },
+ "reglas": {
+  "consumoT": 5797720,
+  "consumoDato": "El campo consume 5.80 millones de toneladas de fertilizante al año: el consumo nacional aparente de 2019, el primero que publica el SIAP (el de 2018 no se publicó; calculado con SEMARNAT e INEGI da 5.98).",
+  "importacionT": 4115259,
+  "importacionDato": "Se importan 4.12 millones de toneladas (SIAP, 2019). Cada tonelada de urea que hace Pro-Agroindustria es una menos que se importa.",
+  "fertinalNacionalT": 190700,
+  "fertinalDato": "De los fosfatados de Fertinal se quedan en el país 190.7 mil toneladas al año: sus 774.1 mil de DAP y MAP de 2018 (ASF) menos las 583.4 mil que el país exportó ese año (SEMARNAT), casi todas suyas, por Lázaro Cárdenas. Su superfosfato triple se cuenta exportado. Cálculo del juego con cifras oficiales.",
+  "parteJugador": 0.5,
+  "parteDato": "La mitad del fertilizante llega al campo sin el jugador (camiones y ferrocarriles privados), como en las demás cadenas; la otra mitad espera a sus trenes en la planta o en el puerto, hasta 30 días. Estimación del juego.",
+  "repartoDato": "Cada estado pide su parte de la superficie fertilizada del país (SIAP, año agrícola 2016, la última medición por estado). Es un reparto por hectáreas: no hay consumo de fertilizante por estado publicado. Estimación del juego.",
+  "puertosDato": "El importado entra por cada puerto en la proporción en que entró en 2020 (SEMAR, la edición más antigua del anuario con ese desglose).",
+  "origenes": {
+   "urea": "puerto:coatzacoalcos",
+   "fosfatados": "puerto:lazaro-cardenas"
+  },
+  "origenesDato": "La urea de Pro-Agroindustria (Pajaritos) se carga en Coatzacoalcos y los fosfatados de Fertinal en Lázaro Cárdenas. La roca de San Juan de la Costa llega a Fertinal por barco, sin el jugador.",
+  "diasPatio": 30
+ },
+ "estados": {
+  "AGS": {
+   "fertilizada": 97283,
+   "sembrada": 145511
+  },
+  "BC": {
+   "fertilizada": 186604,
+   "sembrada": 173322
+  },
+  "BCS": {
+   "fertilizada": 39217,
+   "sembrada": 37925
+  },
+  "CAMP": {
+   "fertilizada": 263577,
+   "sembrada": 357583
+  },
+  "COAH": {
+   "fertilizada": 133647,
+   "sembrada": 270555
+  },
+  "COL": {
+   "fertilizada": 113708,
+   "sembrada": 158961
+  },
+  "CHIS": {
+   "fertilizada": 810015,
+   "sembrada": 1333510
+  },
+  "CHIH": {
+   "fertilizada": 1021684,
+   "sembrada": 1040238
+  },
+  "CDMX": {
+   "fertilizada": 16229,
+   "sembrada": 16348
+  },
+  "DGO": {
+   "fertilizada": 423061,
+   "sembrada": 670638
+  },
+  "GTO": {
+   "fertilizada": 786085,
+   "sembrada": 954096
+  },
+  "GRO": {
+   "fertilizada": 590215,
+   "sembrada": 890613
+  },
+  "HGO": {
+   "fertilizada": 251968,
+   "sembrada": 537238
+  },
+  "JAL": {
+   "fertilizada": 1264079,
+   "sembrada": 1656060
+  },
+  "MEX": {
+   "fertilizada": 752423,
+   "sembrada": 765101
+  },
+  "MICH": {
+   "fertilizada": 1047006,
+   "sembrada": 1155088
+  },
+  "MOR": {
+   "fertilizada": 129156,
+   "sembrada": 139169
+  },
+  "NAY": {
+   "fertilizada": 247512,
+   "sembrada": 378907
+  },
+  "NL": {
+   "fertilizada": 128147,
+   "sembrada": 332825
+  },
+  "OAX": {
+   "fertilizada": 618396,
+   "sembrada": 1277730
+  },
+  "PUE": {
+   "fertilizada": 727501,
+   "sembrada": 917275
+  },
+  "QRO": {
+   "fertilizada": 120465,
+   "sembrada": 149411
+  },
+  "QROO": {
+   "fertilizada": 59775,
+   "sembrada": 127543
+  },
+  "SLP": {
+   "fertilizada": 336132,
+   "sembrada": 798633
+  },
+  "SIN": {
+   "fertilizada": 1264112,
+   "sembrada": 1117703
+  },
+  "SON": {
+   "fertilizada": 653435,
+   "sembrada": 602947
+  },
+  "TAB": {
+   "fertilizada": 169799,
+   "sembrada": 255231
+  },
+  "TAMPS": {
+   "fertilizada": 880794,
+   "sembrada": 1236499
+  },
+  "TLAX": {
+   "fertilizada": 214921,
+   "sembrada": 230396
+  },
+  "VER": {
+   "fertilizada": 1011881,
+   "sembrada": 1509353
+  },
+  "YUC": {
+   "fertilizada": 88081,
+   "sembrada": 708374
+  },
+  "ZAC": {
+   "fertilizada": 701960,
+   "sembrada": 1218268
+  }
+ },
+ "puertos": {
+  "altamira": 103909,
+  "coatzacoalcos": 168684,
+  "ensenada": 15218,
+  "guaymas": 244927,
+  "lazaro-cardenas": 126849,
+  "manzanillo": 1272892,
+  "mazatlan": 13800,
+  "progreso": 23713,
+  "tampico": 303597,
+  "topolobampo": 1110621,
+  "tuxpan": 11000,
+  "veracruz": 1210583
+ },
+ "puertosPdf": {
+  "altamira": {
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/765614/GOTAAL00.pdf",
+   "pags": "11-191"
+  },
+  "coatzacoalcos": {
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/765668/GOVECO00.pdf",
+   "pags": "7-13"
+  },
+  "ensenada": {
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/765567/PABCEN00.pdf",
+   "pags": "10-19"
+  },
+  "guaymas": {
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/765592/PASOGU00.pdf",
+   "pags": "9-20"
+  },
+  "lazaro-cardenas": {
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/765587/PAMILA00.pdf",
+   "pags": "11-12"
+  },
+  "manzanillo": {
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/765583/PACOMA00.pdf",
+   "pags": "11-17"
+  },
+  "mazatlan": {
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/765590/PASIMA00.pdf",
+   "pags": "12-27"
+  },
+  "progreso": {
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/765602/GOYUPR00.pdf",
+   "pags": "9-30"
+  },
+  "tampico": {
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/765615/GOTATA00.pdf",
+   "pags": "8-12"
+  },
+  "topolobampo": {
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/765591/PASITO00.pdf",
+   "pags": "8-14"
+  },
+  "tuxpan": {
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/765620/GOVETU00.pdf",
+   "pags": "12-12"
+  },
+  "veracruz": {
+   "url": "https://www.gob.mx/cms/uploads/attachment/file/765621/GOVEVE00.pdf",
+   "pags": "10-43"
+  }
+ }
+}

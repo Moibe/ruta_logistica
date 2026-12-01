@@ -30,6 +30,10 @@ export type Tren = Marcha & {
   /** Supply-chain cargo aboard, tonnes by flow (`cadenas.ts`), and what it has delivered. */
   cadena: Record<string, number>;
   entregadoCadena: number;
+  /** Fertilizer aboard, tonnes: the country's and imported (`fertDistribucion.ts`), and what it has delivered. */
+  fertNacional: number;
+  fertImportado: number;
+  entregadoFert: number;
   /** Fuel aboard (barrels), the refinery it came from, and the barrels it has delivered so far (`combustibles.ts`). */
   combustible: number;
   combustibleDe: string | null;
@@ -98,6 +102,9 @@ export function crearTren(red: Red, def: NuevoTren, costo?: CostoTramo): Tren | 
     movidoNacional: 0,
     cadena: {},
     entregadoCadena: 0,
+    fertNacional: 0,
+    fertImportado: 0,
+    entregadoFert: 0,
     combustible: 0,
     combustibleDe: null,
     entregadoCombustible: 0,

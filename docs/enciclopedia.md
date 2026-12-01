@@ -4520,6 +4520,74 @@ Fuentes: ASF, auditorías 2018-0469 y 2018-0470. Las ubicaciones de Pajaritos y 
 Costa son de OpenStreetMap; la de Cosoleacaque, de Global Energy Monitor (leída en el resumen del
 buscador); Fertinal se pone junto al puerto de Lázaro Cárdenas (aproximada).
 
+**La distribución.** El fertilizante es carga para los trenes del jugador (`src/lib/domain/fertDistribucion.ts`, `datos/fertilizantes-distribucion.json`).
+
+- **Cuánto pide el campo.** El campo consume 5.80 millones de toneladas de fertilizante al año: el consumo nacional aparente de 2019, el primero que publica el SIAP (el de 2018 no se publicó; calculado con SEMARNAT e INEGI da 5.98). Cada estado pide su parte de la superficie fertilizada del país (SIAP, año agrícola 2016, la última medición por estado). Es un reparto por hectáreas: no hay consumo de fertilizante por estado publicado. Estimación del juego.
+- **De dónde sale.** Se importan 4.12 millones de toneladas (SIAP, 2019). Cada tonelada de urea que hace Pro-Agroindustria es una menos que se importa. De los fosfatados de Fertinal se quedan en el país 190.7 mil toneladas al año: sus 774.1 mil de DAP y MAP de 2018 (ASF) menos las 583.4 mil que el país exportó ese año (SEMARNAT), casi todas suyas, por Lázaro Cárdenas. Su superfosfato triple se cuenta exportado. Cálculo del juego con cifras oficiales. La urea de Pro-Agroindustria (Pajaritos) se carga en Coatzacoalcos y los fosfatados de Fertinal en Lázaro Cárdenas. La roca de San Juan de la Costa llega a Fertinal por barco, sin el jugador. El importado entra por cada puerto en la proporción en que entró en 2020 (SEMAR, la edición más antigua del anuario con ese desglose).
+- **Quién lo lleva.** La mitad del fertilizante llega al campo sin el jugador (camiones y ferrocarriles privados), como en las demás cadenas; la otra mitad espera a sus trenes en la planta o en el puerto, hasta 30 días. Estimación del juego. Al arrancar (sin urea nacional) esperan a los trenes 2,152,980 toneladas al año. Un tren carga fertilizante en la planta o el puerto si alguna de sus paradas está en un estado que lo pide, primero el hecho en el país, y lo deja en sus paradas de esos estados; cobra su flete por tonelada-kilómetro como cualquier carga. El panel de Carga dice lo entregado; la ficha del tren, lo que lleva; el puerto, al pasar el cursor, lo que espera tren.
+- **Lo que no entra todavía.** El dinero del fertilizante (quién lo paga; es la parte 3, Fertilizantes para el Bienestar), el amoniaco que se aplica directo al campo, los demás productores del país (el SIAP cuenta 2.5 millones de toneladas de producción nacional con ácidos; solo los de Pemex son carga), y lo que le pasa al campo si no le llega.
+
+Lo que pide cada estado a los trenes al arrancar (su parte de la superficie fertilizada por esas 2,152,980 toneladas):
+
+| Estado | Superficie fertilizada, 2016 (ha) | Parte del país | Pide a los trenes (t al año) |
+|---|---|---|---|
+| Sinaloa | 1,264,112 | 8.3 % | 179,657 |
+| Jalisco | 1,264,079 | 8.3 % | 179,653 |
+| Michoacán | 1,047,006 | 6.9 % | 148,802 |
+| Chihuahua | 1,021,684 | 6.7 % | 145,203 |
+| Veracruz | 1,011,881 | 6.7 % | 143,810 |
+| Tamaulipas | 880,794 | 5.8 % | 125,180 |
+| Chiapas | 810,015 | 5.3 % | 115,121 |
+| Guanajuato | 786,085 | 5.2 % | 111,720 |
+| México | 752,423 | 5.0 % | 106,935 |
+| Puebla | 727,501 | 4.8 % | 103,394 |
+| Zacatecas | 701,960 | 4.6 % | 99,764 |
+| Sonora | 653,435 | 4.3 % | 92,867 |
+| Oaxaca | 618,396 | 4.1 % | 87,887 |
+| Guerrero | 590,215 | 3.9 % | 83,882 |
+| Durango | 423,061 | 2.8 % | 60,126 |
+| San Luis Potosí | 336,132 | 2.2 % | 47,772 |
+| Campeche | 263,577 | 1.7 % | 37,460 |
+| Hidalgo | 251,968 | 1.7 % | 35,810 |
+| Nayarit | 247,512 | 1.6 % | 35,177 |
+| Tlaxcala | 214,921 | 1.4 % | 30,545 |
+| Baja California | 186,604 | 1.2 % | 26,520 |
+| Tabasco | 169,799 | 1.1 % | 24,132 |
+| Coahuila | 133,647 | 0.9 % | 18,994 |
+| Morelos | 129,156 | 0.9 % | 18,356 |
+| Nuevo León | 128,147 | 0.8 % | 18,212 |
+| Querétaro | 120,465 | 0.8 % | 17,121 |
+| Colima | 113,708 | 0.8 % | 16,160 |
+| Aguascalientes | 97,283 | 0.6 % | 13,826 |
+| Yucatán | 88,081 | 0.6 % | 12,518 |
+| Quintana Roo | 59,775 | 0.4 % | 8,495 |
+| Baja California Sur | 39,217 | 0.3 % | 5,574 |
+| Ciudad de México | 16,229 | 0.1 % | 2,306 |
+
+Por dónde entra el importado (SEMAR, 2020) y lo que espera tren en cada puerto al arrancar:
+
+| Puerto | Fertilizante importado, 2020 (t) | Parte | Espera a los trenes (t al año) |
+|---|---|---|---|
+| Manzanillo | 1,272,892 | 27.6 % | 568,662 |
+| Veracruz | 1,210,583 | 26.3 % | 540,826 |
+| Topolobampo | 1,110,621 | 24.1 % | 496,168 |
+| Tampico | 303,597 | 6.6 % | 135,631 |
+| Guaymas | 244,927 | 5.3 % | 109,421 |
+| Coatzacoalcos | 168,684 | 3.7 % | 75,359 |
+| Lázaro Cárdenas | 126,849 | 2.8 % | 56,670 |
+| Altamira | 103,909 | 2.3 % | 46,421 |
+| Progreso | 23,713 | 0.5 % | 10,594 |
+| Ensenada | 15,218 | 0.3 % | 6,799 |
+| Mazatlán | 13,800 | 0.3 % | 6,165 |
+| Tuxpan | 11,000 | 0.2 % | 4,914 |
+
+Fuentes de la distribución:
+- SIAP, Uso de tecnología y de servicios en el campo, cuadros tabulares 2016 (cuadros 2.1 y 2.2, págs. 205–206): superficie fertilizada con químicos por entidad, año agrícola 2016 (la última edición): <https://www.gob.mx/cms/uploads/attachment/file/268251/Cuadros_tabulares_2016.pdf>
+- SIAP, cierre de la producción agrícola 2018, datos abiertos por municipio: superficie sembrada (21,163,051 ha en el país): <https://nube.agricultura.gob.mx/datosAbiertos/Agricola.php>
+- SADER-SIAP, Expectativas Agroalimentarias 2022 (págs. 14–15): consumo nacional aparente de fertilizantes de 2019 (5,797,720 t: producción 2,504,887, importación 4,115,259, exportación 822,426), 2020 y 2021: <https://www.gob.mx/agricultura/dgsiap/documentos/expectativas-agroalimentarias-2022>
+- SEMAR, Anuario Estadístico de los Puertos de México 2020, productos principales de cada puerto: fertilizantes importados (el de 2018 no está en línea): <https://www.gob.mx/puertosymarinamercante/documentos/anuario-estadistico-de-los-puertos-de-mexico-2020>
+- SEMARNAT, Compendio de Estadísticas Ambientales 2021: exportación de fertilizantes en 2018 (DAP 233,508 t; MAP 349,887 t): <https://apps1.semarnat.gob.mx:8443/dgeia/compendio_2021/archivos/02_agrigan/d2_agrigan05_02.pdf>
+
 **Las obras.** Cada planta de amoniaco y de urea se rehabilita en el catálogo de obras, en *Pemex ›
 Fertilizantes*, y se paga de la caja de Pemex (después de las de refinación):
 

@@ -250,6 +250,14 @@
         <div><dt>Ha exportado</dt><dd class="mono">{Math.round(ficha.u.exportado).toLocaleString('es-MX')} t</dd></div>
         <div><dt>Carga nacional</dt><dd class="mono">{Math.round(ficha.u.cargaNacional).toLocaleString('es-MX')} t a bordo</dd></div>
         <div><dt>Ha movido</dt><dd class="mono">{Math.round(ficha.u.movidoNacional).toLocaleString('es-MX')} t nacionales</dd></div>
+        {#if ficha.u.fertNacional + ficha.u.fertImportado >= 1 || ficha.u.entregadoFert > 0}
+          <div>
+            <dt>Fertilizante</dt>
+            <dd class="mono">
+              {Math.round(ficha.u.fertNacional + ficha.u.fertImportado).toLocaleString('es-MX')} t a bordo · ha entregado {Math.round(ficha.u.entregadoFert).toLocaleString('es-MX')} t
+            </dd>
+          </div>
+        {/if}
         {#if ficha.u.importacion > 0 || ficha.u.importado > 0}
           <div>
             <dt>Importación</dt>

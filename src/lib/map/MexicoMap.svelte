@@ -4103,6 +4103,12 @@
               <span class="tip-sub tip-mar">Importación esperando tren: {milT(ahora.tren)}</span>
             {/if}
           {/if}
+          {@const fert = sim.fertEnPatio(`puerto:${hovered.puerto.id}`)}
+          {#if fert && fert.nacional + fert.importado >= 1000}
+            <span class="tip-sub tip-mar">
+              Fertilizante esperando tren: {milT(fert.nacional + fert.importado)}{fert.nacional >= 1000 ? ` (${milT(fert.nacional)} hecho en el país)` : ''}
+            </span>
+          {/if}
           {#if mios.some(([t]) => t > 0)}
             <span class="tip-sub tip-mar">
               Tus barcos {mios

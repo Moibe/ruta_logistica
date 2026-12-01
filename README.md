@@ -720,6 +720,7 @@ src/lib/
     interior.ts      un polo por dentro: su obra por frentes y su espuela
     interiorGeo.ts   el dibujo de un polo por dentro (se baja al entrar)
     puertosInterior.ts  un puerto por dentro: sus obras, sus contratos, la caja de los puertos y su aduana
+    fertDistribucion.ts el fertilizante como carga: lo que pide cada estado (SIAP), lo que hace el país y por qué puerto entra el importado (SEMAR)
     cesiones.ts         los contratos de las terminales que ya operan: cuándo vencen, prorrogar, licitar o dejar vencer, y la concesión de cada puerto
     puertoGeo.ts     el dibujo de un puerto por dentro (se baja al entrar)
     sectores.ts      lo que pide una empresa de cada sector (luz, agua, carga por tren)

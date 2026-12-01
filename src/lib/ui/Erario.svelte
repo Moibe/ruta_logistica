@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { sim } from '$lib/state/simulacion.svelte';
   import { tablero } from '$lib/state/tablero.svelte';
+  import { importadoAño, origenesFert, REGLAS_DIST } from '$lib/domain/fertDistribucion';
   import { añoCompleto, FEDERAL } from '$lib/domain/presupuesto';
   import { CAJA_CFE_MES, CAPACIDAD_2018, ENERGIA, repartoPorDueño } from '$lib/domain/energia';
   import { mwIberdrola } from '$lib/domain/iberdrola';
@@ -223,6 +224,23 @@
       },
       { titulo: 'Tus trenes · desde el inicio', filas: [{ k: 'Exportado', v: t(exportado.total), clase: 'export' }, { k: 'Carga nacional', v: t(nacional.total) }] },
       ...(salidas.length ? [{ titulo: 'Por dónde salió lo exportado', filas: salidas }] : []),
+      {
+        // The fertilizer the fields ask for (`fertDistribucion.ts`): what the trains left, and where it comes from.
+        titulo: `Fertilizante · ${año}`,
+        filas: [
+          { k: 'Entregado por tus trenes', v: t(sim.fertEntregado.porAño[año] ?? 0) },
+          ...(sim.fertEntregado.total >= 1
+            ? [
+                { k: 'Del país, desde el inicio', v: t(sim.fertEntregado.nacional), sub: true },
+                { k: 'Importado, desde el inicio', v: t(sim.fertEntregado.importado), sub: true },
+              ]
+            : []),
+          { k: 'Esperan a tus trenes, al año', v: t(origenesFert(sim.fertilizantes?.urea ?? 0).reduce((s, o) => s + o.nacional + o.importado, 0) * REGLAS_DIST.parteJugador) },
+          { k: 'El campo consume, al año', v: `${(REGLAS_DIST.consumoT / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 2 })} millones de t` },
+          { k: 'Se importa', v: `${(importadoAño(sim.fertilizantes?.urea ?? 0) / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 2 })} millones de t`, sub: true },
+          { k: 'Urea hecha en el país', v: `${personas((sim.fertilizantes?.urea ?? 0) * 1000)} t`, sub: true },
+        ],
+      },
       {
         titulo: `Tus barcos · ${año}`,
         filas: [

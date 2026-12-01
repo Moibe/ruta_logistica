@@ -54,6 +54,7 @@ import {
 } from '$lib/domain/petroleo';
 import { COMPRA_IBERDROLA, COSTO_IBERDROLA_MDP, HORAS_COMPRA_IBERDROLA } from '$lib/domain/iberdrola';
 import { fertilizantesJuego, obraFert, OBRAS_FERT, presupuestarObraFert, type Fertilizantes } from '$lib/domain/fertilizantes';
+import { ESTADOS_FERT, origenesFert, parteEstado, REGLAS_DIST } from '$lib/domain/fertDistribucion';
 import { avanzar } from '$lib/domain/servicio';
 import {
   abastoJuego,
@@ -296,6 +297,20 @@ class Simulacion {
   obrasFert = $state.raw<Map<string, ObraViaEstado>>(new Map(OBRAS_FERT.map((o) => [o.id, obraViaNueva(o.id)])));
   /** What Pemex Fertilizantes makes with its plants as they stand. Recomputed with the refineries. */
   fertilizantes = $state.raw<Fertilizantes | null>(null);
+  /**
+   * The fertilizer the player's trains left in the states (`fertDistribucion.ts`): tonnes in all and
+   * by year, the country's and imported, and tonne-km.
+   */
+  fertEntregado = $state.raw<{ total: number; nacional: number; importado: number; tkm: number; porAño: Record<string, number> }>({
+    total: 0,
+    nacional: 0,
+    importado: 0,
+    tkm: 0,
+    porAño: {},
+  });
+  /** Fertilizer waiting for a train at each place it starts from (tonnes), and what each state's fields still ask the trains for. */
+  #patiosFert = new Map<string, { nacional: number; importado: number }>();
+  #pedidoFert = new Map<string, number>();
   /**
    * The ports from inside (`puertosInterior.ts`): each port's works and
    * contracts. Their own till: the works' share of what the port
@@ -1368,6 +1383,9 @@ class Simulacion {
       nuevo.movidoNacional = viejo.movidoNacional;
       nuevo.cadena = viejo.cadena;
       nuevo.entregadoCadena = viejo.entregadoCadena;
+      nuevo.fertNacional = viejo.fertNacional;
+      nuevo.fertImportado = viejo.fertImportado;
+      nuevo.entregadoFert = viejo.entregadoFert;
       nuevo.combustible = viejo.combustible;
       nuevo.combustibleDe = viejo.combustibleDe;
       nuevo.entregadoCombustible = viejo.entregadoCombustible;
@@ -1435,6 +1453,23 @@ class Simulacion {
       const enCadena = (FLUJOS_DEL_ESTADO.get(e) ?? []).reduce((s, x) => s + toneladasAño(x, this.horas, año), 0) / (365.25 * 24) + (aceroEstado.get(e) ?? 0);
       const f = Math.max(0, flujoNacional(e, año) - enCadena) * this.surtidoCombustible(e);
       this.#bodegasNacional.set(e, Math.min((this.#bodegasNacional.get(e) ?? 0) + f * horas, f * 24 * DIAS_EN_ESPERA));
+    }
+    // Fertilizer: the player's half waits where it starts, and the states' fields ask for their share of it.
+    {
+      const k = REGLAS_DIST.parteJugador / (365.25 * 24);
+      const tope = 24 * REGLAS_DIST.diasPatio;
+      let total = 0;
+      for (const o of origenesFert(this.fertilizantes?.urea ?? 0)) {
+        const p = this.#patiosFert.get(o.clave) ?? { nacional: 0, importado: 0 };
+        p.nacional = Math.min(p.nacional + o.nacional * k * horas, o.nacional * k * tope);
+        p.importado = Math.min(p.importado + o.importado * k * horas, o.importado * k * tope);
+        this.#patiosFert.set(o.clave, p);
+        total += (o.nacional + o.importado) * k;
+      }
+      for (const e of ESTADOS_FERT) {
+        const f = total * parteEstado(e);
+        this.#pedidoFert.set(e, Math.min((this.#pedidoFert.get(e) ?? 0) + f * horas, f * tope));
+      }
     }
     // The ports: exports come by road to the yard, imports are asked for, and what leaves by rail waits for a train.
     for (const clave of PUERTOS_COMERCIO) {
@@ -1505,6 +1540,8 @@ class Simulacion {
       this.#exportar(t, destino);
       this.#descargarCombustible(t, destino, pierna);
       this.#descargarCombustoleo(t, destino);
+      // Once everything bound here is off: the fertilizer loads with the train's whole room free.
+      this.#moverFertilizante(t, destino, t.piernas[pierna].km);
       this.#cargarLiquidos(t, destino, pierna);
       this.#cargarImportacion(t, destino);
       this.#cargarNacional(t, destino);
@@ -1519,7 +1556,8 @@ class Simulacion {
     const p = t.piernas[pierna];
     if (!p || !this.red || this.modo !== 'juego') return;
     const cadena = Object.values(t.cadena).reduce((s, x) => s + x, 0);
-    const ton = t.carga + t.importacion + t.cargaNacional + cadena + (t.combustible + t.combustibleImp) * T_POR_BARRIL + t.combustoleo * T_POR_BARRIL_CO;
+    const ton =
+      t.carga + t.importacion + t.cargaNacional + cadena + t.fertNacional + t.fertImportado + (t.combustible + t.combustibleImp) * T_POR_BARRIL + t.combustoleo * T_POR_BARRIL_CO;
     const ingreso = (ton * p.km * PESOS_POR_TKM) / 1e6;
     const costo = (p.km * COSTO_TREN_KM) / 1e6;
     const paso = (kmPrivados(p, this.red) * PASO_TREN_KM) / 1e6;
@@ -1689,7 +1727,7 @@ class Simulacion {
   /** Tonnes a train still has room for: exports, imports, fuel and domestic cargo share its net load. */
   #espacioTren(t: Tren): number {
     const cadena = Object.values(t.cadena).reduce((s, x) => s + x, 0);
-    return Math.max(0, CARGA_POR_TREN - t.carga - t.importacion - t.cargaNacional - cadena - (t.combustible + t.combustibleImp) * T_POR_BARRIL - t.combustoleo * T_POR_BARRIL_CO);
+    return Math.max(0, CARGA_POR_TREN - t.carga - t.importacion - t.cargaNacional - cadena - t.fertNacional - t.fertImportado - (t.combustible + t.combustibleImp) * T_POR_BARRIL - t.combustoleo * T_POR_BARRIL_CO);
   }
 
   /**
@@ -1722,6 +1760,54 @@ class Simulacion {
       this.#patiosCadena.set(f.id, hay - sube);
       t.cadena[f.id] = (t.cadena[f.id] ?? 0) + sube;
     }
+  }
+
+  /**
+   * Fertilizer at a stop: what's aboard ran the leg (tonne-km); the state's fields take what they
+   * still ask for; and where fertilizer starts (a plant's port, a port of entry) the train loads
+   * what the states of its other stops ask for, the country's first.
+   */
+  #moverFertilizante(t: Tren, destino: string, km: number) {
+    let abordo = t.fertNacional + t.fertImportado;
+    const estado = SITIOS_POR_CLAVE.get(destino)?.estado;
+    if (abordo > 0) {
+      let e = this.fertEntregado;
+      e = { ...e, tkm: e.tkm + abordo * km };
+      const pide = estado ? (this.#pedidoFert.get(estado) ?? 0) : 0;
+      const baja = Math.min(abordo, pide);
+      if (baja >= 1 && estado) {
+        const nac = (baja * t.fertNacional) / abordo;
+        const año = String(añoDe(this.horas));
+        t.fertNacional -= nac;
+        t.fertImportado -= baja - nac;
+        t.entregadoFert += baja;
+        this.#pedidoFert.set(estado, pide - baja);
+        e = { ...e, total: e.total + baja, nacional: e.nacional + nac, importado: e.importado + baja - nac, porAño: { ...e.porAño, [año]: (e.porAño[año] ?? 0) + baja } };
+        abordo -= baja;
+      }
+      this.fertEntregado = e;
+    }
+    const patio = this.#patiosFert.get(destino);
+    if (!patio) return;
+    const estados = new Set(t.paradas.map((p) => SITIOS_POR_CLAVE.get(p)?.estado).filter((x): x is string => !!x));
+    let piden = 0;
+    for (const x of estados) piden += this.#pedidoFert.get(x) ?? 0;
+    let sube = Math.min(this.#espacioTren(t), patio.nacional + patio.importado, piden - abordo);
+    if (sube < 1) return;
+    const nac = Math.min(sube, patio.nacional);
+    patio.nacional -= nac;
+    patio.importado -= sube - nac;
+    t.fertNacional += nac;
+    t.fertImportado += sube - nac;
+  }
+
+  /** Fertilizer waiting for a train at a place (tonnes), or null if none starts there. Read it with `horas` for it to move. */
+  fertEnPatio(clave: string): { nacional: number; importado: number } | null {
+    return this.#patiosFert.get(clave) ?? null;
+  }
+  /** Fertilizer a state's fields still ask the trains for, tonnes. */
+  fertPedido(estado: string): number {
+    return this.#pedidoFert.get(estado) ?? 0;
   }
 
   /** A plant stores the inputs that reach it, up to `RESERVA_DIAS` of them. */
