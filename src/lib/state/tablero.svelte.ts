@@ -129,9 +129,14 @@ class Tablero {
     }
   }
 
-  /** Lay out a new vehicle of kind `tipo` (from its roster's "＋ Nuevo"). */
+  /**
+   * Lay out a new vehicle of kind `tipo` (from its roster's "＋ Nuevo"). A train is laid out on the
+   * track and a ship between ports: their layer turns on if it was off.
+   */
   nuevo(tipo: TipoUnidad) {
     this.tipoNuevo = tipo;
+    const capa: Capa = tipo === 'tren' ? 'vias' : 'puertos';
+    if (!this.capas[capa]) this.alternar(capa);
     this.empezar();
   }
 

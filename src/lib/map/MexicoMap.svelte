@@ -493,6 +493,8 @@
   type Target =
     | { kind: 'unidad'; unidad: Unidad }
     | { kind: 'petrolero'; petrolero: Petrolero }
+    /** Laying out a train: a station on the track, whatever layer its site is on. */
+    | { kind: 'estacion'; clave: string }
     | { kind: 'puerta'; puerta: Puerta }
     | { kind: 'puerto'; puerto: Puerto }
     | { kind: 'aeropuerto'; aeropuerto: Aeropuerto }
@@ -1484,7 +1486,7 @@
 
     // Stations: a small square on the track, tied to its site by a faint
     // dashed line when the track passes at a distance.
-    if (layers.vias && sim.red && !trazaBarco && (k >= ESTACIONES_AT || trazaTren)) {
+    if (sim.red && ((layers.vias && !trazaBarco && k >= ESTACIONES_AT) || trazaTren)) {
       ctx.save();
       for (const e of estacionPts) {
         const vx = sx(e.via);
@@ -1501,6 +1503,24 @@
           ctx.lineTo(vx, vy);
           ctx.stroke();
           ctx.setLineDash([]);
+        }
+        if (trazaTren) {
+          // Laying out a train: a round, bigger station, easy to aim at; the one under the cursor lit.
+          const hot = hovered?.kind === 'estacion' && hovered.clave === e.clave;
+          ctx.beginPath();
+          ctx.arc(vx, vy, hot ? 6 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = hot ? '#fff3c4' : '#ffd166';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(3, 9, 18, 0.95)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          if (hot) {
+            ctx.beginPath();
+            ctx.arc(vx, vy, 10, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255, 209, 102, 0.7)';
+            ctx.stroke();
+          }
+          continue;
         }
         ctx.fillStyle = '#ffd166';
         ctx.strokeStyle = 'rgba(3, 9, 18, 0.95)';
@@ -1572,6 +1592,27 @@
     const cifras = statsEl?.getBoundingClientRect();
     if (cifras && cifras.width > 0) taken.push([cifras.left - 4, cifras.top - 4, cifras.right + 4, cifras.bottom]);
     const labels: Label[] = [];
+
+    if (trazaTren) {
+      for (const e of estacionPts) {
+        if (capaDelSitio(e.clave)) continue;
+        const x = sx(e.via);
+        const y = sy(e.via);
+        if (!onScreen(x, y)) continue;
+        const hot = hovered?.kind === 'estacion' && hovered.clave === e.clave;
+        taken.push([x - 5, y - 5, x + 5, y + 5]);
+        labels.push({
+          // A port and its city share a name: the port says so.
+          text: e.clave.startsWith('puerto:') ? `Pto. ${nombreCorto(e.clave)}` : nombreCorto(e.clave),
+          spots: spotsAround(x, y, 6),
+          size: 9.5,
+          font: '600 9.5px Inter, "Segoe UI", system-ui, sans-serif',
+          color: hot ? '#ffffff' : 'rgba(255, 224, 160, 0.92)',
+          priority: (hot ? 1e9 : 0) + 4e7,
+          halo: true,
+        });
+      }
+    }
 
     if (layers.ciudades) {
       CIUDADES.forEach((c, i) => {
@@ -2485,6 +2526,34 @@
   /** Screen px a second the tape's dashes run along the line. */
   const CINTA_PX_S = 14;
 
+  /** What a station serves, by its site's kind, for its card while laying out a train. */
+  const TIPO_ESTACION: Record<string, string> = {
+    ciudad: 'ciudad',
+    puerto: 'puerto',
+    aeropuerto: 'aeropuerto',
+    polo: 'polo',
+    industria: 'industria',
+    mina: 'mina',
+    refineria: 'refinería',
+    central: 'central eléctrica',
+  };
+
+  /** Whether the layer of a stop's site is on (it then draws and names the site itself). */
+  function capaDelSitio(clave: string): boolean {
+    const tipo = clave.slice(0, clave.indexOf(':'));
+    const capa: Record<string, boolean> = {
+      ciudad: layers.ciudades,
+      puerto: layers.puertos,
+      aeropuerto: layers.aeropuertos,
+      polo: layers.polos,
+      industria: layers.industrias,
+      mina: layers.mineria,
+      refineria: layers.refinerias,
+      central: layers.energia,
+    };
+    return capa[tipo] ?? false;
+  }
+
   /** In «Dueño», whether an owner's track shows (the player can uncheck it in the legend). Track with no owner always does. */
   const dueñoVisible = (dueño: string | null | undefined) => !dueño || !tablero.dueñosOcultos.includes(grupoDueño(dueño));
 
@@ -2741,6 +2810,23 @@
       }
       if (best) return best;
     }
+    // Laying out a train, the stations are what can be picked: the nearest within a generous reach,
+    // on the track or at its site, whatever layer the site is on (they may all be off).
+    if (tablero.trazando && tablero.tipoNuevo === 'tren' && estacionPts.length) {
+      let mejor: string | null = null;
+      let mejorD = 16;
+      for (const e of estacionPts) {
+        const d = Math.min(
+          Math.hypot(transform.applyX(e.via[0]) - mx, transform.applyY(e.via[1]) - my),
+          Math.hypot(transform.applyX(e.sitio[0]) - mx, transform.applyY(e.sitio[1]) - my)
+        );
+        if (d < mejorD) {
+          mejor = e.clave;
+          mejorD = d;
+        }
+      }
+      if (mejor) return { kind: 'estacion', clave: mejor };
+    }
     // Sites next, nearest within a few pixels: they sit on top of estados.
     if (layers.puertos) {
       PUERTOS.forEach((p, i) => {
@@ -2953,6 +3039,8 @@
         ? `unidad:${t.unidad.id}`
         : t.kind === 'petrolero'
         ? `petrolero:${t.petrolero.id}`
+        : t.kind === 'estacion'
+        ? `estacion:${t.clave}`
         : t.kind === 'puerta'
           ? `puerta:${t.puerta.id}`
           : t.kind === 'puerto'
@@ -2985,7 +3073,9 @@
 
   /** The site key of a target, if it is a site. */
   const sitioDe = (t: Target | null): string | null =>
-    t?.kind === 'puerto'
+    t?.kind === 'estacion'
+      ? t.clave
+      : t?.kind === 'puerto'
       ? `puerto:${t.puerto.id}`
       : t?.kind === 'ciudad'
         ? `ciudad:${t.ciudad.id}`
@@ -3082,7 +3172,7 @@
       return;
     }
     // A rail line, a power plant or a fuel terminal only shows its card on hover.
-    if (target.kind === 'via' || target.kind === 'planta' || target.kind === 'terminal' || target.kind === 'cayo-arcas' || target.kind === 'petrolero') return;
+    if (target.kind === 'via' || target.kind === 'planta' || target.kind === 'terminal' || target.kind === 'cayo-arcas' || target.kind === 'petrolero' || target.kind === 'estacion') return;
     if (target.kind === 'estado') {
       // On (or near) an island, the camera goes to the island, not to its whole estado.
       const isla = target.isla && baked?.islas.find((x) => x.props === target.isla);
@@ -3553,6 +3643,11 @@
       </span>
       <strong>{u.nombre}</strong>
       <span class="tip-sub">{lineaUnidad}</span>
+    {:else if hovered.kind === 'estacion'}
+      {@const motivo = tablero.motivo(hovered.clave)}
+      <span class="label tip-kind" style:color="#ffd166">Estación · {TIPO_ESTACION[hovered.clave.slice(0, hovered.clave.indexOf(':'))] ?? 'sitio'}</span>
+      <strong>{tablero.nombre(hovered.clave)}</strong>
+      <span class="tip-sub" class:tip-lento={!!motivo}>{motivo ?? (tablero.paradas.length ? 'Clic para agregarla como siguiente parada' : 'Clic para que sea el origen')}</span>
     {:else if hovered.kind === 'petrolero'}
       {@const p = hovered.petrolero}
       {@const _reloj = sim.horas}

@@ -57,7 +57,7 @@
       <span class="label">{esBarco ? 'Nuevo barco' : 'Nuevo tren'}</span>
       {#if !tablero.paradas.length}
         <span class="ayuda">
-          {esBarco ? 'Elige en el mapa el puerto (o la salida al mundo) de origen' : 'Elige en el mapa la estación de origen'}
+          {esBarco ? 'Elige en el mapa el puerto (o la salida al mundo) de origen' : 'Elige la estación de origen: los círculos amarillos sobre la vía'}
         </span>
       {:else}
         <ol class="paradas">
