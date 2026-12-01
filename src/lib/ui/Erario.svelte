@@ -170,14 +170,121 @@
   });
 
   /** The electricity panel: it drops under its cell while the cursor is on it (it replaces the plain tooltip). */
-  let panelElec = $state<number | null>(null);
-  function mostrarElec(e: Event) {
+  type CualPanel = 'elec' | 'carga' | 'refino';
+  let panel = $state<{ cual: CualPanel; left: number } | null>(null);
+  /** A cell's panel drops under it while the cursor (or focus) is on it: it replaces the plain tooltip. */
+  const mostrar = (cual: CualPanel) => (e: Event) => {
     const celda = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const linea = (e.currentTarget as HTMLElement).closest('.linea')?.getBoundingClientRect();
     // Under the cell, but never past the bar's right end (the panel is 21rem wide).
     const ancho = 21 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-    panelElec = linea ? Math.max(0, Math.min(celda.left - linea.left, linea.width - ancho)) : 0;
-  }
+    panel = { cual, left: linea ? Math.max(0, Math.min(celda.left - linea.left, linea.width - ancho)) : 0 };
+  };
+  const ocultar = () => (panel = null);
+  /** The hover handlers of a cell with a panel. */
+  const conPanel = (cual: CualPanel) => ({ onmouseenter: mostrar(cual), onmouseleave: ocultar, onfocus: mostrar(cual), onblur: ocultar });
+
+  type FilaPanel = { k: string; v: string; clase?: string; sub?: boolean };
+  type SeccionPanel = { titulo: string; filas: FilaPanel[] };
+
+  /** The cargo panel: what your trains and ships carried this year and in all, and where the exports left. */
+  const panelCarga = $derived.by((): SeccionPanel[] => {
+    sim.horas;
+    const año = String(exportado.año);
+    const t = (n: number) => `${personas(n)} t`;
+    const it = sim.importacionTren;
+    const salidas = Object.entries(sim.exportacion.porSalida)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([k, n]) => ({ k: nombreCorto(k), v: t(n), sub: true }));
+    const c = sim.comercio;
+    return [
+      {
+        titulo: `Tus trenes · ${año}`,
+        filas: [
+          { k: 'Exportado', v: t(exportado.t), clase: 'export' },
+          { k: 'Carga nacional', v: t(nacional.t) },
+          { k: 'Toneladas-km nacionales', v: `${personas(nacional.tkm / 1e6)} millones`, sub: true },
+          { k: 'Importado, tierra adentro', v: t(it.porAño[año] ?? 0) },
+        ],
+      },
+      { titulo: 'Tus trenes · desde el inicio', filas: [{ k: 'Exportado', v: t(exportado.total), clase: 'export' }, { k: 'Carga nacional', v: t(nacional.total) }] },
+      ...(salidas.length ? [{ titulo: 'Por dónde salió lo exportado', filas: salidas }] : []),
+      {
+        titulo: `Tus barcos · ${año}`,
+        filas: [
+          { k: 'Exportado', v: t(mar.exp), clase: 'mar' },
+          { k: 'Importado', v: t(mar.imp), clase: 'mar' },
+          { k: 'Desde el inicio', v: `${personas(c.exportado.total)} t y ${personas(c.importado.total)} t`, sub: true },
+        ],
+      },
+    ];
+  });
+
+  /** The refining panel: the refineries, the fuels the states got this year, fuel oil and crude. */
+  const panelRefino = $derived.by((): SeccionPanel[] => {
+    sim.horas;
+    const r = sim.refinacion;
+    if (!r) return [];
+    const año = añoDe(sim.horas);
+    const c = sim.cuentaCombustibles(año);
+    const dias = sim.diasContados(año);
+    const b = (barriles: number) => `${mil(barriles / dias / 1000)} mil b/d`;
+    const pipas = Object.values(sim.pipas).reduce((x, p) => ({ n: x.n + p.n, mdp: x.mdp + p.mdp }), { n: 0, mdp: 0 });
+    const puertas = Object.entries(sim.importadoPorPuerta(año))
+      .filter(([, x]) => x / dias / 1000 >= 0.5)
+      .sort((x, y) => y[1] - x[1])
+      .slice(0, 5)
+      .map(([k, x]) => ({ k: nombrePuerta(k), v: b(x), sub: true }));
+    const k = sim.cuentaCombustoleo(año);
+    const dco = sim.diasContadosCo(año);
+    const bco = (x: number) => `${mil(x / dco / 1000)} mil b/d`;
+    const secciones: SeccionPanel[] = [
+      {
+        titulo: 'Refinerías · hoy',
+        filas: [
+          { k: 'Crudo que procesan en México', v: `${mil(r.proceso)} mil b/d` },
+          ...(r.procesoDeerPark > 0 ? [{ k: 'Y en Deer Park', v: `${mil(r.procesoDeerPark)} mil b/d`, sub: true }] : []),
+          { k: 'Gasolina, diésel y turbosina', v: `${mil(r.combustibles)} mil b/d` },
+          { k: 'Del consumo del país', v: `${Math.round(r.autosuficiencia * 100)} %`, sub: true },
+        ],
+      },
+      {
+        titulo: `Combustibles en ${año} · por día`,
+        filas: [
+          { k: 'Lo que usa el país', v: b(c.consumo) },
+          { k: 'Llega del país', v: `${Math.round(delPais(c) * 100)} %`, clase: 'combustible' },
+          { k: 'por ducto', v: b(c.ducto), sub: true },
+          { k: 'en tus trenes', v: b(c.tren), sub: true },
+          { k: 'en tus buques tanque', v: b(c.barco), sub: true },
+          { k: 'en los que renta Pemex', v: b(c.rentados), sub: true },
+          { k: 'Importado', v: b(c.importado) },
+          ...puertas,
+          ...(c.faltante / dias / 1000 >= 0.5 ? [{ k: 'Faltó', v: b(c.faltante), clase: 'alerta' }] : []),
+          ...(pipas.n > 0 ? [{ k: 'Pipas de emergencia', v: `${mil(pipas.n)} (${mil(pipas.mdp)} millones)` }] : []),
+        ],
+      },
+    ];
+    if (k.producido > 0)
+      secciones.push({
+        titulo: 'Combustóleo · por día',
+        filas: [
+          { k: 'Lo hacen las refinerías', v: bco(k.producido) },
+          { k: 'Lo queman las centrales', v: bco(k.quemado) },
+          { k: 'del país', v: `${k.quemado > 0 ? Math.round(((k.quemado - k.importado) / k.quemado) * 100) : 0} %`, sub: true },
+          { k: 'Se exporta', v: bco(k.exportado) },
+          ...(k.faltante / dco >= 500 ? [{ k: 'Les faltó a las centrales', v: bco(k.faltante), clase: 'alerta' }] : []),
+        ],
+      });
+    secciones.push({
+      titulo: 'Crudo · por día',
+      filas: [
+        { k: 'Lo que produce Pemex', v: `${mil(sim.crudo.produccion)} mil b/d` },
+        { k: 'Se exporta (no lo refina el país)', v: `${mil(sim.crudoExportado)} mil b/d` },
+      ],
+    });
+    return secciones;
+  });
 
   /** The train cargo cell: shows your trains and the track (and hides them again). */
   function verCarga() {
@@ -416,6 +523,18 @@
   });
 </script>
 
+<!-- A panel's sections: a small title, then rows of label and figure (a sub-row indented). -->
+{#snippet secciones(lista: { titulo: string; filas: { k: string; v: string; clase?: string; sub?: boolean }[] }[])}
+  {#each lista as sec (sec.titulo)}
+    <p class="sec-titulo">{sec.titulo}</p>
+    <dl class="sec">
+      {#each sec.filas as f, i (f.k + i)}
+        <div class:sub={f.sub}><dt>{f.k}</dt><dd class="mono {f.clase ?? ''}">{f.v}</dd></div>
+      {/each}
+    </dl>
+  {/each}
+{/snippet}
+
 {#snippet celdas()}
   {#if real}
     <div class="celda caja" title={`Presupuesto federal para ferrocarriles de ese año: ${mdp(real.federal)} de pesos (Cuenta Pública y Presupuesto de Egresos): subfunción de transporte por ferrocarril, Tren Maya y Ferrocarril del Istmo.`}>
@@ -506,8 +625,9 @@
     <button
       class="celda doble capa-boton"
       class:abierto={tablero.capas.trenes && tablero.capas.vias}
-      title={`Exportado: lo que tus trenes llevaron de un origen a una salida del país (aduana fronteriza, puerto o aeropuerto); en total, ${personas(exportado.total)} t.\nNacional: lo que entregaron de una parada a la siguiente; este año ${personas(nacional.tkm / 1e6)} millones de toneladas-km, en total ${personas(nacional.total)} t.\n\nBarcos: este año exportaron ${personas(mar.exp)} t e importaron ${personas(mar.imp)} t. ${mar.detalle}\n\nClic para ver tus trenes y las vías.`}
+      aria-label="Exportado y carga nacional de tus trenes. Clic para ver tus trenes y las vías."
       onclick={verCarga}
+      {...conPanel('carga')}
     >
       <span class="label export"><span class="l2">Exportado</span><span class="c2">Exp.</span> {exportado.año}</span>
       <span class="valor"><b class="mono export">{toneladas(exportado.t)}</b> t</span>
@@ -526,8 +646,9 @@
       <button
         class="celda doble capa-boton"
         class:abierto={tablero.capas.refinerias && tablero.capas.combustibles}
-        title={`${refino.detalle}\n\n${combustible.detalle}\n\n${combustible.detalleCombustoleo ? `${combustible.detalleCombustoleo}\n\n` : ''}${combustible.detalleCrudo}\n\nClic para ver las refinerías y la capa de combustibles.`}
+        aria-label="Refinación y combustibles. Clic para ver las refinerías y la capa de combustibles."
         onclick={verRefinacion}
+        {...conPanel('refino')}
       >
         <span class="label pemex"><span class="l2">Refinación</span><span class="c2">Refino</span></span>
         <span class="valor"><b class="mono">{refino.proceso}</b> mil b/d</span>
@@ -542,10 +663,7 @@
         class:abierto={tablero.capas.energia}
         aria-label={electricidad.detalle}
         onclick={() => tablero.alternar('energia')}
-        onmouseenter={mostrarElec}
-        onmouseleave={() => (panelElec = null)}
-        onfocus={mostrarElec}
-        onblur={() => (panelElec = null)}
+        {...conPanel('elec')}
       >
         <span class="label energia"><span class="l2">Electricidad</span><span class="c2">Electr.</span></span>
         <span class="valor"><b class="mono" class:agotado={electricidad.margen < 6}>{electricidad.margen.toFixed(1)} %</b><span class="l2"> de margen</span></span>
@@ -584,9 +702,29 @@
   <div class="erario panel {nivel}" bind:this={barra}>
     {@render celdas()}
   </div>
-  {#if panelElec !== null && electricidad && !real}
+  {#if panel?.cual === 'carga' && !real}
+    <div class="elec panel" style:left="{panel.left}px" role="tooltip">
+      <p class="elec-titulo export">Carga · tus trenes y barcos</p>
+      {@render secciones(panelCarga)}
+      <p class="elec-nota">
+        <b class="export">Exportado</b>: lo que tus trenes llevaron a una salida del país (aduana fronteriza, puerto o aeropuerto).
+        <b>Nacional</b>: lo que entregaron de una parada a la siguiente. Clic en la celda para ver tus trenes y las vías.
+      </p>
+    </div>
+  {/if}
+  {#if panel?.cual === 'refino' && !real}
+    <div class="elec panel" style:left="{panel.left}px" role="tooltip">
+      <p class="elec-titulo pemex">Refinación y combustibles</p>
+      {@render secciones(panelRefino)}
+      <p class="elec-nota">
+        El crudo que no refina el país se lo llevan los barcos de los compradores. Clic en la celda para ver las refinerías y la capa de
+        combustibles.
+      </p>
+    </div>
+  {/if}
+  {#if panel?.cual === 'elec' && electricidad && !real}
     <!-- Electricity, region by region: its margin at each peak and its level, tightest first. -->
-    <div class="elec panel" style:left="{panelElec}px" role="tooltip">
+    <div class="elec panel" style:left="{panel.left}px" role="tooltip">
       <p class="elec-titulo">Electricidad · margen de reserva</p>
       <p class="elec-pais">
         País: <b class="mono">{electricidad.margen.toFixed(1)} %</b> en el pico más apretado, con
@@ -874,6 +1012,59 @@
   .elec tr.critico td:first-child,
   .elec tr.critico td.mono {
     color: #fca5a5;
+  }
+
+  .sec-titulo {
+    margin: 0.45rem 0 0.15rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.56rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .sec {
+    margin: 0;
+    display: grid;
+    gap: 0.12rem;
+  }
+
+  .sec div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8rem;
+  }
+
+  .sec dt {
+    color: var(--muted);
+  }
+
+  .sec dd {
+    margin: 0;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .sec .sub dt {
+    padding-left: 0.7rem;
+    color: var(--dim);
+  }
+
+  .sec .sub dd {
+    color: var(--muted);
+  }
+
+  .sec dd.alerta {
+    color: #ff9b9b;
+  }
+
+  .elec-titulo.export {
+    color: #fcd34d;
+  }
+
+  .elec-titulo.pemex {
+    color: #e0a458;
   }
 
   .elec-nota {
