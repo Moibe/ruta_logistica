@@ -120,6 +120,30 @@
     return { total: m.total, año: m.año, detalle };
   });
 
+  /** The infrastructure till (rail works and polos): what it holds, what reaches it and what came in and out of it this year. */
+  const detalleInfra = $derived(
+    `Infraestructura: ${mdp(cuenta.dinero)} de pesos (M: millones). Paga las vías y la urbanización de los polos.` +
+        (llegada ? String.fromCharCode(10) + llegada.detalle : '') +
+        (gastoPipas > 0 ? `${String.fromCharCode(10)}Pipas de emergencia por el desabasto: ${mdp(gastoPipas)} pagados de esta caja, entre comprarlas y operarlas.` : '') +
+        (trenesAño.km > 0
+          ? `${String.fromCharCode(10)}Tus trenes en ${trenesAño.año}: cobraron ${mdp(trenesAño.ingreso)} y costaron ${mdp(trenesAño.costo + trenesAño.paso)} ` +
+            `(${mdp(trenesAño.costo)} de operación y ${mdp(trenesAño.paso)} de derecho de paso en vía privada): ` +
+            `${trenesAño.ingreso >= trenesAño.costo + trenesAño.paso ? 'ganaron' : 'perdieron'} ${mdp(Math.abs(trenesAño.ingreso - trenesAño.costo - trenesAño.paso))}, ` +
+            `con ${Math.round(trenesAño.tkm / trenesAño.km).toLocaleString('es-MX')} toneladas a bordo en promedio.`
+          : '') +
+        (crudoAño.barriles > 0
+          ? `${String.fromCharCode(10)}Tus buques tanque en ${crudoAño.año}: llevaron ` +
+            (crudoAño.barriles < 1e6
+              ? `${Math.round(crudoAño.barriles / 1000).toLocaleString('es-MX')} mil barriles`
+              : `${(crudoAño.barriles / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 1 })} millones de barriles`) +
+            ` de crudo de exportación y cobraron ${mdp(crudoAño.mdp)} de flete.`
+          : '')
+  );
+
+  /** Presupuesto: the four tills of the State together, and what reaches them a month. */
+  const sumaCajas = $derived(cuenta.dinero + sim.dineroCfe + sim.dineroPemex + sim.dineroPuertos);
+  const sumaMes = $derived((llegada?.total ?? 0) + CAJA_CFE_MES + sim.cajaPemexMes + sim.cajaPuertosMes);
+
   /** "+988/mes", "+15.5 mil/mes": a monthly payment, short (millions of pesos, like the till; the tooltip says so). */
   const alMes = (n: number) =>
     `+${n >= 1000 ? (n / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 }) + ' mil' : Math.round(n).toLocaleString('es-MX')}/mes`;
@@ -303,7 +327,7 @@
    */
   const NIVELES = ['todo', 'sin-mar', 'corto', 'minimo', 'minimo justo'] as const;
 
-  /** The other tills (CFE, Pemex, ports) drop down under Presupuesto from its arrow. */
+  /** The four tills (Infraestructura, CFE, Pemex, ports) drop down under Presupuesto from its arrow. */
   let cajasAbiertas = $state(false);
   let cajasEl = $state<HTMLElement>();
   $effect(() => {
@@ -397,39 +421,26 @@
   {:else}
     <div
       class="celda caja"
-      title={`En caja: ${mdp(cuenta.dinero)} de pesos (M: millones).` +
-        (llegada ? String.fromCharCode(10) + llegada.detalle : '') +
-        (gastoPipas > 0 ? `${String.fromCharCode(10)}Pipas de emergencia por el desabasto: ${mdp(gastoPipas)} pagados de esta caja, entre comprarlas y operarlas.` : '') +
-        (trenesAño.km > 0
-          ? `${String.fromCharCode(10)}Tus trenes en ${trenesAño.año}: cobraron ${mdp(trenesAño.ingreso)} y costaron ${mdp(trenesAño.costo + trenesAño.paso)} ` +
-            `(${mdp(trenesAño.costo)} de operación y ${mdp(trenesAño.paso)} de derecho de paso en vía privada): ` +
-            `${trenesAño.ingreso >= trenesAño.costo + trenesAño.paso ? 'ganaron' : 'perdieron'} ${mdp(Math.abs(trenesAño.ingreso - trenesAño.costo - trenesAño.paso))}, ` +
-            `con ${Math.round(trenesAño.tkm / trenesAño.km).toLocaleString('es-MX')} toneladas a bordo en promedio.`
-          : '') +
-        (crudoAño.barriles > 0
-          ? `${String.fromCharCode(10)}Tus buques tanque en ${crudoAño.año}: llevaron ` +
-            (crudoAño.barriles < 1e6
-              ? `${Math.round(crudoAño.barriles / 1000).toLocaleString('es-MX')} mil barriles`
-              : `${(crudoAño.barriles / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 1 })} millones de barriles`) +
-            ` de crudo de exportación y cobraron ${mdp(crudoAño.mdp)} de flete.`
-          : '')}
+      title={`Presupuesto: la suma de las cuatro cajas del Estado, ${mdp(sumaCajas)} de pesos (M: millones), y lo que les llega al mes. ` +
+        'Cada caja paga sus propias obras: Infraestructura, las vías y los polos; la CFE, sus centrales y gasoductos; Pemex, sus refinerías; ' +
+        'y los puertos, sus ampliaciones. La flecha las despliega.'}
     >
       <span class="cabeza">
         <span class="label">Presupuesto</span>
-        <!-- The other tills drop down from here. -->
+        <!-- The four tills drop down from here. -->
         <button
           class="desplegar"
           aria-expanded={cajasAbiertas}
-          aria-label={cajasAbiertas ? 'Ocultar las cajas de la CFE, Pemex y los puertos' : 'Ver las cajas de la CFE, Pemex y los puertos'}
-          title={cajasAbiertas ? 'Ocultar las cajas de la CFE, Pemex y los puertos' : 'Ver las cajas de la CFE, Pemex y los puertos'}
+          aria-label={cajasAbiertas ? 'Ocultar las cuatro cajas' : 'Ver las cuatro cajas: Infraestructura, CFE, Pemex y Puertos'}
+          title={cajasAbiertas ? 'Ocultar las cuatro cajas' : 'Ver las cuatro cajas: Infraestructura, CFE, Pemex y Puertos'}
           onclick={() => (cajasAbiertas = !cajasAbiertas)}
         >
           <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
         </button>
       </span>
       <span class="valor">
-        <b class="mono" class:agotado={cuenta.dinero < 1}>{corto(cuenta.dinero)}</b>
-        {#if llegada}<span class="mes">{alMes(llegada.total)}</span>{/if}
+        <b class="mono" class:agotado={sumaCajas < 1}>{corto(sumaCajas)}</b>
+        <span class="mes">{alMes(sumaMes)}</span>
       </span>
     </div>
     <div class="celda doble opcional" title="Permanentes: los que dan las empresas de los polos que operan. En construcción: los que trabajan en las obras del Estado mientras duran.">
@@ -491,8 +502,13 @@
     {@render celdas()}
   </div>
   {#if cajasAbiertas && !real}
-    <!-- The two state companies' tills and the ports', under Presupuesto. -->
+    <!-- The four tills, under Presupuesto: infrastructure (rail and polos), the two state companies' and the ports'. -->
     <div class="cajas panel" bind:this={cajasEl}>
+      <div class="fila" title={detalleInfra}>
+        <span class="label infra">Infraestructura</span>
+        <b class="mono" class:agotado={cuenta.dinero < 1}>{corto(cuenta.dinero)}</b>
+        <span class="mes">{llegada ? alMes(llegada.total) : ''}</span>
+      </div>
       <div class="fila" title={detalleCfe}>
         <span class="label cfe">CFE</span>
         <b class="mono" class:agotado={sim.dineroCfe < 1}>{corto(sim.dineroCfe)}</b>
@@ -638,7 +654,11 @@
     transform: rotate(180deg);
   }
 
-  /* The other tills, dropped down under Presupuesto (the bar's first cell). */
+  .label.infra {
+    color: var(--ink);
+  }
+
+  /* The four tills, dropped down under Presupuesto (the bar's first cell). */
   .cajas {
     position: absolute;
     top: calc(100% + 0.4rem);

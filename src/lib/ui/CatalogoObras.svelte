@@ -710,7 +710,7 @@
           <p class="aviso">
             {Number.isFinite(alRitmo(plan))
               ? `Ese ritmo cuesta ${mdp(plan.costoMdp / plan.meses)} al mes y hoy llegan ${mdp(sim.ultimaMensualidad?.total ?? 0)}: con lo que hay y el presupuesto de cada año, tardaría unos ${meses(alRitmo(plan))}, si no hay otras obras.`
-              : `El presupuesto (${mdp(sim.dinero)}) no alcanza: la obra se detendrá al ${personas((sim.dinero / plan.costoMdp) * 100)} %.`}
+              : `La caja de Infraestructura (${mdp(sim.dinero)}) no alcanza: la obra se detendrá al ${personas((sim.dinero / plan.costoMdp) * 100)} %.`}
           </p>
         {/if}
         <details class="fuentes">
@@ -727,7 +727,7 @@
         {@const faltanMeses = ((1 - estado.avance) * estado.plan.horas) / HORAS_POR_MES}
         <p class="status" class:detenida={estado.detenida} class:en-obra={!estado.detenida}>
           {estado.detenida
-            ? 'Construcción detenida: se acabó el presupuesto'
+            ? 'Construcción detenida: se acabó el dinero de Infraestructura'
             : `En construcción · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
         </p>
         <div class="barra"><span style:width="{estado.avance * 100}%"></span></div>
@@ -788,8 +788,8 @@
             Centrales de la CFE desde 2019, en su etapa real. Las que operan cuentan en el margen estimado de su región; en la península, solo
             hasta donde les alcanza el gas.
           {:else}
-            Centrales de la CFE desde 2019, y el gasoducto que lleva más gas a la península. Se pagan con la caja de la CFE, no con el presupuesto
-            de trenes. Suben el margen de su región; sin margen, los polos de la región no se llenan.
+            Centrales de la CFE desde 2019, y el gasoducto que lleva más gas a la península. Se pagan con la caja de la CFE, no con la de
+            Infraestructura. Suben el margen de su región; sin margen, los polos de la región no se llenan.
           {/if}
         </p>
         <ul>

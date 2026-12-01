@@ -5436,6 +5436,11 @@ los otros dos aún no se capturan.
   su capa encendida, y su lista aparece debajo de las capas. En una columna los botones llevan
   siempre su nombre. Las leyendas quedaron abajo, junto a esa columna, sobre el Pacífico: abajo a la
   derecha, como se había propuesto, tapaban la península.
+- **«Presupuesto» es la suma; la caja de vías y polos se llama «Infraestructura».** *(1 dic 2026.)*
+  El usuario notó que «Presupuesto» parecía la suma de todo, aunque solo era la caja que paga las
+  vías y la urbanización de los polos. Ahora esa caja se llama Infraestructura, y Presupuesto, en la
+  barra, suma las cuatro (Infraestructura, CFE, Pemex y Puertos) y lo que les llega al mes; al
+  desplegarlo se ven por separado. Cada obra sigue pagándose de su propia caja.
 - **Todas las capas empiezan apagadas, menos la de estados.** *(30 nov 2026.)* Lo pidió el usuario:
   el tablero abre con el país y sus estados (primero lo pidió con todo apagado, y luego, con los
   estados encendidos), y el jugador enciende lo que quiere ver. Como trenes y
