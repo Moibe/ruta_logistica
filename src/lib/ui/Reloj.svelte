@@ -83,7 +83,7 @@
     <div class="juego">
       <div class="tiempo">
         <span class="label fecha">{sim.fecha}</span>
-        <span class="mono big">{sim.reloj}</span>
+        <span class="mono big">{sim.reloj}<span class="hrs">hrs.</span></span>
       </div>
       <div class="velocidades">
         {#each VELOCIDADES as v, i (v)}
@@ -144,6 +144,15 @@
   .big {
     font-size: 1rem;
     line-height: 1.1;
+  }
+
+  /* The unit after the time, so it reads as the hour of day. */
+  .hrs {
+    margin-left: 0.3rem;
+    font-family: inherit;
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    color: var(--muted);
   }
 
   .fecha {
