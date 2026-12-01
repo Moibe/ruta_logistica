@@ -55,6 +55,10 @@
         <li><span class="raya" style:background={COLOR_USO.cargada}></span>Cargada · los trenes frenan</li>
         <li><span class="raya" style:background={COLOR_USO.saturada}></span>Saturada · más de lo que cabe</li>
       {/if}
+    </ul>
+    <!-- What's drawn over the track in every mode: whose work it is and whether it runs. -->
+    <span class="label situacion">Situación</span>
+    <ul class="leyenda">
       {#if tablero.modoVias !== 'dueño'}
         <li><span class="raya estado"></span>Obra del Estado{sim.modo === 'realidad' ? ' en operación' : ''}</li>
       {/if}
@@ -142,6 +146,13 @@
   .modo[aria-pressed='true'] {
     background: rgba(255, 209, 102, 0.14);
     color: #fff1cc;
+  }
+
+  /* The rows that hold in every mode, under a line of their own. */
+  .situacion {
+    padding: 0.35rem 0.15rem 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.56rem;
   }
 
   .leyenda {
