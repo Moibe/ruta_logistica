@@ -89,7 +89,7 @@ saltar al siguiente libre.
   los dejó (`state/plegable.svelte.ts`, en `localStorage`, leído al montar porque el tablero se
   arma en el servidor), y también el orden de la columna: cada panel se arrastra por su cabecera
   (no por su lista) y se suelta encima de otro; una línea marca dónde caerá
-  (`state/columna.svelte.ts`, `orden` en `localStorage`; un panel nuevo se suma al final). Las cifras del tablero (puertos, ciudades, polos, km de vía, trenes y
+  (`state/columna.svelte.ts`, `orden` en `localStorage`; un panel nuevo se suma al final), y las capas que dejó encendidas (`tablero.recordarCapas`). En la barra del Erario, las cajas de la CFE, Pemex y los puertos se despliegan bajo *Presupuesto* con su flechita; un clic fuera o Escape las pliega. Las cifras del tablero (puertos, ciudades, polos, km de vía, trenes y
   barcos) van justo encima de la barra de capas, a la derecha de esa columna, sobre el Pacífico
   (desde 1,100 px; su alto es `--cifras-alto`); el mapa ya no les deja lugar arriba y empieza a
   88 px. Las leyendas quedan encima de ellas, en la misma esquina. La pastilla de vistas (`ui/ViewNav.svelte`, el ojo bajo la

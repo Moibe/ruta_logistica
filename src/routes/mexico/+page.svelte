@@ -14,7 +14,10 @@
   import { sim } from '$lib/state/simulacion.svelte';
   import { tablero } from '$lib/state/tablero.svelte';
 
-  onMount(() => columna.recordar());
+  onMount(() => {
+    columna.recordar();
+    tablero.recordarCapas();
+  });
 
   /** Which panels of the column are showing now. */
   const visible = (id: PanelColumna) =>

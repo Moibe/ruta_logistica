@@ -302,6 +302,25 @@
    * width, so a figure that grows or another window size needs no breakpoint.
    */
   const NIVELES = ['todo', 'sin-mar', 'corto', 'minimo', 'minimo justo'] as const;
+
+  /** The other tills (CFE, Pemex, ports) drop down under Presupuesto from its arrow. */
+  let cajasAbiertas = $state(false);
+  let cajasEl = $state<HTMLElement>();
+  $effect(() => {
+    if (!cajasAbiertas) return;
+    // A click elsewhere or Escape folds them back.
+    const fuera = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!cajasEl?.contains(t) && !barra.querySelector('.desplegar')?.contains(t)) cajasAbiertas = false;
+    };
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && (cajasAbiertas = false);
+    window.addEventListener('pointerdown', fuera, true);
+    window.addEventListener('keydown', tecla);
+    return () => {
+      window.removeEventListener('pointerdown', fuera, true);
+      window.removeEventListener('keydown', tecla);
+    };
+  });
   let nivel = $state<(typeof NIVELES)[number]>('todo');
   let barra: HTMLElement;
   const copias: HTMLElement[] = [];
@@ -395,23 +414,23 @@
             ` de crudo de exportación y cobraron ${mdp(crudoAño.mdp)} de flete.`
           : '')}
     >
-      <span class="label">Presupuesto</span>
+      <span class="cabeza">
+        <span class="label">Presupuesto</span>
+        <!-- The other tills drop down from here. -->
+        <button
+          class="desplegar"
+          aria-expanded={cajasAbiertas}
+          aria-label={cajasAbiertas ? 'Ocultar las cajas de la CFE, Pemex y los puertos' : 'Ver las cajas de la CFE, Pemex y los puertos'}
+          title={cajasAbiertas ? 'Ocultar las cajas de la CFE, Pemex y los puertos' : 'Ver las cajas de la CFE, Pemex y los puertos'}
+          onclick={() => (cajasAbiertas = !cajasAbiertas)}
+        >
+          <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
+        </button>
+      </span>
       <span class="valor">
         <b class="mono" class:agotado={cuenta.dinero < 1}>{corto(cuenta.dinero)}</b>
         {#if llegada}<span class="mes">{alMes(llegada.total)}</span>{/if}
       </span>
-    </div>
-    <!-- The two state companies' tills and the ports', one over the other. -->
-    <div class="celda caja doble tres filas3" title={`${detalleCfe}\n\n${detallePemex}${deerParkCaja}\n\n${detallePuertos}`}>
-      <span class="label cfe">CFE</span>
-      <b class="mono" class:agotado={sim.dineroCfe < 1}>{corto(sim.dineroCfe)}</b>
-      <span class="mes">{alMes(CAJA_CFE_MES)}</span>
-      <span class="label pemex">Pemex</span>
-      <b class="mono" class:agotado={sim.dineroPemex < 1 && sim.cajaPemexMes > 0}>{corto(sim.dineroPemex)}</b>
-      <span class="mes">{alMes(sim.cajaPemexMes)}</span>
-      <span class="label puertos">Puertos</span>
-      <b class="mono" class:agotado={sim.dineroPuertos < 1}>{corto(sim.dineroPuertos)}</b>
-      <span class="mes">{alMes(sim.cajaPuertosMes)}</span>
     </div>
     <div class="celda doble opcional" title="Permanentes: los que dan las empresas de los polos que operan. En obra: los que trabajan en las obras del Estado mientras duran.">
       <span class="label">Empleos fijos</span>
@@ -471,6 +490,26 @@
   <div class="erario panel {nivel}" bind:this={barra}>
     {@render celdas()}
   </div>
+  {#if cajasAbiertas && !real}
+    <!-- The two state companies' tills and the ports', under Presupuesto. -->
+    <div class="cajas panel" bind:this={cajasEl}>
+      <div class="fila" title={detalleCfe}>
+        <span class="label cfe">CFE</span>
+        <b class="mono" class:agotado={sim.dineroCfe < 1}>{corto(sim.dineroCfe)}</b>
+        <span class="mes">{alMes(CAJA_CFE_MES)}</span>
+      </div>
+      <div class="fila" title={`${detallePemex}${deerParkCaja}`}>
+        <span class="label pemex">Pemex</span>
+        <b class="mono" class:agotado={sim.dineroPemex < 1 && sim.cajaPemexMes > 0}>{corto(sim.dineroPemex)}</b>
+        <span class="mes">{alMes(sim.cajaPemexMes)}</span>
+      </div>
+      <div class="fila" title={detallePuertos}>
+        <span class="label puertos">Puertos</span>
+        <b class="mono" class:agotado={sim.dineroPuertos < 1}>{corto(sim.dineroPuertos)}</b>
+        <span class="mes">{alMes(sim.cajaPuertosMes)}</span>
+      </div>
+    </div>
+  {/if}
   <!-- One copy per level, never seen, only measured. -->
   <div class="copias" aria-hidden="true" inert>
     {#each NIVELES as n, i (n)}
@@ -558,6 +597,73 @@
 
   .cfe {
     color: #fde68a;
+  }
+
+  /* Presupuesto's label with the arrow that drops the other tills down. */
+  .cabeza {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .desplegar {
+    display: grid;
+    place-items: center;
+    width: 1.05rem;
+    height: 1.05rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .desplegar:hover,
+  .desplegar[aria-expanded='true'] {
+    color: var(--ink);
+    border-color: rgba(126, 190, 255, 0.35);
+  }
+
+  .desplegar svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s;
+  }
+
+  .desplegar[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  /* The other tills, dropped down under Presupuesto (the bar's first cell). */
+  .cajas {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 0;
+    display: grid;
+    grid-template-columns: auto auto auto;
+    column-gap: 0.55rem;
+    row-gap: 0.35rem;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.76rem;
+    white-space: nowrap;
+    cursor: help;
+  }
+
+  .cajas .fila {
+    display: contents;
+  }
+
+  .cajas b {
+    font-size: 0.86rem;
+    text-align: right;
+  }
+
+  .cajas .label {
+    align-self: center;
   }
 
   .pemex {

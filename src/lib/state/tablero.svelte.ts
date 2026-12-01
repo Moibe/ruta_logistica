@@ -7,6 +7,9 @@ import { sim } from './simulacion.svelte';
 
 export type TipoUnidad = 'tren' | 'barco';
 
+/** Where this browser keeps the layers left on. */
+const CLAVE_CAPAS = 'ruta-logistica:capas';
+
 /** The board's layers, as the layers panel toggles them and the map draws them. */
 export type Capa =
   | 'trenes'
@@ -36,7 +39,7 @@ class Tablero {
    * Which layers are on. Trains and ships are layers too: off, they leave the
    * map and the roster. All start off but the estados (the user's choice): the
    * board opens on the country and its states, and the player turns on what
-   * they want to see.
+   * they want to see. Each browser remembers the ones it left on (`recordarCapas`).
    */
   capas = $state<Record<Capa, boolean>>({
     trenes: false,
@@ -70,10 +73,35 @@ class Tablero {
     this.capas[capa] = on;
     if (on && capa === 'energia') this.capas.combustibles = false;
     if (on && capa === 'combustibles') this.capas.energia = false;
+    this.#guardarCapas();
     if (on || (capa !== 'trenes' && capa !== 'barcos')) return;
     const tipo: TipoUnidad = capa === 'trenes' ? 'tren' : 'barco';
     if (sim.seleccionado?.tipo === tipo) sim.seleccionar(null);
     if (this.trazando && this.tipoNuevo === tipo) this.cancelar();
+  }
+
+  /**
+   * The layers this browser left on, read after mounting (the board is rendered on the server, with
+   * the defaults). A convenience: storage may come back empty (private window, cleared data), and
+   * then the defaults stand. A layer the saved list doesn't know keeps its default.
+   */
+  recordarCapas() {
+    try {
+      const guardado = JSON.parse(localStorage.getItem(CLAVE_CAPAS) ?? 'null');
+      if (!guardado || typeof guardado !== 'object') return;
+      for (const c of Object.keys(this.capas) as Capa[]) if (typeof guardado[c] === 'boolean') this.capas[c] = guardado[c];
+      if (this.capas.energia && this.capas.combustibles) this.capas.combustibles = false;
+    } catch {
+      // No storage: the defaults.
+    }
+  }
+
+  #guardarCapas() {
+    try {
+      localStorage.setItem(CLAVE_CAPAS, JSON.stringify(this.capas));
+    } catch {
+      // No storage: they hold for this visit only.
+    }
   }
 
   /** Lay out a new vehicle of kind `tipo` (from its roster's "＋ Nuevo"). */
