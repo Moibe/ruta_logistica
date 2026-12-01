@@ -108,6 +108,7 @@ superior derecha, junto al presupuesto, abre esta misma página (`/enciclopedia`
 | [OpenStreetMap](https://www.openstreetmap.org/) | El trazo del oleoducto Nuevo Teapa–Salina Cruz | Consultado el 22 de noviembre de 2026 | ODbL, © colaboradores de OpenStreetMap |
 | [INEGI, PIB por Entidad Federativa, base 2018](https://www.inegi.org.mx/programas/pibent/2018/) | Valor agregado de las actividades primarias y secundarias de cada estado y de la extracción de petróleo, 2018–2023 (2023 preliminar): el reparto de la carga nacional | 2024 | Dato oficial público |
 | [CENACE, circunscripción de las regiones](https://www.cenace.gob.mx/Docs/16_MARCOREGULATORIO/CENACEOrganizacion/(DOF%202018-05-15%20CENACE)%20Circunscripci%C3%B3n%20territorial%20GCR.pdf) | Qué estados y municipios forman cada región del sistema eléctrico | DOF, 15 de mayo de 2018 | Documento oficial público |
+| SHCP, comunicados [21](https://www.gob.mx/cms/uploads/attachment/file/814757/Comunicado_No._21_El_Gobierno_de_M_xico_anuncia_acuerdo_con_Iberdrola_para_la_compra_de_13_plantas_de_generaci_n_de_electricidad.pdf) y [23](https://www.gob.mx/cms/uploads/attachment/file/818189/Comunicado_No._23_Adquisici_n_de_plantas_de_Iberdrola_ser__soportada_por_los_flujos_del_proyecto.pdf) de 2023 y [11 de 2024](https://www.gob.mx/cms/uploads/attachment/file/895396/Comunicado_No._11_Con_la_adquisici_n_de_las_13_centrales_el_ctricas__el_Estado_mexicano_recupera_presencia_en__reas_estrat_gicas_para_el_pa_s__se_ala_Ram_rez_de_la_O.pdf); [prospecto de FIEMEX en la BMV](https://www.bmv.com.mx/docs-pub/prospect/FIEMEX-prosp29-16062025-141813-1.pdf) | La compra de las 13 centrales de Iberdrola: precio, financiamiento, fechas, y la ficha de cada central (capacidad neta, permiso, contrato con la CFE) | 2023–2025 | Documento oficial público |
 | [SENER, PRODESEN 2019–2033, capítulo V](https://www.gob.mx/cms/uploads/attachment/file/475497/PRODESEN_V.pdf), tabla 5.1 y figura 5.4 | Capacidad instalada al 31 de diciembre de 2018 por tipo de permiso: CFE, productores independientes, autoabastecimiento, cogeneración, pequeña producción y generadores | 2019 | Documento oficial público |
 | SENER, [PRODESEN 2020–2034, anexos](https://www.gob.mx/cms/uploads/attachment/file/610963/Cap9_-_Anexos_Infraestructura_del_Sistema_Ele_ctrico_Nacional_WEB.pdf), y CFE, [Informe Anual 2024](https://gaceta.diputados.gob.mx/PDF/66/2025/ago/Cfe-20250811.pdf) | Capacidad por dueño a fines de 2018 y 2019; capacidad de la CFE año por año de 2019 a 2024 | 2020 y 2025 | Documento oficial público |
 | [CNE, lista de permisos de generación](https://www.gob.mx/cms/uploads/attachment/file/1115484/E4_Tabla_p_blica_Oct26.xlsx) | Las centrales privadas que entraron (o entrarán) desde 2019: capacidad, tecnología, fecha y municipio; inversión estimada de varias de la CFE | Al 31 de octubre de 2026 | Documento oficial público |
@@ -4043,9 +4044,56 @@ pasan del 40.8 % al 53.0 %. Las cifras oficiales son 78,447 MW en 2019 (PRODESEN
 4.3o a 4.3t) y 90,543 en 2024 (PLADESE 2025–2039). La diferencia son las centrales que la CFE sí
 construyó: su capacidad pasó de 41,272.6 MW en 2019 a 45,116.6 en 2024 (CFE, Informe Anual 2024).
 
-**Lo que el juego no cuenta:** la compra de 13 centrales de Iberdrola en 2023, que pasaron a un
-fondo del Estado (FONADIN). Por eso el juego no tiene la subida de la parte del Estado que la
-SENER reporta en la generación de 2024.
+**Comprar las centrales de Iberdrola.** Como Deer Park, es una compra en el catálogo de obras
+(rubro *CFE*), y se paga de una vez de la caja de la CFE. Son 13 centrales: 12 ciclos combinados y
+el parque eólico La Venta III, con 8,541 MW netos (prospecto de FIEMEX en la BMV, 2025).
+
+| Central | MW | Estado | Antes de la venta | En el mapa del juego |
+| --- | ---: | --- | --- | --- |
+| Monterrey I y II (CC Monterrey III) | 489 | NL | Productor independiente | Monterrey III |
+| Monterrey III y IV | 505 | NL | Autoabastecimiento | No se dibuja (privadas de 2018) |
+| Altamira III y IV | 1,081 | TAMPS | Productor independiente | Parte de Altamira II, III, IV y V |
+| Altamira V | 1,141 | TAMPS | Productor independiente | Parte de Altamira II, III, IV y V |
+| Tamazunchale I | 1,165 | SLP | Productor independiente | Tamazunchale |
+| Tamazunchale II (El Clérigo) | 514 | SLP | Generador, desde mayo de 2022 | Tamazunchale Energía |
+| La Laguna (CC La Laguna II) | 536 | DGO | Productor independiente | La Laguna II |
+| Baja California (CC Baja California III) | 322 | BC | Productor independiente | Baja California III (La Jovita) |
+| Escobedo (CC Noreste) | 860 | NL | Productor independiente, desde 2019 | NRS Noreste Escobedo |
+| Topolobampo II (CC Noroeste) | 903 | SIN | Productor independiente, desde 2019 | TPD Noroeste Topolobampo II |
+| Topolobampo III | 779 | SIN | Productor independiente, desde diciembre de 2023 | TBT Topolobampo III |
+| Enertek | 143 | TAMPS | Cogeneración | No se dibuja (privadas de 2018) |
+| La Venta III | 103 | OAX | Productor independiente | Parte de Oaxaca I-IV, La Venta III y La Mata |
+
+- **Lo que cuesta en el juego:** 6,156 millones de dólares, lo que se le transfirió a Iberdrola al
+  cierre (SHCP, comunicado 11/2024). A 18.33 pesos por dólar son 112,839 millones de pesos. Con
+  los 2,200 millones al mes de la caja de la CFE, se juntan en poco más de cuatro años si no se
+  gastan en centrales. El precio base del contrato era de 5,943 millones de dólares (SHCP,
+  comunicado 23/2023).
+- **Quién la pagó en la realidad:** no la CFE, sino un fideicomiso del FONADIN administrado por
+  Mexico Infrastructure Partners. El FONADIN puso unos 2,420 millones de dólares de capital y el
+  resto fue deuda de Banobras, Bancomext y Nafin (2,480 millones) y de bancos comerciales (1,390
+  millones). Las opera MIP, no la CFE. Desde junio de 2025 son de la FIBRA E «FIEMEX», en la que
+  también invirtieron las Afores (prospecto de FIEMEX).
+- **Lo que cambia al comprarlas:** de quién son. Ya generaban, así que su capacidad ya contaba en
+  su región y el margen no se mueve. En el pastel de Electricidad sale una rebanada «Estado · las
+  de Iberdrola»: cada central deja el grupo donde se contaba, productores independientes de 2018
+  o los demás privados, y las que entraron después de 2018 cuentan desde su fecha. En el mapa se
+  dibujan llenas, como las de la CFE; los paquetes, solo si la mayor parte era de Iberdrola, así
+  que Altamira sí y los parques de Oaxaca no.
+- **En la realidad:** se anunció el 4 de abril de 2023, se firmó el 12 de junio y se cerró el 26 de
+  febrero de 2024. El modo Realidad la da por comprada desde ese día.
+- **Lo que el juego aún no cuenta:** lo que dejan las centrales. En la realidad sus flujos son del
+  fideicomiso, y la mayor parte viene de lo que les paga la CFE por su energía.
+
+**Erratas de los datos del juego** que salieron al revisar la venta:
+
+- *Monterrey III* está en Pesquería, no en San Nicolás de los Garza.
+- *Baja California III* es un productor independiente, aunque la lista de 2018 la marca como de la
+  CFE.
+- Escobedo, Topolobampo II y Topolobampo III son productores independientes, y sus MW en la lista
+  de permisos son los del permiso, mayores que su capacidad real.
+
+Quedan por corregir en los datos de energía (`scripts/energia/gen-energia.cjs`).
 
 Otra edición del PRODESEN (2020–2034, anexos 4.3h a 4.3n) da para 2018 CFE 43,493, productores
 independientes 13,620, Pemex 921 y privados 14,925; en total 72,958. El juego usa la tabla del

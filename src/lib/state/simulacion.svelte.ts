@@ -52,6 +52,7 @@ import {
   refinacionJuego,
   type Refinacion,
 } from '$lib/domain/petroleo';
+import { COMPRA_IBERDROLA, COSTO_IBERDROLA_MDP, HORAS_COMPRA_IBERDROLA } from '$lib/domain/iberdrola';
 import { fertilizantesJuego, obraFert, OBRAS_FERT, presupuestarObraFert, type Fertilizantes } from '$lib/domain/fertilizantes';
 import { avanzar } from '$lib/domain/servicio';
 import {
@@ -288,6 +289,8 @@ class Simulacion {
   cajaPuertosMes = $state(0);
   /** Deer Park is all Pemex's (Shell's half bought): what it makes counts for the country. */
   deerParkPropia = $state(false);
+  /** Iberdrola's plants are the State's (bought, as in 2023): they count as the State's capacity. */
+  iberdrolaEstatal = $state(false);
   /** What the refineries run and make with the works as they stand. Recomputed once a game day and when a work ends. */
   refinacion = $state.raw<Refinacion | null>(null);
   /** Months already paid in (0 is December 2018): the next one to pay. */
@@ -479,6 +482,7 @@ class Simulacion {
     obrasFert: Map<string, ObraViaEstado>;
     puertos: Map<string, EstadoPuerto>;
     deerParkPropia: boolean;
+    iberdrolaEstatal: boolean;
     trenes: Tren[];
     barcos: Barco[];
   } | null = null;
@@ -696,6 +700,7 @@ class Simulacion {
       obrasFert: this.obrasFert,
       puertos: this.puertos,
       deerParkPropia: this.deerParkPropia,
+      iberdrolaEstatal: this.iberdrolaEstatal,
       trenes: this.trenes,
       barcos: this.barcos,
     };
@@ -715,6 +720,7 @@ class Simulacion {
     const ids = [
       ...[...OBRAS_VIA, ...OBRAS_ENERGIA, ...OBRAS_GAS, ...OBRAS_PEMEX, ...OBRAS_FERT].map((o) => o.id),
       'deer-park-compra',
+      COMPRA_IBERDROLA,
       ...POLOS.map((p) => clavePolo(p.id)),
     ];
     const real = new Map(ids.map((id) => [id, estadoReal(id, this.horas)]));
@@ -733,6 +739,7 @@ class Simulacion {
     this.obrasPemex = new Map(OBRAS_PEMEX.map((o) => [o.id, { ...obraViaNueva(o.id), fase: fase(o.id), avance: real.get(o.id)!.avance ?? 0 }]));
     this.obrasFert = new Map(OBRAS_FERT.map((o) => [o.id, { ...obraViaNueva(o.id), fase: fase(o.id), avance: real.get(o.id)!.avance ?? 0 }]));
     this.deerParkPropia = this.horas >= HORAS_COMPRA_DEER_PARK;
+    this.iberdrolaEstatal = this.horas >= HORAS_COMPRA_IBERDROLA;
     // The ports' works by their real dates.
     this.puertos = new Map(PUERTOS_INTERIOR.map((id) => [id, puertoReal(id, this.horas)]));
     // The polos too: built or not. How full they are isn't published, so they stay at 0 % (no demand, no jobs counted).
@@ -769,6 +776,7 @@ class Simulacion {
     this.obrasFert = j.obrasFert;
     this.puertos = j.puertos;
     this.deerParkPropia = j.deerParkPropia;
+    this.iberdrolaEstatal = j.iberdrolaEstatal;
     this.trenes = j.trenes;
     this.barcos = j.barcos;
     this.#juego = null;
@@ -1059,6 +1067,14 @@ class Simulacion {
     this.dineroPemex -= COMPRA_DEER_PARK.costoMdp;
     this.deerParkPropia = true;
     this.#actualizarEnergia(true);
+    return true;
+  }
+
+  /** Buy Iberdrola's plants, paid at once from the CFE's till. False if there isn't the money. */
+  comprarIberdrola(): boolean {
+    if (this.iberdrolaEstatal || this.modo !== 'juego' || this.dineroCfe < COSTO_IBERDROLA_MDP) return false;
+    this.dineroCfe -= COSTO_IBERDROLA_MDP;
+    this.iberdrolaEstatal = true;
     return true;
   }
 

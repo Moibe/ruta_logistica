@@ -167,8 +167,9 @@ export const privadasEnServicio = (horas: number) => PRIVADAS.filter((p) => p.de
 export const CAPACIDAD_2018 = DUEÑO;
 
 export type RepartoDueño = {
-  /** MW: the CFE's, the independent producers' that sell all to the CFE (PIE), and the other private plants'. */
+  /** MW: the CFE's, the plants bought from Iberdrola (the State's too), the independent producers' that sell all to the CFE (PIE), and the other private plants'. */
   cfe: number;
+  exIberdrola: number;
   pie: number;
   privados: number;
   total: number;
@@ -182,12 +183,19 @@ export type RepartoDueño = {
  * plus the CFE plants built since (`mwCfe` of each region) and the private
  * plants that came in on their dates (`mwPrivados`, all of them after 2018).
  */
-export function repartoPorDueño(regiones: readonly EstadoRegion[]): RepartoDueño {
+export function repartoPorDueño(
+  regiones: readonly EstadoRegion[],
+  /** Iberdrola's plants, once the State's: their MW in each group they leave (`mwIberdrola`). */
+  deIberdrola: { pie: number; privados: number } | null = null
+): RepartoDueño {
   const nuevasCfe = regiones.reduce((s, r) => s + r.mwCfe, 0);
   const nuevasPrivadas = regiones.reduce((s, r) => s + r.mwPrivados, 0);
   const cfe = DUEÑO.cfe + nuevasCfe;
-  const privados = DUEÑO.privados + nuevasPrivadas;
-  return { cfe, pie: DUEÑO.pie, privados, total: cfe + DUEÑO.pie + privados, nuevasCfe, nuevasPrivadas };
+  const ib = deIberdrola ?? { pie: 0, privados: 0 };
+  const pie = DUEÑO.pie - ib.pie;
+  const privados = DUEÑO.privados + nuevasPrivadas - ib.privados;
+  const exIberdrola = ib.pie + ib.privados;
+  return { cfe, exIberdrola, pie, privados, total: cfe + exIberdrola + pie + privados, nuevasCfe, nuevasPrivadas };
 }
 
 export type EstadoRegion = {

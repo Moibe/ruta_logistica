@@ -5,6 +5,7 @@ import POLOS_JSON from './datos/polos.json';
 import PETROLEO_REAL from './datos/petroleo-real.json';
 import DUCTOS_REAL from './datos/ductos-real.json';
 import FERT from './datos/fertilizantes.json';
+import IBERDROLA from './datos/iberdrola.json';
 import { horasDeFecha } from './calendario';
 
 /**
@@ -49,6 +50,7 @@ const polos = POLOS_REAL as unknown as RealJson;
 const petroleo = PETROLEO_REAL as unknown as RealJson;
 const ductos = DUCTOS_REAL as unknown as RealJson;
 const fert = { fuentes: FERT.fuentes, obras: FERT.realidad } as unknown as RealJson;
+const iberdrola = { fuentes: IBERDROLA.fuentes, obras: IBERDROLA.realidad } as unknown as RealJson;
 /**
  * Every record in one: rail works, plants, Pemex's works (fertilizers too) and the pipelines
  * that came after 2018 by their own ids, polos as `polo:<id>`. A polo is
@@ -58,8 +60,8 @@ const fert = { fuentes: FERT.fuentes, obras: FERT.realidad } as unknown as RealJ
 const REAL: RealJson = {
   corte: vias.corte,
   nota: vias.nota,
-  fuentes: { ...vias.fuentes, ...centrales.fuentes, ...polos.fuentes, ...petroleo.fuentes, ...ductos.fuentes, ...fert.fuentes },
-  obras: { ...vias.obras, ...centrales.obras, ...petroleo.obras, ...ductos.obras, ...fert.obras },
+  fuentes: { ...vias.fuentes, ...centrales.fuentes, ...polos.fuentes, ...petroleo.fuentes, ...ductos.fuentes, ...fert.fuentes, ...iberdrola.fuentes },
+  obras: { ...vias.obras, ...centrales.obras, ...petroleo.obras, ...ductos.obras, ...fert.obras, ...iberdrola.obras },
 };
 for (const p of POLOS_JSON as { id: string; nombre: string; dof: string; codigo: number }[]) {
   const [a, m, d] = p.dof.split('-');

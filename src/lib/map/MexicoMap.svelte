@@ -97,6 +97,7 @@
   import { duracion, estadoUnidad, km as fmtKm } from '$lib/ui/formato';
   import { loadMexico, type EstadoProps, type IslaProps, type MexicoGeometry } from './mexico';
   import { COLOR_DUEÑO, COLOR_USO, INDUSTRIA, MINERIA, AEROPUERTO, COMBUSTIBLE, COMBUSTOLEO, CRUDO, FERTILIZANTE, GAS, HOJA_SVG, PLATAFORMA, POLO, PUNTOS_AVION, REFINERIA } from './simbolos';
+  import { MW_IBERDROLA_EN_JUEGO } from '$lib/domain/iberdrola';
   import { fertilizantesReales, OBRAS_DE_SITIO, obraFert, SITIOS_FERT, sitioFert, type SitioFert } from '$lib/domain/fertilizantes';
   import { kmEnHoras, type Petrolero } from '$lib/domain/petroleros';
   import { CENTRALES_CO, CENTRAL_CO_DE_PLANTA, COMBUSTOLEO as DATOS_CO, ENTREGAS_CO, factorCentral, factorDemandaCo, mbdCentralCo, porDuctoCo, realCombustoleo } from '$lib/domain/combustoleo';
@@ -249,9 +250,19 @@
     obra?: string;
     /** The CFE hasn't chosen its site: the municipality the game puts it in. */
     sitioPorDefinir?: string;
+    /** Iberdrola's (all of it or part of a bundle): the MW and the plants the State can buy (`iberdrola.ts`). */
+    iberdrola?: { mw: number; nombres: string[]; parcial: boolean };
   };
   const PLANTAS: PlantaMapa[] = [
-    ...ENERGIA.plantas2018.map((p) => ({ nombre: p.nombre, tecnologia: p.tecnologia, mw: p.mw, region: p.region, dueño: p.dueño, desde: null })),
+    ...ENERGIA.plantas2018.map((p) => ({
+      nombre: p.nombre,
+      tecnologia: p.tecnologia,
+      mw: p.mw,
+      region: p.region,
+      dueño: p.dueño,
+      desde: null,
+      iberdrola: MW_IBERDROLA_EN_JUEGO.get(p.nombre),
+    })),
     ...ENERGIA.privadas.map((p) => ({
       nombre: p.nombre,
       tecnologia: p.tecnologia,
@@ -259,6 +270,7 @@
       region: p.region,
       dueño: 'privada' as const,
       desde: horasDeFecha(p.fecha),
+      iberdrola: MW_IBERDROLA_EN_JUEGO.get(p.nombre),
     })),
     ...OBRAS_ENERGIA.map((o) => ({
       nombre: o.nombre,
@@ -280,6 +292,8 @@
   ]);
   const LONLAT_PLANTAS: LonLat[] = [...ENERGIA.plantas2018, ...ENERGIA.privadas, ...OBRAS_ENERGIA].map((p) => p.lonLat);
   const radioPlanta = (mw: number) => 1.6 + Math.sqrt(mw) / 7;
+  /** The State's plant: the CFE's, or (bought) one that was Iberdrola's — a bundle once most of its MW were. */
+  const delEstado = (p: PlantaMapa) => p.dueño === 'CFE' || (!!p.iberdrola && sim.iberdrolaEstatal && (!p.iberdrola.parcial || p.iberdrola.mw >= p.mw / 2));
 
 
   /**
@@ -1704,7 +1718,7 @@
         const hot = hovered?.kind === 'planta' && hovered.indice === i;
         ctx.beginPath();
         ctx.arc(x, y, r, 0, Math.PI * 2);
-        if (vis === 'servicio' && p.dueño === 'CFE') {
+        if (vis === 'servicio' && delEstado(p)) {
           ctx.globalAlpha = 0.9;
           ctx.fillStyle = c;
           ctx.fill();
@@ -3762,6 +3776,8 @@
     layers.energia;
     sim.energia;
     sim.obrasEnergia;
+    // Iberdrola's plants, filled once the State buys them.
+    sim.iberdrolaEstatal;
     ensuciaCapa();
   });
 
@@ -4545,12 +4561,31 @@
       {@const p = PLANTAS[hovered.indice]}
       {@const vis = plantaVisible(p)}
       <span class="label tip-kind" style:color={tinta(colorTec(p.tecnologia))}>
-        {p.tecnologia} · {p.dueño === 'CFE' ? (p.obra ? 'obra del Estado (CFE)' : 'CFE') : 'privada'}
+        {p.tecnologia} · {p.dueño === 'CFE'
+          ? p.obra
+            ? 'obra del Estado (CFE)'
+            : 'CFE'
+          : p.iberdrola
+            ? sim.iberdrolaEstatal
+              ? p.iberdrola.parcial
+                ? 'del Estado en parte, comprada a Iberdrola'
+                : 'del Estado, comprada a Iberdrola'
+              : p.iberdrola.parcial
+                ? 'privada · en parte de Iberdrola'
+                : 'privada · de Iberdrola'
+            : 'privada'}
       </span>
       <strong>{p.nombre}</strong>
       <span class="tip-sub">
         {fmt.format(Math.round(p.mw))} MW · región {ENERGIA.regiones.find((r) => r.id === p.region)?.nombre ?? p.region}
       </span>
+      {#if p.iberdrola}
+        <span class="tip-rail">
+          {p.iberdrola.parcial ? `De Iberdrola: ${p.iberdrola.nombres.join(', ')} (${fmt.format(Math.round(p.iberdrola.mw))} MW)` : `Era de Iberdrola: ${p.iberdrola.nombres.join(', ')}`}{sim.iberdrolaEstatal
+            ? '; el Estado la compró'
+            : '; el Estado la puede comprar (catálogo de obras, CFE)'}
+        </span>
+      {/if}
       <span class="tip-sub">
         {p.obra
           ? sim.modo === 'realidad'

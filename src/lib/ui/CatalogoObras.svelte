@@ -3,6 +3,7 @@
   import { POLOS, PUERTOS } from '$lib/domain/sitios';
   import { faseObraPuerto, PUERTOS_INTERIOR, puertoInterior } from '$lib/domain/puertosInterior';
   import { GRUPOS_OBRA, obraVia, OBRAS_VIA, TIPOS_OBRA, type ObraVia, type ObraViaEstado, type PresupuestoObra } from '$lib/domain/obrasVia';
+  import { COMPRA_IBERDROLA, COSTO_IBERDROLA_MDP, fuenteIberdrola, IBERDROLA } from '$lib/domain/iberdrola';
   import { fuenteFert, OBRAS_FERT, obraFert, REGLAS_FERT, sitioFert, type ObraFert } from '$lib/domain/fertilizantes';
   import { CAPACIDAD } from '$lib/domain/red';
   import { mesesAlRitmoDelDinero } from '$lib/domain/presupuesto';
@@ -341,6 +342,27 @@
     if (!obraF) return;
     sim.construirObraFert(obraF.id, cuadrillas);
     confirmando = false;
+  }
+
+  // ---- buying Iberdrola's plants (the CFE's till) -----------------------------------------------
+
+  let confirmandoIberdrola = $state(false);
+  $effect(() => {
+    tablero.obraSel;
+    confirmandoIberdrola = false;
+  });
+  /** The plants of the sale, by technology: "12 ciclos combinados y 1 parque eólico". */
+  const tecnologiasIberdrola = (() => {
+    const n = new Map<string, number>();
+    for (const p of IBERDROLA.plantas) n.set(p.tecnologia, (n.get(p.tecnologia) ?? 0) + 1);
+    // "ciclo combinado" → "ciclos combinados": each word ends in a vowel.
+    const plural = (t: string, k: number) => (k > 1 ? t.split(' ').map((w) => w + 's').join(' ') : t);
+    return [...n].map(([t, k]) => `${k} ${plural(t.toLowerCase(), k)}`).join(' y ');
+  })();
+
+  function comprarIberdrola() {
+    sim.comprarIberdrola();
+    confirmandoIberdrola = false;
   }
 
   function comprarDeerPark() {
@@ -685,6 +707,66 @@
             </p>
           {/if}
         </details>
+      {/if}
+    {:else if tablero.obraSel === COMPRA_IBERDROLA}
+      <header>
+        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Obras del Estado</button>
+        <button class="close" onclick={() => tablero.cerrarCatalogo()} aria-label="Cerrar">×</button>
+      </header>
+      <h2>Comprar las centrales de Iberdrola</h2>
+      <p class="label energia">CFE · {IBERDROLA.plantas.length} centrales · {personas(IBERDROLA.mw)} MW</p>
+      {#if sim.modo === 'realidad'}
+        {@render fichaRealidad(COMPRA_IBERDROLA)}
+        <p class="nota">{IBERDROLA.dato}</p>
+      {:else if sim.iberdrolaEstatal}
+        <p class="status en-servicio">Ya son del Estado: su capacidad cuenta como del Estado en el panel de Electricidad.</p>
+      {:else}
+        <p class="efecto">
+          Iberdrola tiene en México {tecnologiasIberdrola}: {personas(IBERDROLA.mw)} MW. Ya generan, y su capacidad ya cuenta en su región;
+          compradas, son del Estado y dejan de contar como privadas.
+        </p>
+        <p class="real"><span class="label">En la realidad</span> {IBERDROLA.dato}</p>
+        <dl>
+          <div><dt>Costo (caja de la CFE)</dt><dd class="mono">{mdp(COSTO_IBERDROLA_MDP)}</dd></div>
+          <div><dt>La CFE tiene</dt><dd class="mono">{mdp(sim.dineroCfe)}</dd></div>
+        </dl>
+        {#if sim.dineroCfe < COSTO_IBERDROLA_MDP}
+          <p class="aviso">
+            A la CFE le faltan {mdp(COSTO_IBERDROLA_MDP - sim.dineroCfe)}; le llegan {mdp(CAJA_CFE_MES)} al mes, si no los gasta en centrales:
+            unos {meses((COSTO_IBERDROLA_MDP - sim.dineroCfe) / CAJA_CFE_MES)}.
+          </p>
+        {/if}
+      {/if}
+      <details class="fuentes">
+        <summary>Las centrales ({IBERDROLA.plantas.length})</summary>
+        <ul class="plantas-ib">
+          {#each IBERDROLA.plantas as p (p.nombre)}
+            <li>
+              <span>{p.nombre}</span>
+              <span class="mono">{personas(p.mw)} MW · {p.estado}{p.modalidad === 'pie' ? ' · le vendía todo a la CFE' : ''}</span>
+            </li>
+          {/each}
+        </ul>
+      </details>
+      <details class="fuentes">
+        <summary>De dónde salen las cifras</summary>
+        <p>
+          {IBERDROLA.costoDato}
+          {#each IBERDROLA.citas as k (k)}
+            <a href={fuenteIberdrola(k).url} target="_blank" rel="noopener noreferrer">{fuenteIberdrola(k).fuente}</a>.
+          {/each}
+        </p>
+      </details>
+      {#if sim.modo === 'juego' && !sim.iberdrolaEstatal}
+        <div class="acciones">
+          <button
+            class="ctl construir"
+            onclick={() => (confirmandoIberdrola = true)}
+            disabled={sim.estado !== 'lista' || sim.dineroCfe < COSTO_IBERDROLA_MDP}
+          >
+            Comprar · {mdp(COSTO_IBERDROLA_MDP)}
+          </button>
+        </div>
       {/if}
     {:else if fichaGas}
       {@const { o, estado, config, gas, con, posibles } = fichaGas}
@@ -1036,6 +1118,20 @@
           {/if}
         </p>
         <ul>
+          <li>
+            <button class="obra" onclick={() => (tablero.obraSel = COMPRA_IBERDROLA)}>
+              <span class="nombre">Comprar las centrales de Iberdrola</span>
+              <span class="datos mono">
+                {#if sim.modo === 'realidad'}
+                  {@render etapaReal(COMPRA_IBERDROLA)}
+                {:else if sim.iberdrolaEstatal}
+                  <span class="fase en-servicio">compradas</span>
+                {:else}
+                  {personas(IBERDROLA.mw)} MW · {mdp(COSTO_IBERDROLA_MDP)}
+                {/if}
+              </span>
+            </button>
+          </li>
           {#each filasEnergia as { o, estado, plan } (o.id)}
             <li>
               <button class="obra" onclick={() => (tablero.obraSel = o.id)} {...previa(o.id)}>
@@ -1200,6 +1296,31 @@
       </div>
     {/if}
   </section>
+
+  {#if confirmandoIberdrola}
+    <div class="fondo-modal" role="presentation" onclick={() => (confirmandoIberdrola = false)}>
+      <div
+        class="modal panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-iberdrola"
+        tabindex="-1"
+        onclick={(e) => e.stopPropagation()}
+        onkeydown={(e) => e.stopPropagation()}
+      >
+        <p class="label">Comprar · CFE</p>
+        <h2 id="titulo-iberdrola">Las centrales de Iberdrola</h2>
+        <p>
+          <b>{mdp(COSTO_IBERDROLA_MDP)}</b> de la caja de la CFE, de una vez. Desde ese día sus {IBERDROLA.plantas.length} centrales
+          ({personas(IBERDROLA.mw)} MW) son del Estado.
+        </p>
+        <div class="acciones">
+          <button class="ctl" onclick={() => (confirmandoIberdrola = false)}>Cancelar</button>
+          <button class="ctl construir" onclick={comprarIberdrola}>Comprar</button>
+        </div>
+      </div>
+    </div>
+  {/if}
 
   {#if confirmandoCompra}
     <div class="fondo-modal" role="presentation" onclick={() => (confirmandoCompra = false)}>
@@ -1514,6 +1635,27 @@
     flex-basis: 100%;
     padding-left: 1.05rem;
     font-weight: 400;
+  }
+
+  /* The plants of Iberdrola's sale, name and figures. */
+  .plantas-ib {
+    margin: 0.3rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.7rem;
+  }
+
+  .plantas-ib li {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.15rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .plantas-ib .mono {
+    color: var(--muted);
+    white-space: nowrap;
   }
 
   /* A till's groups are smaller than the till. */

@@ -1,0 +1,57 @@
+{
+  "corte": "2026-12-01",
+  "costoMusd": 6156,
+  "costoDato": "El juego cobra lo que se le transfirió a Iberdrola al cierre, 6,156 millones de dólares (SHCP, comunicado 11/2024), a 18.33 pesos por dólar, de la caja de la CFE y de una vez. En la realidad lo pagó un fideicomiso del FONADIN (Fondo Nacional de Infraestructura) con unos 2,420 millones de dólares de capital y deuda de la banca de desarrollo (Banobras, Bancomext y Nafin, 2,480 millones) y comercial (1,390 millones), fuera del balance público. El precio base del contrato era de 5,943 millones de dólares. Los MW son la capacidad neta de cada central en el prospecto de FIEMEX en la BMV.",
+  "anuncio": "2023-04-04",
+  "firma": "2023-06-12",
+  "cierre": "2024-02-26",
+  "mw": 8541,
+  "plantas": [
+    { "nombre": "Monterrey I y II (CC Monterrey III)", "mw": 489, "tecnologia": "Ciclo combinado", "estado": "NL", "modalidad": "pie", "juego": "Monterrey III", "desde": null },
+    { "nombre": "Monterrey III y IV", "mw": 505, "tecnologia": "Ciclo combinado", "estado": "NL", "modalidad": "privada", "juego": null, "desde": null, "nota": "Autoabastecimiento; el juego no la dibuja: cuenta en los privados de 2018." },
+    { "nombre": "Altamira III y IV", "mw": 1081, "tecnologia": "Ciclo combinado", "estado": "TAMPS", "modalidad": "pie", "juego": "Altamira II,III,IV y V", "parcial": true, "desde": null },
+    { "nombre": "Altamira V", "mw": 1141, "tecnologia": "Ciclo combinado", "estado": "TAMPS", "modalidad": "pie", "juego": "Altamira II,III,IV y V", "parcial": true, "desde": null },
+    { "nombre": "Tamazunchale I", "mw": 1165, "tecnologia": "Ciclo combinado", "estado": "SLP", "modalidad": "pie", "juego": "Tamazunchale", "desde": null },
+    { "nombre": "Tamazunchale II (El Clérigo)", "mw": 514, "tecnologia": "Ciclo combinado", "estado": "SLP", "modalidad": "privada", "juego": "Tamazunchale Energía", "desde": "2022-05-07" },
+    { "nombre": "La Laguna (CC La Laguna II)", "mw": 536, "tecnologia": "Ciclo combinado", "estado": "DGO", "modalidad": "pie", "juego": "La Laguna II", "desde": null },
+    { "nombre": "Baja California (CC Baja California III)", "mw": 322, "tecnologia": "Ciclo combinado", "estado": "BC", "modalidad": "pie", "juego": "Baja California III (La Jovita)", "desde": null },
+    { "nombre": "Escobedo (CC Noreste)", "mw": 860, "tecnologia": "Ciclo combinado", "estado": "NL", "modalidad": "pie", "juego": "NRS Noreste Escobedo", "desde": "2019-01-11" },
+    { "nombre": "Topolobampo II (CC Noroeste)", "mw": 903, "tecnologia": "Ciclo combinado", "estado": "SIN", "modalidad": "pie", "juego": "TPD Noroeste Topolobampo II", "desde": "2019-10-22" },
+    { "nombre": "Topolobampo III", "mw": 779, "tecnologia": "Ciclo combinado", "estado": "SIN", "modalidad": "pie", "juego": "TBT Topolobampo III", "desde": "2023-12-01" },
+    { "nombre": "Enertek", "mw": 143, "tecnologia": "Ciclo combinado", "estado": "TAMPS", "modalidad": "privada", "juego": null, "desde": null, "nota": "Cogeneración desde 1998; el juego no la dibuja: cuenta en los privados de 2018." },
+    { "nombre": "La Venta III", "mw": 103, "tecnologia": "Parque eólico", "estado": "OAX", "modalidad": "pie", "juego": "Oaxaca I-IV, La Venta III y La Mata", "parcial": true, "desde": null }
+  ],
+  "dato": "El Gobierno anunció el 4 de abril de 2023 la compra de 13 centrales de Iberdrola, 12 ciclos combinados y el parque eólico La Venta III, por medio de un fideicomiso del FONADIN administrado por Mexico Infrastructure Partners. Se firmó el 12 de junio de 2023 y se cerró el 26 de febrero de 2024, con una transferencia de 6,156 millones de dólares. Diez de las trece eran productores independientes que ya le vendían toda su energía a la CFE.",
+  "fuentes": {
+    "shcp-21-2023": {
+      "fuente": "SHCP, comunicado 21 (4 de abril de 2023): acuerdo con Iberdrola para comprar 13 plantas, unos 6 mil millones de dólares, con un vehículo del FONADIN administrado por Mexico Infrastructure Partners",
+      "url": "https://www.gob.mx/cms/uploads/attachment/file/814757/Comunicado_No._21_El_Gobierno_de_M_xico_anuncia_acuerdo_con_Iberdrola_para_la_compra_de_13_plantas_de_generaci_n_de_electricidad.pdf"
+    },
+    "shcp-23-2023": {
+      "fuente": "SHCP, comunicado 23 (19 de abril de 2023): costo de 5,943 millones de dólares, capital del FONADIN y financiamiento de la banca de desarrollo y comercial",
+      "url": "https://www.gob.mx/cms/uploads/attachment/file/818189/Comunicado_No._23_Adquisici_n_de_plantas_de_Iberdrola_ser__soportada_por_los_flujos_del_proyecto.pdf"
+    },
+    "shcp-41-2023": {
+      "fuente": "SHCP, comunicado 41 (12 de junio de 2023): firma del contrato de compraventa",
+      "url": "https://www.gob.mx/cms/uploads/attachment/file/831706/Comunicado_No._41_Gobierno_de_Me_xico_suscribe_el_acuerdo_de_compra-venta_de_13_plantas_de_energi_a_ele_ctrica_de_Iberdrola.pdf"
+    },
+    "shcp-11-2024": {
+      "fuente": "SHCP, comunicado 11 (27 de febrero de 2024): concluyó la adquisición; transferencia de 6,156 millones de dólares a Iberdrola",
+      "url": "https://www.gob.mx/cms/uploads/attachment/file/895396/Comunicado_No._11_Con_la_adquisici_n_de_las_13_centrales_el_ctricas__el_Estado_mexicano_recupera_presencia_en__reas_estrat_gicas_para_el_pa_s__se_ala_Ram_rez_de_la_O.pdf"
+    },
+    "fiemex-2025": {
+      "fuente": "FIEMEX, prospecto en la Bolsa Mexicana de Valores (16 de junio de 2025): ficha de cada central (capacidad neta, permiso y contrato con la CFE), precio del contrato y su financiamiento",
+      "url": "https://www.bmv.com.mx/docs-pub/prospect/FIEMEX-prosp29-16062025-141813-1.pdf"
+    }
+  },
+  "citas": ["shcp-11-2024", "shcp-23-2023", "fiemex-2025"],
+  "realidad": {
+    "iberdrola-compra": {
+      "anuncio": "2023-04-04",
+      "operacion": "2024-02-26",
+      "hitos": [{ "fecha": "2023-06-12", "texto": "Se firmó el contrato de compraventa." }],
+      "nota": "La compró un fideicomiso del FONADIN; las opera Mexico Infrastructure Partners, no la CFE. Desde junio de 2025 son de la FIBRA E «FIEMEX», en la que también invirtieron las Afores.",
+      "fuentes": ["shcp-21-2023", "shcp-41-2023", "shcp-11-2024", "fiemex-2025"]
+    }
+  }
+}

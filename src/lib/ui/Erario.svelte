@@ -4,6 +4,7 @@
   import { tablero } from '$lib/state/tablero.svelte';
   import { añoCompleto, FEDERAL } from '$lib/domain/presupuesto';
   import { CAJA_CFE_MES, CAPACIDAD_2018, ENERGIA, repartoPorDueño } from '$lib/domain/energia';
+  import { mwIberdrola } from '$lib/domain/iberdrola';
   import { tema } from './tema.svelte';
   import { km, mdp, personas } from './formato';
   import { añoDe } from '$lib/domain/calendario';
@@ -147,7 +148,7 @@
     const regiones = [...rs]
       .sort((a, b) => a.margenMinimo - b.margenMinimo)
       .map((r) => ({ nombre: r.region.nombre, tarde: r.margen.tarde, noche: r.margen.noche, nivel: r.nivel, texto: NIVEL[r.nivel] }));
-    return { margen, demanda, criticas: criticas.length, justas: justas.length, detalle, regiones, dueños: rebanadas(repartoPorDueño(rs)) };
+    return { margen, demanda, criticas: criticas.length, justas: justas.length, detalle, regiones, dueños: rebanadas(repartoPorDueño(rs, sim.iberdrolaEstatal ? mwIberdrola(sim.horas) : null)) };
   });
 
   /**
@@ -158,6 +159,7 @@
   /** The pie's colours, picked for each theme (translated, the two private violets would merge): the CFE's yellow, two violets. */
   const COLOR_DUEÑO = {
     cfe: { oscuro: '#fde68a', claro: '#d9a406' },
+    iberdrola: { oscuro: '#f59e0b', claro: '#f2c94c' },
     pie: { oscuro: '#c4b5fd', claro: '#b7a4f4' },
     privados: { oscuro: '#8b5cf6', claro: '#5b2bc9' },
   };
@@ -166,6 +168,7 @@
   function rebanadas(r: ReturnType<typeof repartoPorDueño>) {
     const partes = [
       { id: 'cfe', nombre: 'Estado · CFE', mw: r.cfe, color: COLOR_DUEÑO.cfe },
+      ...(r.exIberdrola > 0 ? [{ id: 'iberdrola', nombre: 'Estado · las de Iberdrola', mw: r.exIberdrola, color: COLOR_DUEÑO.iberdrola }] : []),
       { id: 'pie', nombre: 'Privados · le venden a la CFE', mw: r.pie, color: COLOR_DUEÑO.pie },
       { id: 'privados', nombre: 'Privados · los demás', mw: r.privados, color: COLOR_DUEÑO.privados },
     ];
@@ -176,7 +179,7 @@
       inicio += pct;
       return x;
     });
-    return { lista, total: r.total, privados: ((r.pie + r.privados) / r.total) * 100, nuevasCfe: r.nuevasCfe, nuevasPrivadas: r.nuevasPrivadas };
+    return { lista, total: r.total, privados: ((r.pie + r.privados) / r.total) * 100, nuevasCfe: r.nuevasCfe, nuevasPrivadas: r.nuevasPrivadas, exIberdrola: r.exIberdrola };
   }
 
   /** The electricity panel: it drops under its cell while the cursor is on it (it replaces the plain tooltip). */
@@ -796,7 +799,8 @@
       <p class="elec-nota">
         Dueños: lo de fin de 2018 (SENER, PRODESEN 2019–2033; de los privados, lo que entregan a la red), más
         {Math.round(electricidad.dueños.nuevasPrivadas).toLocaleString('es-MX')} MW privados que entraron en su fecha y
-        {Math.round(electricidad.dueños.nuevasCfe).toLocaleString('es-MX')} de las centrales de la CFE que construiste.
+        {Math.round(electricidad.dueños.nuevasCfe).toLocaleString('es-MX')} de las centrales de la CFE que construiste.{#if electricidad.dueños.exIberdrola > 0}
+          Las de Iberdrola, compradas: {Math.round(electricidad.dueños.exIberdrola).toLocaleString('es-MX')} MW del Estado.{/if}
       </p>
     </div>
   {/if}
