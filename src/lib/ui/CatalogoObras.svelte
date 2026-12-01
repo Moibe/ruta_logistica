@@ -1,6 +1,7 @@
 <script lang="ts">
   import { MAX_CUADRILLAS, HORAS_POR_MES, presupuestar } from '$lib/domain/obras';
-  import { POLOS } from '$lib/domain/sitios';
+  import { POLOS, PUERTOS } from '$lib/domain/sitios';
+  import { faseObraPuerto, PUERTOS_INTERIOR, puertoInterior } from '$lib/domain/puertosInterior';
   import { GRUPOS_OBRA, obraVia, OBRAS_VIA, TIPOS_OBRA, type ObraVia } from '$lib/domain/obrasVia';
   import { CAPACIDAD } from '$lib/domain/red';
   import { mesesAlRitmoDelDinero } from '$lib/domain/presupuesto';
@@ -83,7 +84,7 @@
     }));
   });
 
-  /** Every work in the catalog: rail, polos, the CFE's and Pemex's. */
+  /** Every work in the catalog: rail, polos, ports, the CFE's and Pemex's. */
   const resumen = $derived.by(() => {
     sim.horas;
     const fases = [
@@ -91,6 +92,12 @@
       ...[...sim.obras.values()].map((o) => (o.fase === 'operando' ? 'en-servicio' : o.fase)),
       ...[...sim.obrasEnergia.values()].map((o) => o.fase),
       ...[...sim.obrasPemex.values()].map((o) => o.fase),
+      // The ports' works the State pays: one born in service (all the operator's) doesn't count as done.
+      ...[...sim.puertos.values()].flatMap((e) =>
+        Object.values(e)
+          .filter((x) => !(x.publica.fase === 'en-servicio' && !x.publica.enServicioDesde))
+          .map((x) => x.publica.fase)
+      ),
     ];
     return { enObra: fases.filter((f) => f === 'en-obra').length, enServicio: fases.filter((f) => f === 'en-servicio').length };
   });
@@ -215,6 +222,39 @@
     sim.obras;
     return POLOS.map((p) => ({ p, estado: sim.obras.get(p.id), plan: presupuestar(p, MAX_CUADRILLAS) }));
   });
+
+  /**
+   * The ports with works of their own (their expansions, paid from the ports' till): one row each,
+   * since a port's works are built from its own panel. Its state is its works': under way (stopped
+   * if one is), all done, or how many there are and what the State's part costs.
+   */
+  const filasPuertos = $derived.by(() => {
+    sim.horas;
+    sim.puertos;
+    return PUERTOS_INTERIOR.map((id) => {
+      const d = puertoInterior(id);
+      const p = PUERTOS.find((x) => x.id === id);
+      if (!d || !p || !d.obras.length) return null;
+      const e = sim.puertos.get(id);
+      const fases = d.obras.map((o) => (e ? faseObraPuerto(id, o, e, sim.horas) : 'por-construir'));
+      const enObra = d.obras.filter((o, i) => fases[i] === 'en-obra');
+      const detenida = enObra.some((o) => e?.[o.id]?.publica.detenida);
+      const terminadas = fases.filter((f) => f === 'en-servicio').length;
+      const estado = enObra.length
+        ? { fase: 'en-obra', detenida }
+        : terminadas === d.obras.length
+          ? { fase: 'en-servicio' }
+          : { fase: 'por-construir' };
+      const publico = d.obras.reduce((x, o) => x + o.publicoMdp, 0);
+      return { id, nombre: p.nombre, obras: d.obras.length, enObra: enObra.length, terminadas, estado, publico };
+    }).filter((x) => x !== null);
+  });
+
+  /** A port opens its card (from it, its panel and its works), with the camera on it; the catalog closes. */
+  function abrirPuerto(id: string) {
+    tablero.cerrarCatalogo();
+    tablero.salirPuerto(id);
+  }
 
   /** A polo opens its own card (where it's built), with the camera on it; the catalog closes. */
   function abrirPolo(id: string) {
@@ -861,6 +901,37 @@
             {/each}
           </ul>
         {/if}
+        {@render cabeza('puertos', 'Puertos', filasPuertos, 'puertos')}
+        {#if abiertos.includes('puertos')}
+          <p class="texto">
+            {#if sim.modo === 'realidad'}
+              Los puertos con obras de ampliación desde 2018: dragados, rompeolas, terminales y aduanas, en su etapa real.
+            {:else}
+              Ampliaciones de los puertos: dragados, rompeolas, terminales y aduanas. La parte del Estado se paga con la caja de Puertos; las
+              terminales las construye quien gana su contrato. Cada puerto se amplía desde su panel, que se abre al elegirlo.
+            {/if}
+          </p>
+          <ul>
+            {#each filasPuertos as x (x.id)}
+              <li>
+                <button class="obra" onclick={() => abrirPuerto(x.id)} {...previa(`puerto:${x.id}`)}>
+                  <span class="nombre">{x.nombre}</span>
+                  <span class="datos mono">
+                    {#if x.estado.fase === 'en-obra'}
+                      <span class="fase en-obra" class:detenida={x.estado.detenida}>
+                        {x.estado.detenida ? 'detenida' : `${x.enObra} en construcción`} · {x.terminadas} de {x.obras} hechas
+                      </span>
+                    {:else if x.estado.fase === 'en-servicio'}
+                      <span class="fase en-servicio">{x.obras} obras hechas</span>
+                    {:else}
+                      {x.obras} obra{x.obras > 1 ? 's' : ''}{x.terminadas ? ` · ${x.terminadas} hecha${x.terminadas > 1 ? 's' : ''}` : ''}{x.publico > 0 ? ` · ${mdp(x.publico)}` : ''}
+                    {/if}
+                  </span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
         {@render cabeza('energia', 'Energía (CFE)', [...filasEnergia, ...filasGas], 'energia')}
         {#if abiertos.includes('energia')}
         <p class="texto">
@@ -1186,6 +1257,10 @@
 
   h3.polos {
     color: var(--polo);
+  }
+
+  h3.puertos {
+    color: #7fd8ff;
   }
 
   h3.pemex,

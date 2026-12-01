@@ -942,6 +942,12 @@
   /** A work that is a place, not a line (a CFE plant, a Pemex work at its refinery): where it is and its name. */
   function obraPuntual(id: string): { p: [number, number]; nombre: string } | null {
     if (!projection) return null;
+    // A port, by its key.
+    if (id.startsWith('puerto:')) {
+      const puerto = PUERTOS.find((x) => `puerto:${x.id}` === id);
+      const q = puerto ? projection(puerto.lonLat) : null;
+      return puerto && q ? { p: [q[0], q[1]], nombre: `Puerto de ${puerto.nombre}` } : null;
+    }
     // A Polo del Bienestar, by its key.
     if (id.startsWith('polo:')) {
       const polo = POLOS.find((x) => `polo:${x.id}` === id);
