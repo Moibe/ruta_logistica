@@ -24,6 +24,16 @@
   import { tablero } from '$lib/state/tablero.svelte';
   import { horaDeJuego, km, mdp, meses, personas } from './formato';
 
+  /** The catalog's groups open now: they all start folded (the user's choice). */
+  let abiertos = $state<string[]>([]);
+  const alternarGrupo = (id: string) => (abiertos = abiertos.includes(id) ? abiertos.filter((x) => x !== id) : [...abiertos, id]);
+  /** A folded group still says what's going on in it: how many works, and how many under way or stopped. */
+  const resumenGrupo = (lista: { estado?: { fase: string; detenida?: boolean } | null }[]) => {
+    const enObra = lista.filter((x) => x.estado?.fase === 'en-obra');
+    const detenidas = enObra.filter((x) => x.estado?.detenida).length;
+    return { n: lista.length, enObra: enObra.length - detenidas, detenidas };
+  };
+
   /** Hovering (or focusing) a work in the list draws its line on the map while it lasts. */
   const previa = (id: string) => ({
     onmouseenter: () => (tablero.obraHover = id),
@@ -265,6 +275,20 @@
     else if (tablero.obraSel) tablero.obraSel = null;
   }
 </script>
+
+{#snippet cabeza(id: string, nombre: string, lista: { estado?: { fase: string; detenida?: boolean } | null }[], clase = '')}
+  {@const r = resumenGrupo(lista)}
+  <h3 class={clase}>
+    <button class="grupo" aria-expanded={abiertos.includes(id)} onclick={() => alternarGrupo(id)}>
+      <svg class="flecha" viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" /></svg>
+      <span class="nombre-grupo">{nombre}</span>
+      <span class="cuenta">
+        {r.n}{#if sim.modo === 'juego' && r.enObra}{' · '}<span class="en-obra">{r.enObra} en construcción</span>{/if}{#if sim.modo === 'juego' && r.detenidas}{' · '}<span class="detenida">{r.detenidas} detenida{r.detenidas > 1 ? 's' : ''}</span>{/if}
+      </span>
+    </button>
+  </h3>
+{/snippet}
+
 
 <svelte:window onkeydown={onKey} />
 
@@ -757,7 +781,8 @@
       </p>
       <div class="lista">
         {#each filas as g (g.id)}
-          <h3>{g.nombre}</h3>
+          {@render cabeza(g.id, g.nombre, g.obras)}
+          {#if abiertos.includes(g.id)}
           <p class="texto">{g.texto}</p>
           <ul>
             {#each g.obras as { o, estado, plan } (o.id)}
@@ -781,8 +806,10 @@
               </li>
             {/each}
           </ul>
+          {/if}
         {/each}
-        <h3 class="energia">Energía (CFE)</h3>
+        {@render cabeza('energia', 'Energía (CFE)', [...filasEnergia, ...filasGas], 'energia')}
+        {#if abiertos.includes('energia')}
         <p class="texto">
           {#if sim.modo === 'realidad'}
             Centrales de la CFE desde 2019, en su etapa real. Las que operan cuentan en el margen estimado de su región; en la península, solo
@@ -834,7 +861,9 @@
             </li>
           {/each}
         </ul>
-        <h3 class="pemex">Pemex · refinación</h3>
+        {/if}
+        {@render cabeza('pemex', 'Pemex · refinación', filasPemex, 'pemex')}
+        {#if abiertos.includes('pemex')}
         <p class="texto">
           {#if sim.modo === 'realidad'}
             Las obras de Pemex desde 2018, en su etapa real: la rehabilitación de las seis refinerías, la Olmeca, las coquizadoras y la compra de Deer
@@ -882,6 +911,7 @@
             </li>
           {/each}
         </ul>
+        {/if}
       </div>
     {/if}
   </section>
@@ -1120,11 +1150,67 @@
   }
 
   h3 {
-    margin: 0.85rem 0 0.1rem;
+    margin: 0.55rem 0 0.1rem;
     font-size: 0.74rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--obra);
+  }
+
+  /* Each group folds to its header (all start folded); its count says what's going on inside. */
+  .grupo {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    width: 100%;
+    padding: 0.3rem 0.25rem;
+    border: 0;
+    border-radius: 7px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .grupo:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .grupo .flecha {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s;
+  }
+
+  .grupo[aria-expanded='true'] .flecha {
+    transform: rotate(90deg);
+  }
+
+  .nombre-grupo {
+    flex: 1;
+  }
+
+  .cuenta {
+    flex: none;
+    font-size: 0.62rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--muted);
+  }
+
+  .cuenta .en-obra {
+    color: #facc15;
+  }
+
+  .cuenta .detenida {
+    color: #ff6b6b;
   }
 
   .texto {
