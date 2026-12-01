@@ -1,8 +1,9 @@
 <script lang="ts">
   import type { Pt } from '$lib/domain/interiorGeo';
   import type { GeoPuerto } from '$lib/domain/puertoGeo';
-  import { zonasDe, type ZonaPuerto } from '$lib/domain/puertosInterior';
+  import { horasCerrado, zonasDe, type ZonaPuerto } from '$lib/domain/puertosInterior';
   import { sim } from '$lib/state/simulacion.svelte';
+  import { BUQUES, prepararPuerto, TraficoPuerto, type TipoBuque } from './traficoPuerto';
 
   /**
    * A port's close-up: its harbour as OpenStreetMap draws it (coast, basins,
@@ -185,6 +186,64 @@
 
   const fs = $derived(vista.mpp);
   const clase = (z: ZonaPuerto) => `zona ${z.tipo}`;
+
+  // ---- ships coming and going ---------------------------------------------------------------------
+
+  /** The harbour's berths and ways in, worked out once from the drawing; its traffic, kept as the clock runs. */
+  const trafico = $derived.by(() => {
+    const r = prepararPuerto(geo);
+    return r ? new TraficoPuerto(geo.id, r) : null;
+  });
+
+  /** A hull, bow along +x, `largo` by `manga` metres; zoomed out, never under 16 by 5 pixels (`mpp` metres each). */
+  const casco = (largo: number, manga: number, mpp: number) => {
+    const L = Math.max(largo, 16 * mpp);
+    const B = Math.max(manga, 5 * mpp);
+    const [l, m] = [L / 2, B / 2];
+    return `M${l},0L${l - B},${-m}L${-l},${-m}L${-l},${m}L${l - B},${m}Z`;
+  };
+  const grados = (r: number) => (-r * 180) / Math.PI;
+
+  /** The port's ships now: the real traffic, and the player's own at their berth (or at anchor). */
+  const buques = $derived.by(() => {
+    const h = sim.horas;
+    const e = sim.puertos.get(geo.id);
+    const vistos = trafico ? trafico.ver(h, e) : [];
+    const propios: { id: string; nombre: string; color: string; tipo: TipoBuque; punto: Pt; rumbo: number; fondeado: boolean }[] = [];
+    if (trafico && sim.modo === 'juego') {
+      const ocupados = new Set(vistos.filter((v) => v.fase === 'atracado').map((v) => `${v.punto[0]},${v.punto[1]}`));
+      const libres = trafico.rada.atraques.filter((a) => !ocupados.has(`${a.punto[0]},${a.punto[1]}`));
+      const TIPO: Record<string, TipoBuque> = { contenedores: 'contenedores', granel: 'granel', roro: 'general', tanque: 'tanque', abastecedor: 'abastecedor' };
+      let k = 0;
+      for (const b of sim.barcos) {
+        if (b.estado !== 'parada' || b.destinos[b.pierna] !== `puerto:${geo.id}`) continue;
+        const fondeado = (b.fondeadoHasta ?? 0) > h;
+        const a = libres[k % Math.max(1, libres.length)] ?? trafico.rada.atraques[0];
+        const f = trafico.rada.fondeo[k % trafico.rada.fondeo.length];
+        k++;
+        propios.push({ id: b.id, nombre: b.nombre, color: b.color, tipo: TIPO[b.clase] ?? 'general', punto: fondeado ? f : a.punto, rumbo: fondeado ? 0.6 : a.rumbo, fondeado });
+      }
+    }
+    return { vistos, propios, cerrado: horasCerrado(geo.id, e, h) > 0 };
+  });
+
+  function tipBuque(b: { tipo: TipoBuque; fase: string; zarpa: number; atraca: number }) {
+    const h = sim.horas;
+    const horas = (n: number) => `${Math.max(1, Math.round(n))} h`;
+    const linea =
+      b.fase === 'fondeado'
+        ? buques.cerrado
+          ? 'Fondeado: el puerto está cerrado por mal tiempo'
+          : 'Fondeado, esperando muelle'
+        : b.fase === 'entrando'
+          ? 'Entrando al puerto'
+          : b.fase === 'monoboya'
+            ? `Cargando crudo en la monoboya, mar adentro · zarpa en ${horas(b.zarpa - h)}`
+            : b.fase === 'atracado'
+            ? `En el muelle · zarpa en ${horas(b.zarpa - h)}`
+            : 'Saliendo del puerto';
+    return ver(BUQUES[b.tipo].nombre, linea, 'El tráfico del puerto: su comercio real (SEMAR) entre lo que lleva cada barco');
+  }
 </script>
 
 <div class="host" bind:clientWidth={ancho} bind:clientHeight={alto}>
@@ -335,6 +394,32 @@
       </g>
       {#if e?.fase === 'en-obra'}
         <circle cx={z.centro[0]} cy={-z.centro[1]} r={13 * fs} class="cuadrilla" stroke-width={2 * fs} />
+      {/if}
+    {/each}
+
+    <!-- Ships: the port's traffic, then the player's own, in their colour. -->
+    {#each buques.vistos as b (b.id)}
+      <path
+        d={casco(BUQUES[b.tipo].largo, BUQUES[b.tipo].manga, fs)}
+        transform="translate({b.punto[0]} {-b.punto[1]}) rotate({grados(b.rumbo)})"
+        class="buque {b.tipo}"
+        role="presentation"
+        onpointerenter={tipBuque(b)}
+        onpointerleave={salir}
+      />
+    {/each}
+    {#each buques.propios as b (b.id)}
+      <path
+        d={casco(BUQUES[b.tipo].largo, BUQUES[b.tipo].manga, fs)}
+        transform="translate({b.punto[0]} {-b.punto[1]}) rotate({grados(b.rumbo)})"
+        class="buque propio"
+        style:fill={b.color}
+        role="presentation"
+        onpointerenter={ver(`${b.nombre} · ${b.id}`, b.fondeado ? 'Tu barco, fondeado: el puerto está cerrado por mal tiempo' : 'Tu barco, en el muelle')}
+        onpointerleave={salir}
+      />
+      {#if cerca}
+        <text x={b.punto[0]} y={-b.punto[1] - 30} font-size={10 * fs} text-anchor="middle" class="rotulo">{b.nombre}</text>
       {/if}
     {/each}
 
@@ -541,6 +626,42 @@
   .grua {
     fill: var(--ks-ffd166);
     opacity: 0.85;
+  }
+
+  /* Ships, by kind; the player's own in their colour, outlined. */
+  .buque {
+    stroke: var(--ks-04080f);
+    stroke-width: 0.8;
+  }
+
+  .buque.contenedores {
+    fill: var(--ks-4cc9ff);
+  }
+
+  .buque.granel {
+    fill: var(--ks-c9a26b);
+  }
+
+  .buque.general {
+    fill: var(--ks-a78bfa);
+  }
+
+  .buque.tanque,
+  .buque.petrolero {
+    fill: var(--ks-e3935a);
+  }
+
+  .buque.abastecedor {
+    fill: var(--ks-f0a27a);
+  }
+
+  .buque.crucero {
+    fill: var(--ks-f4f1de);
+  }
+
+  .buque.propio {
+    stroke: var(--ks-ffffff);
+    stroke-width: 1.8;
   }
 
   /* ---- the game's zones ---- */

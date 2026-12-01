@@ -81,6 +81,7 @@
       <li><span class="m recinto"></span>Recinto portuario</li>
       <li><span class="m via"></span>Vía férrea</li>
       <li><span class="m tanque"></span>Tanques</li>
+      <li><span class="m barcos"><i class="contenedores"></i><i class="granel"></i><i class="general"></i><i class="tanque"></i></span>Barcos: contenedores, granel, carga general, petróleo</li>
     </ul>
     <p class="ayuda">Arrastra para moverte, la rueda acerca. Elige una obra en el mapa o en la lista. Esc vuelve al tablero.</p>
   </nav>
@@ -186,6 +187,35 @@
   .m.recinto {
     background: var(--ks-4cc9ff-a160);
     border: 1px solid var(--ks-4cc9ff-a400);
+  }
+
+  /* Ships: four hulls, one per kind. */
+  .m.barcos {
+    display: flex;
+    gap: 1px;
+    height: 8px;
+    background: none;
+  }
+
+  .m.barcos i {
+    flex: 1;
+    border-radius: 1px 4px 4px 1px;
+  }
+
+  .m.barcos .contenedores {
+    background: var(--ks-4cc9ff);
+  }
+
+  .m.barcos .granel {
+    background: var(--ks-c9a26b);
+  }
+
+  .m.barcos .general {
+    background: var(--ks-a78bfa);
+  }
+
+  .m.barcos .tanque {
+    background: var(--ks-e3935a);
   }
 
   .m.via {

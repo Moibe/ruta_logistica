@@ -55,7 +55,7 @@ saltar al siguiente libre.
 | `/mundo/canvas` | d3-geo + Canvas2D | El mundo plano de `global` (tres proyecciones, mundo repetido, centrado en 130° O) con México en ámbar y los barcos. |
 | `/mundo/globo`  | Threlte + three   | El globo de `global`, abre mirando a México; el país va relleno de puntos ámbar; los barcos. Solo cliente. |
 | `/mexico/polo/[id]` | SVG          | Un polo por dentro (los 32; la lista está en `POLOS_INTERIOR` de `scripts/polos/gen-interior.mjs`): su terreno del DOF, sus alrededores de OpenStreetMap y su obra por frentes. Se entra desde la ficha del polo. Solo cliente. |
-| `/mexico/puerto/[id]` | SVG        | Un puerto por dentro (los 18): su dibujo de OpenStreetMap (costa, muelles, rompeolas, recinto, vías) y lo que el Estado decide ahí: obras de ampliación reales, contratos de sus terminales y su aduana. Se entra desde la ficha del puerto (clic en el puerto). Solo cliente. |
+| `/mexico/puerto/[id]` | SVG        | Un puerto por dentro (los 18): su dibujo de OpenStreetMap (costa, muelles, rompeolas, recinto, vías), los barcos que entran y salen según su actividad real, y lo que el Estado decide ahí: obras de ampliación reales, contratos de sus terminales y su aduana. Se entra desde la ficha del puerto (clic en el puerto). Solo cliente. |
 
 ### El tablero (`src/lib/map/MexicoMap.svelte`)
 
@@ -745,7 +745,8 @@ src/lib/
     GlobeBarcos.svelte   los barcos sobre el globo
     MexicoMap.svelte     el tablero
     InteriorPolo.svelte  un polo por dentro (SVG)
-    InteriorPuerto.svelte  un puerto por dentro (SVG)
+    InteriorPuerto.svelte  un puerto por dentro (SVG), con sus barcos
+    traficoPuerto.ts       los barcos que entran y salen de un puerto: atracaderos del dibujo, escalas de su actividad real
   ui/
     ViewNav.svelte   las vistas, plegadas arriba a la derecha junto al librito: Mundo (Canvas · Globo) | México
     Reloj.svelte · Flota.svelte · Trazado.svelte · formato.ts   paneles (Reloj y Flota también en el mundo)
