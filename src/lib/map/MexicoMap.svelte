@@ -911,6 +911,39 @@
     requestDraw();
   }
 
+  /**
+   * The work under the cursor in the catalog's list: drawn at once; and if its line is hidden
+   * under the catalog or off screen, after a short pause (not while the cursor runs down the
+   * list) the camera brings it into the free part of the map, left of the catalog.
+   */
+  $effect(() => {
+    const id = tablero.catalogo ? tablero.obraHover : null;
+    ensucia();
+    if (!id) return;
+    const espera = setTimeout(() => {
+      const og = OBRAS_GAS.find((o) => o.id === id);
+      const b = obraPaths.get(id)?.bounds ?? (og ? ductoPaths.find((x) => x.d.id === og.ducto)?.bounds : undefined);
+      if (!b) return;
+      const panel = document.querySelector('.catalogo')?.getBoundingClientRect();
+      const libreDer = (panel && panel.width ? panel.left : width) - 16;
+      const libreIzq = (width >= PANELES_DESDE ? 280 : 0) + 16;
+      const [sx0, sy0, sx1, sy1] = [transform.applyX(b[0][0]), transform.applyY(b[0][1]), transform.applyX(b[1][0]), transform.applyY(b[1][1])];
+      const visible = sx0 >= libreIzq && sx1 <= libreDer && sy0 >= 80 && sy1 <= height - 60;
+      if (!visible) flyToBoundsEn(b, libreIzq, libreDer);
+    }, 350);
+    return () => clearTimeout(espera);
+  });
+
+  /** Fit `bounds` in the screen's band from `izq` to `der` (px): the camera centres it there, not mid-screen. */
+  function flyToBoundsEn([[x0, y0], [x1, y1]]: [[number, number], [number, number]], izq: number, der: number) {
+    const ancho = Math.max(80, der - izq);
+    // As close as fits, but no closer than 3x from afar (a short line shouldn't dive in).
+    const ajuste = 0.78 / Math.max((x1 - x0) / ancho, (y1 - y0) / (height - 160));
+    const kk = Math.min(MAX_ZOOM, Math.max(1, Math.min(ajuste, Math.max(transform.k, 3))));
+    const centro = (izq + der) / 2;
+    flyTo((x0 + x1) / 2 + (width / 2 - centro) / kk, (y0 + y1) / 2, kk);
+  }
+
   function flyToBounds([[x0, y0], [x1, y1]]: [[number, number], [number, number]]) {
     const k = 0.78 / Math.max((x1 - x0) / width, (y1 - y0) / (height - 160));
     flyTo((x0 + x1) / 2, (y0 + y1) / 2, k);
@@ -1456,6 +1489,31 @@
       ctx.lineWidth = 2.2 / k;
       ctx.setLineDash([6 / k, 4 / k]);
       ctx.stroke(obraAbierta.path);
+      ctx.restore();
+    }
+
+    // The work under the cursor in the catalog's list: its line, drawn while the cursor stays there
+    // (a rail work, or the pipeline a gas work widens).
+    const idHover = tablero.catalogo && tablero.obraHover && tablero.obraHover !== tablero.obraSel ? tablero.obraHover : null;
+    const ogHover = idHover ? OBRAS_GAS.find((o) => o.id === idHover) : null;
+    const caminoHover = idHover
+      ? (obraPaths.get(idHover)?.path ?? (ogHover ? ductoPaths.find((x) => x.d.id === ogHover.ducto)?.path : undefined))
+      : undefined;
+    if (caminoHover) {
+      ctx.save();
+      ctx.translate(transform.x, transform.y);
+      ctx.scale(k, k);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.28)';
+      ctx.lineWidth = 11 / k;
+      ctx.stroke(caminoHover);
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255, 236, 170, 0.98)';
+      ctx.lineWidth = 2.6 / k;
+      ctx.stroke(caminoHover);
       ctx.restore();
     }
 

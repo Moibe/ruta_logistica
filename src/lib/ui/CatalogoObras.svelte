@@ -24,6 +24,14 @@
   import { tablero } from '$lib/state/tablero.svelte';
   import { horaDeJuego, km, mdp, meses, personas } from './formato';
 
+  /** Hovering (or focusing) a work in the list draws its line on the map while it lasts. */
+  const previa = (id: string) => ({
+    onmouseenter: () => (tablero.obraHover = id),
+    onmouseleave: () => tablero.obraHover === id && (tablero.obraHover = null),
+    onfocus: () => (tablero.obraHover = id),
+    onblur: () => tablero.obraHover === id && (tablero.obraHover = null),
+  });
+
   /**
    * The State's catalog of rail works, at the right like a polo's card. A list
    * by group (Tren Maya, freight, the Interoceánico, passenger lines, dead
@@ -754,7 +762,7 @@
           <ul>
             {#each g.obras as { o, estado, plan } (o.id)}
               <li>
-                <button class="obra" onclick={() => (tablero.obraSel = o.id)}>
+                <button class="obra" onclick={() => (tablero.obraSel = o.id)} {...previa(o.id)}>
                   <span class="nombre">{corto(o.nombre)}</span>
                   <span class="datos mono">
                     {#if sim.modo === 'realidad'}
@@ -787,7 +795,7 @@
         <ul>
           {#each filasEnergia as { o, estado, plan } (o.id)}
             <li>
-              <button class="obra" onclick={() => (tablero.obraSel = o.id)}>
+              <button class="obra" onclick={() => (tablero.obraSel = o.id)} {...previa(o.id)}>
                 <span class="nombre">{o.nombre}</span>
                 <span class="datos mono">
                   {#if sim.modo === 'realidad'}
@@ -807,7 +815,7 @@
           {/each}
           {#each filasGas as { o, estado, plan } (o.id)}
             <li>
-              <button class="obra" onclick={() => (tablero.obraSel = o.id)}>
+              <button class="obra" onclick={() => (tablero.obraSel = o.id)} {...previa(o.id)}>
                 <span class="nombre">{o.nombre}</span>
                 <span class="datos mono">
                   {#if sim.modo === 'realidad'}
@@ -855,7 +863,7 @@
               </li>
             {/if}
             <li>
-              <button class="obra" onclick={() => (tablero.obraSel = o.id)}>
+              <button class="obra" onclick={() => (tablero.obraSel = o.id)} {...previa(o.id)}>
                 <span class="nombre">{o.nombre}</span>
                 <span class="datos mono">
                   {#if sim.modo === 'realidad'}

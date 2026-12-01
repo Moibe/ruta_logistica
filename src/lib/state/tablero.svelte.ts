@@ -164,6 +164,8 @@ class Tablero {
   catalogo = $state(false);
   /** The rail work whose card is open (its id), if any: the map shows its line. */
   obraSel = $state<string | null>(null);
+  /** The work under the cursor in the catalog's list, if any: the map draws its line while it's there. */
+  obraHover = $state<string | null>(null);
   /** Bumped to ask the map to fly to a vehicle; the map watches it. */
   irA = $state<{ id: string; n: number } | null>(null);
 
@@ -189,6 +191,7 @@ class Tablero {
   cerrarCatalogo() {
     this.catalogo = false;
     this.obraSel = null;
+    this.obraHover = null;
   }
 
   cancelar() {
