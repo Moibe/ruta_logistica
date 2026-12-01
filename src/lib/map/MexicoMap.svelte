@@ -250,6 +250,10 @@
     obra?: string;
     /** The CFE hasn't chosen its site: the municipality the game puts it in. */
     sitioPorDefinir?: string;
+    /** An independent producer: private, it sells all its energy to the CFE. */
+    pie: boolean;
+    /** A correction to its source (`energia.json`), shown on its card. */
+    nota?: string;
     /** Iberdrola's (all of it or part of a bundle): the MW and the plants the State can buy (`iberdrola.ts`). */
     iberdrola?: { mw: number; nombres: string[]; parcial: boolean };
   };
@@ -261,6 +265,9 @@
       region: p.region,
       dueño: p.dueño,
       desde: null,
+      // 2018's list has only the CFE's and the independent producers'.
+      pie: p.dueño === 'privada',
+      nota: p.nota,
       iberdrola: MW_IBERDROLA_EN_JUEGO.get(p.nombre),
     })),
     ...ENERGIA.privadas.map((p) => ({
@@ -270,6 +277,8 @@
       region: p.region,
       dueño: 'privada' as const,
       desde: horasDeFecha(p.fecha),
+      pie: !!p.pie,
+      nota: p.nota,
       iberdrola: MW_IBERDROLA_EN_JUEGO.get(p.nombre),
     })),
     ...OBRAS_ENERGIA.map((o) => ({
@@ -279,6 +288,7 @@
       region: o.region,
       dueño: 'CFE' as const,
       desde: null,
+      pie: false,
       obra: o.id,
       ...(o.sitioPorDefinir ? { sitioPorDefinir: o.municipio } : {}),
     })),
@@ -4570,15 +4580,19 @@
               ? p.iberdrola.parcial
                 ? 'del Estado en parte, comprada a Iberdrola'
                 : 'del Estado, comprada a Iberdrola'
-              : p.iberdrola.parcial
-                ? 'privada · en parte de Iberdrola'
-                : 'privada · de Iberdrola'
-            : 'privada'}
+              : `${p.pie ? 'productor independiente' : 'privada'} · ${p.iberdrola.parcial ? 'en parte de Iberdrola' : 'de Iberdrola'}`
+            : p.pie
+              ? 'productor independiente'
+              : 'privada'}
       </span>
       <strong>{p.nombre}</strong>
       <span class="tip-sub">
         {fmt.format(Math.round(p.mw))} MW · región {ENERGIA.regiones.find((r) => r.id === p.region)?.nombre ?? p.region}
       </span>
+      {#if p.pie && !(p.iberdrola && sim.iberdrolaEstatal)}
+        <span class="tip-sub">Privada: le vende toda su energía a la CFE</span>
+      {/if}
+      {#if p.nota}<span class="tip-sub">{p.nota}</span>{/if}
       {#if p.iberdrola}
         <span class="tip-rail">
           {p.iberdrola.parcial ? `De Iberdrola: ${p.iberdrola.nombres.join(', ')} (${fmt.format(Math.round(p.iberdrola.mw))} MW)` : `Era de Iberdrola: ${p.iberdrola.nombres.join(', ')}`}{sim.iberdrolaEstatal

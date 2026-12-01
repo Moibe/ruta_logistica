@@ -157,6 +157,32 @@ const FACTORES = {
     console.log('Mulegé: frontera de', frontera.length, 'puntos, de', JSON.stringify(oeste), 'a', JSON.stringify(este));
   }
 
+  // ---- corrections from the FIEMEX prospectus (BMV, 16 June 2025), checked when the game added the
+  // purchase of Iberdrola's plants: where each one is, its permit and its net capacity ------------
+  const FIEMEX = 'prospecto de FIEMEX en la BMV (16 de junio de 2025)';
+  /** Plants of the PRODESEN's table 5.2 the prospectus corrects, by their name there. */
+  const CORRIGE_2018 = {
+    'Monterrey III (PIE)': {
+      municipio: 'Pesquería',
+      nota: `El PRODESEN la ubica en San Nicolás de los Garza; está en Pesquería, como dicen su permiso de productor independiente (E/152/PIE/1999) y el ${FIEMEX}.`,
+    },
+    'Baja California III (La Jovita)': {
+      pie: true,
+      nota: `El PRODESEN no la marca como productor independiente, pero lo es: tiene el permiso E/1125/PIE/2014, según el ${FIEMEX}.`,
+    },
+  };
+  /**
+   * Private plants whose permit authorizes more than the plant has: the prospectus's net capacity
+   * instead (permit holder → MW, and what the permits say). A market permit of the same plant as a
+   * PIE permit (Topolobampo II's 87 MW) isn't more capacity either: the net figure is the whole plant.
+   */
+  const NETA = {
+    'NRS Noreste Escobedo': [860, 'su permiso de productor independiente autoriza 946.1 MW'],
+    'TPD Noroeste Topolobampo II': [903, 'la lista de la CNE la da como dos centrales, por sus dos permisos: 1,091.6 MW de productor independiente y 87 MW de mercado'],
+    'TBT Topolobampo III': [779, 'su permiso de productor independiente autoriza 868.1 MW'],
+    'Tamazunchale Energía': [514, 'su permiso autoriza 564 MW'],
+  };
+
   // ---- the main plants of December 2018 (PRODESEN 2019–2033, table 5.2) ----------------------
   const ARREGLOS = {
     'Río Escondido [sic; municipio Nava]': 'Nava', 'V. Carranza': 'Venustiano Carranza', 'P. Escobedo': 'Pedro Escobedo',
@@ -173,22 +199,38 @@ const FACTORES = {
     if (nombre.startsWith('La Yesca')) estado = 'Nayarit';
     if (estado === 'México y DF') estado = 'Ciudad de México';
     const edo = estadoDe(estado.replace(/"|\[.*\]/g, '').trim());
-    municipio = ARREGLOS[municipio] ?? municipio;
+    const corrige = CORRIGE_2018[nombre];
+    municipio = corrige?.municipio ?? ARREGLOS[municipio] ?? municipio;
     const t = TEC[tec.split(',')[0]] ?? tec;
     plantas2018.push({
       nombre: nombre.replace(/ \(PIE\)/, ''),
       tecnologia: t,
       clase: clase(t),
       mw: +m[10].replace(/,/g, ''),
-      dueño: /\(PIE\)/.test(nombre) ? 'privada' : 'CFE',
+      dueño: /\(PIE\)/.test(nombre) || corrige?.pie ? 'privada' : 'CFE',
       estado: edo,
       municipio,
       region: regionDe(edo, municipio),
       lonLat: await ubicar(edo, municipio, nombre),
+      ...(corrige ? { nota: corrige.nota } : {}),
     });
   }
 
   // ---- private plants from 2019 on (CNE permits list, 31 Oct 2026) --------------------------------
+  /**
+   * A permit holder's name without its company type ("S. A. de C. V.", "S.A.P.I. de C.V.", "S. de R.L.
+   * de C.V.", "SA DE CV"…), keeping what comes after it (", Fase II", ", Planta Azcapotzalco"). It
+   * needs the whole suffix, down to "de C. V.": a looser rule cut names inside a word ("Abeinsa" to
+   * "Abein", "Salsipuedes Solar" to nothing).
+   */
+  const SOCIEDAD = /[,.]?\s*\bS\.?\s?(?:A\.?\s?(?:P\.?\s?I\.?\s?|B\.?\s?)?|(?:P\.?\s?R\.?\s?)?de\s+R\.?\s?L\.?\s?)de\s+C\.?\s?V\.?/gi;
+  const sinSociedad = (s) =>
+    s
+      .replace(SOCIEDAD, '')
+      .replace(/\s+,/g, ',')
+      .replace(/,\s*,/g, ',')
+      .replace(/^[\s,.-]+|[\s,.-]+$/g, '')
+      .trim();
   const permisos = JSON.parse(fs.readFileSync(path.join(E, 'cre', 'permisos.json'), 'utf8'));
   const privadas = [];
   for (const p of permisos) {
@@ -204,11 +246,18 @@ const FACTORES = {
     // Los Cabos and La Paz appear under "Baja California" in some rows.
     if (edo === 'BC' && /cabos|la paz|cabo san lucas|comond|loreto|muleg/i.test(p.municipio)) edo = 'BCS';
     const municipio = p.municipio.replace(/cabo san lucas/i, 'Los Cabos');
+    const nombre = sinSociedad(p.permisionario);
+    const neta = NETA[nombre];
+    // The market permit of a plant whose PIE permit is on the list: the same plant, already counted.
+    if (neta && p.modalidad !== 'P.I.E.' && permisos.some((q) => q.permisionario === p.permisionario && q.modalidad === 'P.I.E.')) continue;
     privadas.push({
-      nombre: p.permisionario.replace(/,?\s*S\.?\s*(A|de R)\.?.*$/i, '').trim(),
+      nombre,
       tecnologia: p.tecnologia,
       clase: clase(p.tecnologia),
-      mw: r1(p.mw),
+      mw: neta ? neta[0] : r1(p.mw),
+      // An independent producer: it sells all its energy to the CFE.
+      ...(p.modalidad === 'P.I.E.' ? { pie: true } : {}),
+      ...(neta ? { nota: `Capacidad neta del ${FIEMEX}; ${neta[1]}.` } : {}),
       fecha: p.operacion,
       enConstruccion: viene,
       estado: edo,
@@ -381,6 +430,11 @@ const FACTORES = {
       margenes: { fuente: 'SENER, PRODESEN 2019–2033, capítulo VII, tablas 7.6 y 7.7 (margen de reserva 2019, escalones de la tarde y de la noche)', url: PRODESEN + '475498/PRODESEN_VII.pdf' },
       umbrales: { fuente: 'SENER, Plan de Desarrollo del Sector Eléctrico 2025–2039, §3.8: margen operativo de 6 % en el sistema interconectado y 11 % en los aislados; reserva de planeación de 21.3 %, 20.9 % (BC) y 35 % (BCS)', url: 'https://dof.gob.mx/nota_detalle_popup.php?codigo=5770297' },
       privadas: { fuente: 'CNE, lista de permisos de generación vigentes al 31 de octubre de 2026', url: 'https://www.gob.mx/cms/uploads/attachment/file/1115484/E4_Tabla_p_blica_Oct26.xlsx' },
+      fiemex: {
+        fuente: 'FIEMEX, prospecto en la Bolsa Mexicana de Valores (16 de junio de 2025): ubicación, permisos y capacidad neta de las 13 centrales que eran de Iberdrola',
+        url: 'https://www.bmv.com.mx/docs-pub/prospect/FIEMEX-prosp29-16062025-141813-1.pdf',
+        dato: 'Corrige cuatro cosas de las otras fuentes: Monterrey III está en Pesquería, no en San Nicolás de los Garza; Baja California III es productor independiente; y Escobedo, Topolobampo II, Topolobampo III y Tamazunchale II tienen menos capacidad que la de sus permisos (el juego usa la neta).',
+      },
       ubicaciones: { fuente: 'INEGI, servicio web del Catálogo Único de Claves Geoestadísticas (cabecera de cada municipio)', url: 'https://gaia.inegi.org.mx/wscatgeo/v2/' },
       factores: { fuente: 'Estimación del juego', url: '', dato: 'La metodología oficial cuenta la solar y la eólica con su disponibilidad horaria de cinco años, sin publicar un porcentaje fijo. El juego usa: centrales firmes (térmicas, hidroeléctricas, nuclear, geotérmicas) 90 % en los dos picos; eólica 25 %; solar 35 % en la tarde y 0 % en la noche. El 35 % sale de la diferencia entre el margen de la tarde (23.4 %) y el de la noche (20.6 %) del sistema interconectado en 2019, unos 1,300 MW, entre los ~3,600 MW solares de ese año.' },
       cajaCfe: { ...PROG, dato: 'La CFE paga sus centrales con recursos propios (su Fideicomiso Maestro de Inversión), no con el presupuesto federal. Su Programa de Desarrollo 2026–2030 destina 132 mil millones de pesos en cinco años a proyectos propios de generación: 26.4 mil millones al año. Para 2019–2025 no hay una cifra anual oficial comparable y se usa la misma.' },

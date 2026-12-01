@@ -26,6 +26,11 @@
    "fuente": "CNE, lista de permisos de generación vigentes al 31 de octubre de 2026",
    "url": "https://www.gob.mx/cms/uploads/attachment/file/1115484/E4_Tabla_p_blica_Oct26.xlsx"
   },
+  "fiemex": {
+   "fuente": "FIEMEX, prospecto en la Bolsa Mexicana de Valores (16 de junio de 2025): ubicación, permisos y capacidad neta de las 13 centrales que eran de Iberdrola",
+   "url": "https://www.bmv.com.mx/docs-pub/prospect/FIEMEX-prosp29-16062025-141813-1.pdf",
+   "dato": "Corrige cuatro cosas de las otras fuentes: Monterrey III está en Pesquería, no en San Nicolás de los Garza; Baja California III es productor independiente; y Escobedo, Topolobampo II, Topolobampo III y Tamazunchale II tienen menos capacidad que la de sus permisos (el juego usa la neta)."
+  },
   "ubicaciones": {
    "fuente": "INEGI, servicio web del Catálogo Único de Claves Geoestadísticas (cabecera de cada municipio)",
    "url": "https://gaia.inegi.org.mx/wscatgeo/v2/"
@@ -1396,12 +1401,13 @@
    "mw": 489,
    "dueño": "privada",
    "estado": "NL",
-   "municipio": "San Nicolás de los Garza",
+   "municipio": "Pesquería",
    "region": "noreste",
    "lonLat": [
-    -100.2896,
-    25.7553
-   ]
+    -100.0537,
+    25.7833
+   ],
+   "nota": "El PRODESEN la ubica en San Nicolás de los Garza; está en Pesquería, como dicen su permiso de productor independiente (E/152/PIE/1999) y el prospecto de FIEMEX en la BMV (16 de junio de 2025)."
   },
   {
    "nombre": "Altamira II,III,IV y V",
@@ -1464,14 +1470,15 @@
    "tecnologia": "Ciclo combinado",
    "clase": "firme",
    "mw": 324,
-   "dueño": "CFE",
+   "dueño": "privada",
    "estado": "BC",
    "municipio": "Ensenada",
    "region": "baja-california",
    "lonLat": [
     -116.5951,
     31.8089
-   ]
+   ],
+   "nota": "El PRODESEN no la marca como productor independiente, pero lo es: tiene el permiso E/1125/PIE/2014, según el prospecto de FIEMEX en la BMV (16 de junio de 2025)."
   },
   {
    "nombre": "Cerro Prieto I,II,III y IV",
@@ -1619,7 +1626,9 @@
    "nombre": "NRS Noreste Escobedo",
    "tecnologia": "Ciclo combinado",
    "clase": "firme",
-   "mw": 946.1,
+   "mw": 860,
+   "pie": true,
+   "nota": "Capacidad neta del prospecto de FIEMEX en la BMV (16 de junio de 2025); su permiso de productor independiente autoriza 946.1 MW.",
    "fecha": "2019-01-11",
    "enConstruccion": false,
    "estado": "NL",
@@ -1721,7 +1730,7 @@
    ]
   },
   {
-   "nombre": "Engie Eólica Tres Me",
+   "nombre": "Engie Eólica Tres Mesas 3",
    "tecnologia": "Eólica",
    "clase": "eolica",
    "mw": 49.5,
@@ -1736,7 +1745,7 @@
    ]
   },
   {
-   "nombre": "Parque Solar",
+   "nombre": "Parque Solar Santa María",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 166,
@@ -1766,7 +1775,7 @@
    ]
   },
   {
-   "nombre": "Parque Eólico Reyno",
+   "nombre": "Parque Eólico Reynosa III",
    "tecnologia": "Eólica",
    "clase": "eolica",
    "mw": 431,
@@ -1781,7 +1790,7 @@
    ]
   },
   {
-   "nombre": "Energía Solar",
+   "nombre": "Energía Solar San Ignacio",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 21.8,
@@ -1871,7 +1880,7 @@
    ]
   },
   {
-   "nombre": "Grupo Gusi, S. P. R. de R. L. de C. V.",
+   "nombre": "Grupo Gusi",
    "tecnologia": "Bioenergía",
    "clase": "firme",
    "mw": 2.9,
@@ -1916,7 +1925,7 @@
    ]
   },
   {
-   "nombre": "CE G.",
+   "nombre": "CE G. Sanborns 2",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 1,
@@ -1931,7 +1940,7 @@
    ]
   },
   {
-   "nombre": "CE G.",
+   "nombre": "CE G. Sanborns 2",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 1,
@@ -2081,7 +2090,7 @@
    ]
   },
   {
-   "nombre": "CE G.",
+   "nombre": "CE G. Sanborns 2",
    "tecnologia": "Cogeneración Eficiente",
    "clase": "firme",
    "mw": 1,
@@ -2096,7 +2105,7 @@
    ]
   },
   {
-   "nombre": "CE G.",
+   "nombre": "CE G. Sanborns 2",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 1,
@@ -2186,7 +2195,7 @@
    ]
   },
   {
-   "nombre": "Granjas Carroll de México",
+   "nombre": "Granjas Carroll de México, Cogeneración II",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 9.3,
@@ -2246,7 +2255,7 @@
    ]
   },
   {
-   "nombre": "De",
+   "nombre": "Desarrollo Marina Vallarta, Central Grand Luxxe Riviera Maya",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 0.7,
@@ -2261,7 +2270,7 @@
    ]
   },
   {
-   "nombre": "De",
+   "nombre": "Desarrollo Marina Vallarta, Central Grand Mayan Riviera Maya",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 1.8,
@@ -2321,7 +2330,7 @@
    ]
   },
   {
-   "nombre": "De",
+   "nombre": "Desarrollos Solares Delicias, Fase I",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 4,
@@ -2336,7 +2345,7 @@
    ]
   },
   {
-   "nombre": "De",
+   "nombre": "Desarrollos Solares Delicias, Fase II",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 4,
@@ -2351,7 +2360,7 @@
    ]
   },
   {
-   "nombre": "De",
+   "nombre": "Desarrollos Solares Delicias, Fase III",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 7,
@@ -2369,7 +2378,9 @@
    "nombre": "TPD Noroeste Topolobampo II",
    "tecnologia": "Ciclo combinado",
    "clase": "firme",
-   "mw": 1091.6,
+   "mw": 903,
+   "pie": true,
+   "nota": "Capacidad neta del prospecto de FIEMEX en la BMV (16 de junio de 2025); la lista de la CNE la da como dos centrales, por sus dos permisos: 1,091.6 MW de productor independiente y 87 MW de mercado.",
    "fecha": "2019-10-22",
    "enConstruccion": false,
    "estado": "SIN",
@@ -2396,7 +2407,7 @@
    ]
   },
   {
-   "nombre": "Productora Nacional de Papel",
+   "nombre": "Productora Nacional de Papel, Central II",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 9.9,
@@ -2486,7 +2497,7 @@
    ]
   },
   {
-   "nombre": "Fuerza Eólica de",
+   "nombre": "Fuerza Eólica de San Matías",
    "tecnologia": "Eólica",
    "clase": "eolica",
    "mw": 30,
@@ -2516,7 +2527,7 @@
    ]
   },
   {
-   "nombre": "Eólica Me",
+   "nombre": "Eólica Mesa La Paz",
    "tecnologia": "Eólica",
    "clase": "eolica",
    "mw": 306,
@@ -2546,7 +2557,7 @@
    ]
   },
   {
-   "nombre": "Energía Solar de Poniente",
+   "nombre": "Energía Solar de Poniente, Central Andalucía II",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 82.9,
@@ -2636,10 +2647,11 @@
    ]
   },
   {
-   "nombre": "Abein",
+   "nombre": "Abeinsa Juárez N-III",
    "tecnologia": "Ciclo combinado",
    "clase": "firme",
    "mw": 969.9,
+   "pie": true,
    "fecha": "2020-03-20",
    "enConstruccion": false,
    "estado": "CHIH",
@@ -2648,21 +2660,6 @@
    "lonLat": [
     -106.485,
     31.7465
-   ]
-  },
-  {
-   "nombre": "TPD Noroeste Topolobampo II",
-   "tecnologia": "Ciclo combinado",
-   "clase": "firme",
-   "mw": 87,
-   "fecha": "2020-04-01",
-   "enConstruccion": false,
-   "estado": "SIN",
-   "municipio": "Ahome",
-   "region": "noroeste",
-   "lonLat": [
-    -108.9943,
-    25.7834
    ]
   },
   {
@@ -2681,7 +2678,7 @@
    ]
   },
   {
-   "nombre": "",
+   "nombre": "Salsipuedes Solar",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 30,
@@ -2756,7 +2753,7 @@
    ]
   },
   {
-   "nombre": "Eólica Tres Me",
+   "nombre": "Eólica Tres Mesas 4",
    "tecnologia": "Eólica",
    "clase": "eolica",
    "mw": 95.7,
@@ -2801,7 +2798,7 @@
    ]
   },
   {
-   "nombre": "Ver",
+   "nombre": "Versalles de las Cuatas Uno",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 22.5,
@@ -2816,7 +2813,7 @@
    ]
   },
   {
-   "nombre": "Ver",
+   "nombre": "Versalles de las Cuatas Dos",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 22.5,
@@ -2831,7 +2828,7 @@
    ]
   },
   {
-   "nombre": "Ver",
+   "nombre": "Versalles de las Cuatas Tres",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 22.5,
@@ -2891,7 +2888,7 @@
    ]
   },
   {
-   "nombre": "Acciona Eólica",
+   "nombre": "Acciona Eólica Santa Cruz",
    "tecnologia": "Eólica",
    "clase": "eolica",
    "mw": 138,
@@ -2996,7 +2993,7 @@
    ]
   },
   {
-   "nombre": "Parque",
+   "nombre": "Parque Salitrillos",
    "tecnologia": "Eólica",
    "clase": "eolica",
    "mw": 103.5,
@@ -3026,7 +3023,7 @@
    ]
   },
   {
-   "nombre": "Bimbo",
+   "nombre": "Bimbo, Planta Azcapotzalco",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 1.8,
@@ -3206,7 +3203,7 @@
    ]
   },
   {
-   "nombre": "Energía Sierra Juárez",
+   "nombre": "Energía Sierra Juárez, Central Dos",
    "tecnologia": "Eólica",
    "clase": "eolica",
    "mw": 108,
@@ -3284,7 +3281,8 @@
    "nombre": "Tamazunchale Energía",
    "tecnologia": "Ciclo combinado",
    "clase": "firme",
-   "mw": 564,
+   "mw": 514,
+   "nota": "Capacidad neta del prospecto de FIEMEX en la BMV (16 de junio de 2025); su permiso autoriza 564 MW.",
    "fecha": "2022-05-07",
    "enConstruccion": false,
    "estado": "SLP",
@@ -3371,7 +3369,7 @@
    ]
   },
   {
-   "nombre": "Pia",
+   "nombre": "Piasa Ingenio Plan de San Luis",
    "tecnologia": "Bioenergía",
    "clase": "firme",
    "mw": 20,
@@ -3476,7 +3474,7 @@
    ]
   },
   {
-   "nombre": "Buenos Días Energía",
+   "nombre": "Buenos Días Energía, Central Xcala",
    "tecnologia": "Fotovoltaica",
    "clase": "solar",
    "mw": 217.1,
@@ -3599,7 +3597,9 @@
    "nombre": "TBT Topolobampo III",
    "tecnologia": "Ciclo combinado",
    "clase": "firme",
-   "mw": 868.1,
+   "mw": 779,
+   "pie": true,
+   "nota": "Capacidad neta del prospecto de FIEMEX en la BMV (16 de junio de 2025); su permiso de productor independiente autoriza 868.1 MW.",
    "fecha": "2023-12-01",
    "enConstruccion": false,
    "estado": "SIN",
@@ -3791,7 +3791,7 @@
    ]
   },
   {
-   "nombre": "Radiomóvil Dip",
+   "nombre": "Radiomóvil Dipsa",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 7,
@@ -3851,7 +3851,7 @@
    ]
   },
   {
-   "nombre": "MIN",
+   "nombre": "MINSA",
    "tecnologia": "Cogeneración",
    "clase": "firme",
    "mw": 1.2,
@@ -3896,7 +3896,7 @@
    ]
   },
   {
-   "nombre": "Papeles y Conversiones de México",
+   "nombre": "Papeles y Conversiones de México, Central II",
    "tecnologia": "Turbogás",
    "clase": "firme",
    "mw": 20.6,
@@ -3971,7 +3971,7 @@
    ]
   },
   {
-   "nombre": "Energía Nuevo Parque Industrial",
+   "nombre": "Energía Nuevo Parque Industrial San Juan",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 3.2,
@@ -4046,7 +4046,7 @@
    ]
   },
   {
-   "nombre": "MIN",
+   "nombre": "MINSA",
    "tecnologia": "Cogeneración",
    "clase": "firme",
    "mw": 1.6,
@@ -4061,7 +4061,7 @@
    ]
   },
   {
-   "nombre": "MIN",
+   "nombre": "MINSA",
    "tecnologia": "Cogeneración",
    "clase": "firme",
    "mw": 1.2,
@@ -4091,7 +4091,7 @@
    ]
   },
   {
-   "nombre": "MIN",
+   "nombre": "MINSA",
    "tecnologia": "Cogeneración",
    "clase": "firme",
    "mw": 2.4,
@@ -4286,7 +4286,7 @@
    ]
   },
   {
-   "nombre": "IG",
+   "nombre": "IGSABIL",
    "tecnologia": "Turbogás",
    "clase": "firme",
    "mw": 17.2,
@@ -4391,7 +4391,7 @@
    ]
   },
   {
-   "nombre": "AmazonData Services MX",
+   "nombre": "AmazonData Services MX - Escobedo",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 2.5,
@@ -4406,7 +4406,7 @@
    ]
   },
   {
-   "nombre": "AmazonData Services MX",
+   "nombre": "AmazonData Services MX - Colón",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 2.5,
@@ -4421,7 +4421,7 @@
    ]
   },
   {
-   "nombre": "AmazonData Services MX",
+   "nombre": "AmazonData Services MX - El Marqués",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 2.5,
@@ -4631,7 +4631,7 @@
    ]
   },
   {
-   "nombre": "Tampico Renewable Energy",
+   "nombre": "Tampico Renewable Energy, Central III",
    "tecnologia": "Bioenergía",
    "clase": "firme",
    "mw": 44,
@@ -4691,7 +4691,7 @@
    ]
   },
   {
-   "nombre": "Parques Eólicos de",
+   "nombre": "Parques Eólicos de San Lázaro",
    "tecnologia": "Eólica",
    "clase": "eolica",
    "mw": 198,
@@ -4736,7 +4736,7 @@
    ]
   },
   {
-   "nombre": "Molino",
+   "nombre": "Molinos Azteca",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 2.5,
@@ -4796,7 +4796,7 @@
    ]
   },
   {
-   "nombre": "Energía Costa Azul",
+   "nombre": "Energía Costa Azul, Central II",
    "tecnologia": "Turbogás",
    "clase": "firme",
    "mw": 227.6,
@@ -4811,7 +4811,7 @@
    ]
   },
   {
-   "nombre": "TRANSPORTADORA DE GAS SIERRA MADRE",
+   "nombre": "TRANSPORTADORA DE GAS SIERRA MADRE, Estación de Compresión CS-2",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 6.9,
@@ -4826,7 +4826,7 @@
    ]
   },
   {
-   "nombre": "TRANSPORTADORA DE GAS SIERRA MADRE",
+   "nombre": "TRANSPORTADORA DE GAS SIERRA MADRE, Estación de Medición, Regulación y Compresión CS-4",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 8.4,
@@ -4841,7 +4841,7 @@
    ]
   },
   {
-   "nombre": "TRANSPORTADORA DE GAS SIERRA MADRE",
+   "nombre": "TRANSPORTADORA DE GAS SIERRA MADRE, Estación de Compresión CS-3",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 6.9,
@@ -4856,7 +4856,7 @@
    ]
   },
   {
-   "nombre": "TRANSPORTADORA DE GAS SIERRA MADRE",
+   "nombre": "TRANSPORTADORA DE GAS SIERRA MADRE, CS-1 Estación de Medición, Regulación y Compresión",
    "tecnologia": "Combustión Interna",
    "clase": "firme",
    "mw": 6.9,

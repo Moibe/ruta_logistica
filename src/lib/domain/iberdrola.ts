@@ -55,15 +55,14 @@ export const fuenteIberdrola = (k: string) => IBERDROLA.fuentes[k];
 
 /**
  * MW of the sold plants running at game hour `horas`, by the group the owners' pie counted them in:
- * `pie`, the independent producers of 2018; `privados`, the other private plants of 2018 and every
- * plant that came in after 2018 (the pie adds those as private on their dates, whatever their permit).
+ * `pie`, the independent producers (of 2018 and after); `privados`, the rest.
  */
 export function mwIberdrola(horas: number): { pie: number; privados: number } {
   let pie = 0;
   let privados = 0;
   for (const p of IBERDROLA.plantas) {
     if (p.desde && horasDeFecha(p.desde) > horas) continue;
-    if (p.modalidad === 'pie' && !p.desde) pie += p.mw;
+    if (p.modalidad === 'pie') pie += p.mw;
     else privados += p.mw;
   }
   return { pie, privados };

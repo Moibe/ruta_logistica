@@ -3890,9 +3890,9 @@ su margen: el juego lo calcula con su capacidad al 90 % contra su demanda de 201
 | Central | CDMX, MEX, HGO | 8,805 → 8,848 | 0.1 % | 14.3 % / 14.6 % | 969 | 138 |
 | Oriental | CHIS, GRO, MOR, OAX, PUE, TAB, TLAX, VER | 7,594 → 9,034 | 2.9 % | 41 % / 27.3 % | 1,377 | 916 |
 | Occidental | AGS, COL, GTO, JAL, MICH, NAY, QRO, ZAC, SLP | 10,373 → 11,834 | 2.2 % | 15.9 % / 15.9 % | 3,327 | 513 |
-| Noroeste | SIN, SON | 4,759 → 5,909 | 3.7 % | 24.3 % / 22.7 % | 3,426 | 184 |
+| Noroeste | SIN, SON | 4,759 → 5,909 | 3.7 % | 24.3 % / 22.7 % | 3,062 | 184 |
 | Norte | CHIH, DGO | 4,639 → 5,540 | 3 % | 19.3 % / 15.1 % | 2,386 | 213 |
-| Noreste | NL, TAMPS, COAH | 9,202 → 11,109 | 3.2 % | 25.4 % / 26.6 % | 6,113 | 748 |
+| Noreste | NL, TAMPS, COAH | 9,202 → 11,109 | 3.2 % | 25.4 % / 26.6 % | 5,977 | 748 |
 | Peninsular | CAMP, QROO, YUC | 2,061 → 2,969 | 6.3 % | 35.8 % / 23.7 % | 589 | 149 |
 | Baja California | BC | 2,863 → 3,635 | 4.1 % | -4.5 % / -4.5 % | 747 | 236 |
 | Baja California Sur | BCS (sin Mulegé) | 500 → 689 | 5.5 % | 35.4 % / 32.6 % | 272 | 0 |
@@ -3906,9 +3906,9 @@ los polos se detienen):
 | Central | 23 % | 23 % | 23.3 % | 23.8 % | 29.6 % |
 | Oriental | 22.6 % | 17.2 % | 10.6 % | 7.5 % | 19.4 % |
 | Occidental | 18.9 % | 13.8 % | 9.2 % | 5.1 % ✗ | 19.5 % |
-| Noroeste | 34.6 % | 25.3 % | 29.3 % | 20.6 % | 20.6 % |
+| Noroeste | 29.9 % | 20.9 % | 23.9 % | 15.6 % | 15.6 % |
 | Norte | 25.7 % | 18.5 % | 12.2 % | 6 % ✗ | 11.2 % |
-| Noreste | 38.9 % | 35.6 % | 29.6 % | 23 % | 23 % |
+| Noreste | 38.9 % | 35.2 % | 29.2 % | 22.7 % | 22.7 % |
 | Peninsular | 12.4 % | -0.5 % ✗ | -11.9 % ✗ | -20.9 % ✗ | 20 % |
 | Baja California | -6.7 % ✗ | -13.1 % ✗ | -19.6 % ✗ | -22.4 % ✗ | 22.1 % |
 | Baja California Sur | 19.2 % | 9 % ✗ | 17.7 % | 5.8 % ✗ | 39.6 % |
@@ -4035,12 +4035,14 @@ El PRODESEN suma 70,053 por redondeo. De los privados cuenta lo que entregan a l
 
 Desde ahí, el pastel suma:
 
-- las centrales privadas que entran en su fecha, que cuentan en «los demás privados» aunque
-  alguna sea de un productor independiente;
+- las centrales privadas que entran en su fecha: las de productor independiente (Escobedo y
+  Topolobampo II en 2019, Norte III en 2020, Topolobampo III en 2023) con las que le venden toda
+  su energía a la CFE, y las demás con los otros privados;
 - las centrales de la CFE que construye el jugador.
 
-Sin obras de la CFE, el juego da 77,390 MW a fines de 2019 y 88,272 a fines de 2024; los privados
-pasan del 40.8 % al 53.0 %. Las cifras oficiales son 78,447 MW en 2019 (PRODESEN 2020–2034, anexos
+Sin obras de la CFE, el juego da 77,115 MW a fines de 2019 y 87,772 a fines de 2024; los privados
+pasan del 40.8 % al 52.8 %. Los productores independientes suman 15,169 MW a fines de 2019; la
+cifra oficial es 15,376. Las cifras oficiales son 78,447 MW en 2019 (PRODESEN 2020–2034, anexos
 4.3o a 4.3t) y 90,543 en 2024 (PLADESE 2025–2039). La diferencia son las centrales que la CFE sí
 construyó: su capacidad pasó de 41,272.6 MW en 2019 a 45,116.6 en 2024 (CFE, Informe Anual 2024).
 
@@ -4076,8 +4078,8 @@ el parque eólico La Venta III, con 8,541 MW netos (prospecto de FIEMEX en la BM
   también invirtieron las Afores (prospecto de FIEMEX).
 - **Lo que cambia al comprarlas:** de quién son. Ya generaban, así que su capacidad ya contaba en
   su región y el margen no se mueve. En el pastel de Electricidad sale una rebanada «Estado · las
-  de Iberdrola»: cada central deja el grupo donde se contaba, productores independientes de 2018
-  o los demás privados, y las que entraron después de 2018 cuentan desde su fecha. En el mapa se
+  de Iberdrola»: cada central deja su grupo, productores independientes o los demás privados,
+  desde que opera. En el mapa se
   dibujan llenas, como las de la CFE; los paquetes, solo si la mayor parte era de Iberdrola, así
   que Altamira sí y los parques de Oaxaca no.
 - **En la realidad:** se anunció el 4 de abril de 2023, se firmó el 12 de junio y se cerró el 26 de
@@ -4085,15 +4087,8 @@ el parque eólico La Venta III, con 8,541 MW netos (prospecto de FIEMEX en la BM
 - **Lo que el juego aún no cuenta:** lo que dejan las centrales. En la realidad sus flujos son del
   fideicomiso, y la mayor parte viene de lo que les paga la CFE por su energía.
 
-**Erratas de los datos del juego** que salieron al revisar la venta:
-
-- *Monterrey III* está en Pesquería, no en San Nicolás de los Garza.
-- *Baja California III* es un productor independiente, aunque la lista de 2018 la marca como de la
-  CFE.
-- Escobedo, Topolobampo II y Topolobampo III son productores independientes, y sus MW en la lista
-  de permisos son los del permiso, mayores que su capacidad real.
-
-Quedan por corregir en los datos de energía (`scripts/energia/gen-energia.cjs`).
+Al revisar la venta salieron erratas en los datos de energía. Ya están corregidas: ver la
+[bitácora del 1 de diciembre de 2026](#1-de-diciembre-de-2026).
 
 Otra edición del PRODESEN (2020–2034, anexos 4.3h a 4.3n) da para 2018 CFE 43,493, productores
 independientes 13,620, Pemex 921 y privados 14,925; en total 72,958. El juego usa la tabla del
@@ -5870,6 +5865,48 @@ los otros dos aún no se capturan.
 ## 12. Bitácora de correcciones a los datos
 
 Todo lo que se cambió respecto a las fuentes, y por qué.
+
+### 1 de diciembre de 2026
+
+**Centrales eléctricas (prospecto de FIEMEX en la BMV, lista de permisos de la CNE)**
+
+Salieron al revisar la compra de las centrales de Iberdrola. El prospecto de FIEMEX (16 de junio de
+2025) trae la ficha oficial de cada una. Las corrige `scripts/energia/gen-energia.cjs`, y cada
+central corregida lo dice en su ficha del mapa.
+
+- **Monterrey III está en Pesquería**, no en San Nicolás de los Garza como dice el PRODESEN. Lo dicen
+  su permiso de productor independiente (E/152/PIE/1999) y el prospecto.
+- **Baja California III (La Jovita) es productor independiente:** le vende su energía a la CFE con
+  el permiso E/1125/PIE/2014. El PRODESEN no la marca así, y el juego la tenía como de la CFE.
+- **Cuatro centrales tenían la capacidad de su permiso**, mayor que la de la planta. Ahora usan la
+  capacidad neta del prospecto:
+
+  | Central | Permiso (CNE) | Capacidad neta (prospecto) |
+  | --- | ---: | ---: |
+  | Escobedo (NRS Noreste) | 946.1 MW | 860 MW |
+  | Topolobampo II (TPD Noroeste) | 1,091.6 + 87 MW | 903 MW |
+  | Topolobampo III (TBT) | 868.1 MW | 779 MW |
+  | Tamazunchale II (Tamazunchale Energía) | 564 MW | 514 MW |
+
+  Topolobampo II salía como dos centrales: la lista de la CNE da dos permisos de la misma planta,
+  uno de productor independiente y uno de mercado.
+- **Las centrales privadas nuevas dicen si son de productor independiente** (permiso «P.I.E.» en la
+  lista de la CNE): Escobedo, Topolobampo II, Norte III (Ciudad Juárez) y Topolobampo III. Le venden
+  toda su energía a la CFE, y en el pastel de Electricidad ya cuentan con las de 2018 que hacen lo
+  mismo.
+- **Los nombres de 50 centrales privadas estaban cortados.** La regla que les quita el tipo de
+  sociedad («S. A. de C. V.») cortaba dentro de una palabra: «Abeinsa Juárez N-III» quedaba en
+  «Abein», «Versalles de las Cuatas Uno» en «Ver» y «Salsipuedes Solar» sin nombre. Ahora pide el
+  sufijo completo y conserva lo que va después («Desarrollos Solares Delicias, Fase II»).
+
+Con menos capacidad en Topolobampo II y III, el margen mínimo del Noroeste baja unos cinco puntos.
+En 2023 y en 2027 queda en «justa» (20.9 % y 15.6 %), sin llegar a crítica. El Noreste baja unas
+décimas.
+
+Otras tres centrales de productor independiente tienen también un permiso de mercado: Tuxpan
+(150 MW), Naco-Nogales (26 MW) y Energía Azteca X, en Mexicali (173 MW). Podría ser capacidad
+contada dos veces, como en Topolobampo II, pero sin una cifra oficial de su planta se quedan como
+están.
 
 ### 23 de noviembre de 2026
 

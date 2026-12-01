@@ -72,9 +72,13 @@ export type Planta = {
   municipio: string;
   region: string;
   lonLat: LonLat;
+  /** A correction to its source, and where it comes from (the FIEMEX prospectus for Iberdrola's). */
+  nota?: string;
 };
+/** `privada` in 2018: an independent producer (PIE), selling all its energy to the CFE. */
 export type Planta2018 = Planta & { dueño: 'CFE' | 'privada' };
-export type Privada = Planta & { fecha: string; enConstruccion: boolean };
+/** `pie`: an independent producer (its permit is a PIE one), selling all its energy to the CFE. */
+export type Privada = Planta & { fecha: string; enConstruccion: boolean; pie?: boolean };
 export type ObraEnergia = Planta & {
   id: string;
   costoMusd: number;
@@ -173,7 +177,7 @@ export type RepartoDueño = {
   pie: number;
   privados: number;
   total: number;
-  /** Of those, what came in since 2018: the CFE plants built and the private plants in service on their dates. */
+  /** Of those, what came in since 2018: the CFE plants built and the private plants in service on their dates (independent producers too). */
   nuevasCfe: number;
   nuevasPrivadas: number;
 };
@@ -181,7 +185,8 @@ export type RepartoDueño = {
 /**
  * Who owns the country's capacity now: the official split at the end of 2018,
  * plus the CFE plants built since (`mwCfe` of each region) and the private
- * plants that came in on their dates (`mwPrivados`, all of them after 2018).
+ * plants that came in on their dates (`mwPrivados`, all of them after 2018;
+ * the independent producers among them, `mwPie`, with 2018's).
  */
 export function repartoPorDueño(
   regiones: readonly EstadoRegion[],
@@ -190,10 +195,12 @@ export function repartoPorDueño(
 ): RepartoDueño {
   const nuevasCfe = regiones.reduce((s, r) => s + r.mwCfe, 0);
   const nuevasPrivadas = regiones.reduce((s, r) => s + r.mwPrivados, 0);
+  // The new independent producers go with 2018's: they sell all to the CFE too.
+  const nuevasPie = regiones.reduce((s, r) => s + r.mwPie, 0);
   const cfe = DUEÑO.cfe + nuevasCfe;
   const ib = deIberdrola ?? { pie: 0, privados: 0 };
-  const pie = DUEÑO.pie - ib.pie;
-  const privados = DUEÑO.privados + nuevasPrivadas - ib.privados;
+  const pie = DUEÑO.pie + nuevasPie - ib.pie;
+  const privados = DUEÑO.privados + nuevasPrivadas - nuevasPie - ib.privados;
   const exIberdrola = ib.pie + ib.privados;
   return { cfe, exIberdrola, pie, privados, total: cfe + exIberdrola + pie + privados, nuevasCfe, nuevasPrivadas };
 }
@@ -214,6 +221,8 @@ export type EstadoRegion = {
   mwSinInsumo: number;
   /** MW of private plants and of the player's CFE plants in service. */
   mwPrivados: number;
+  /** Of the private ones, the independent producers' (they sell all to the CFE). */
+  mwPie: number;
   mwCfe: number;
   /** Where the gas that reaches the region limits its plants (the peninsula); null elsewhere. */
   gas: GasEstado | null;
@@ -292,6 +301,7 @@ export function estadoEnergia(
       alcanza: margenMinimo >= umbral.operativo,
       mwSinInsumo: sinInsumo.get(r.id) ?? 0,
       mwPrivados: propias.reduce((s, p) => s + p.mw, 0),
+      mwPie: propias.reduce((s, p) => s + (p.pie ? p.mw : 0), 0),
       mwCfe: cfe.reduce((s, o) => s + o.mw, 0),
       gas: gasEstado,
     };
