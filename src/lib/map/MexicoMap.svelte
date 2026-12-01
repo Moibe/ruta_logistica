@@ -4090,12 +4090,21 @@
       {#each Object.entries(TEXTO_NIVEL) as [n, texto] (n)}
         <li><span class="mancha" style:background={COLOR_ENERGIA[n as NivelEnergia].replace(/[\d.]+\)$/, '0.75)')}></span>{texto.split(' · ')[0]}</li>
       {/each}
+    </ul>
+    <!-- The plants: their colour is their technology; their ring says whose they are and how far along. -->
+    <span class="label sub-leyenda">Centrales · tecnología</span>
+    <ul class="leyenda dos">
       {#each TECNOLOGIAS as [nombre, color] (nombre)}
         <li><span class="punto" style:background={color}></span>{nombre}</li>
       {/each}
-      <li><span class="punto anillo"></span>Privada · <span class="punto lleno"></span>CFE</li>
+    </ul>
+    <span class="label sub-leyenda">Centrales · dueño{sim.modo === 'realidad' ? ' y situación' : ''}</span>
+    <ul class="leyenda dos">
+      <li><span class="punto anillo"></span>Privada</li>
+      <li><span class="punto lleno"></span>CFE</li>
       {#if sim.modo === 'realidad'}
-        <li class="ancho"><span class="punto anillo punteado"></span>CFE en obra · <span class="punto anillo tenue"></span>anunciada</li>
+        <li><span class="punto anillo punteado"></span>CFE en obra</li>
+        <li><span class="punto anillo tenue"></span>Anunciada</li>
       {/if}
     </ul>
     {#if sim.modo === 'realidad'}
@@ -4127,6 +4136,10 @@
       <li><span class="raya" style:background={REFINERIA}></span>Petrolíferos</li>
       <li><span class="raya tenue" style:background={GAS}></span>Gas de EUA</li>
       <li><span class="raya" style:background={CRUDO}></span>Crudo</li>
+    </ul>
+    <!-- What's drawn over any pipeline, whatever it carries. -->
+    <span class="label sub-leyenda">Situación</span>
+    <ul class="leyenda">
       <li><span class="raya en-obra"></span>En obra</li>
       <li><span class="raya fuera"></span>Fuera de operación</li>
     </ul>
@@ -4299,6 +4312,15 @@
     width: 17rem;
   }
 
+  /* A second block of a legend, under a line of its own (as in the track's). */
+  .sub-leyenda {
+    display: block;
+    margin-top: 0.45rem;
+    padding-top: 0.35rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.56rem;
+  }
+
   .leyenda.dos {
     grid-template-columns: 1fr 1fr;
     column-gap: 0.6rem;
@@ -4367,7 +4389,6 @@
 
   .punto.lleno {
     background: var(--muted);
-    margin-left: 0.2rem;
   }
 
   .punto.punteado {
@@ -4377,11 +4398,6 @@
   .punto.tenue {
     border-style: dotted;
     opacity: 0.55;
-    margin-left: 0.2rem;
-  }
-
-  .leyenda li.ancho {
-    grid-column: 1 / -1;
   }
 
   .nota-leyenda {
