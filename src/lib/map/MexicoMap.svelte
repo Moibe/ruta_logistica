@@ -330,6 +330,8 @@
   const PETROLERO = '#e3935a';
   /** A work under way: caution-tape yellow, brighter and colder than the track's amber. */
   const OBRA_EN_CURSO = '#facc15';
+  /** By use, the track's width in screen px: the fuller, the thicker. */
+  const ANCHO_USO: Record<NivelUso, number> = { holgada: 1, cargada: 2.2, saturada: 3.4 };
   /** How far the camera can slide before the geography layer is repainted. */
   const MARGEN = 256;
 
@@ -977,6 +979,7 @@
     sim.siguiendo ||
     // A stopped work keeps blinking, even with the clock paused; one under way, its tape runs with the clock.
     hayDetenidas() ||
+    viasSaturadas().length > 0 ||
     (sim.corriendo && obrasEnConstruccion().length > 0);
 
   function requestDraw() {
@@ -1003,6 +1006,7 @@
     ctx.drawImage(fondo, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pintarPrevia(ctx, now);
+    pintarSaturadas(ctx, now);
     pintarEnConstruccion(ctx, now);
     pintarObras(ctx, now);
     pintarUnidades(ctx, now);
@@ -1316,18 +1320,22 @@
         ctx.lineWidth = 1.15 / k;
         ctx.stroke(viaPrimaria);
       } else if (sim.red) {
-        // One stroke per line, in its owner's colour or its use's.
+        // One stroke per line, in its owner's colour or its use's. By use the width says it too:
+        // the fuller, the thicker; a saturated one blinks, every frame (`pintarSaturadas`).
         sim.red.vias.forEach((v, i) => {
           const vp = viaPaths[i];
           if (!vp || !v.operando) return;
-          ctx.strokeStyle =
-            modoVias === 'dueño'
-              ? v.dueño
-                ? COLOR_DUEÑO[v.dueño]
-                : COLOR_SIN_DUEÑO
-              : COLOR_USO[nivelUso(sim.uso(i)?.uso ?? 0)];
-          ctx.globalAlpha = vp.primaria ? 0.9 : 0.6;
-          ctx.lineWidth = (vp.primaria ? 1.5 : 1) / k;
+          if (modoVias === 'dueño') {
+            ctx.strokeStyle = v.dueño ? COLOR_DUEÑO[v.dueño] : COLOR_SIN_DUEÑO;
+            ctx.globalAlpha = vp.primaria ? 0.9 : 0.6;
+            ctx.lineWidth = (vp.primaria ? 1.5 : 1) / k;
+          } else {
+            const nivel = nivelUso(sim.uso(i)?.uso ?? 0);
+            if (nivel === 'saturada') return;
+            ctx.strokeStyle = COLOR_USO[nivel];
+            ctx.globalAlpha = nivel === 'cargada' ? 0.9 : 0.75;
+            ctx.lineWidth = ANCHO_USO[nivel] / k;
+          }
           ctx.stroke(vp.path);
         });
         ctx.globalAlpha = 1;
@@ -2467,6 +2475,42 @@
   let cintaAntes = 0;
   /** Screen px a second the tape's dashes run along the line. */
   const CINTA_PX_S = 14;
+
+  /** By use, the saturated lines (more trains than fit): they blink. */
+  function viasSaturadas(): Path2D[] {
+    if (!layers.vias || modoVias !== 'uso' || !sim.red) return [];
+    const lista: Path2D[] = [];
+    sim.red.vias.forEach((v, i) => {
+      const vp = viaPaths[i];
+      if (vp && v.operando && nivelUso(sim.uso(i)?.uso ?? 0) === 'saturada') lista.push(vp.path);
+    });
+    return lista;
+  }
+
+  /** The saturated lines, every frame: thick red that blinks with a glow, like a stopped work. */
+  function pintarSaturadas(ctx: CanvasRenderingContext2D, now: number) {
+    const vias = viasSaturadas();
+    if (!vias.length) return;
+    const t = pulso(now);
+    const k = transform.k;
+    ctx.save();
+    ctx.translate(transform.x, transform.y);
+    ctx.scale(k, k);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const p of vias) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = conAlfa(COLOR_USO.saturada, 0.1 + 0.25 * t);
+      ctx.lineWidth = 8 / k;
+      ctx.stroke(p);
+      ctx.restore();
+      ctx.strokeStyle = conAlfa(COLOR_USO.saturada, 0.5 + 0.5 * t);
+      ctx.lineWidth = ANCHO_USO.saturada / k;
+      ctx.stroke(p);
+    }
+    ctx.restore();
+  }
 
   /** The player's works under way on a layer that's showing, and whether each is stopped. */
   function obrasEnConstruccion(): { path: Path2D; detenida: boolean }[] {

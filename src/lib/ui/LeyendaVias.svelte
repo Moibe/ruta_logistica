@@ -67,9 +67,10 @@
           {/if}
         {/each}
       {:else if tablero.modoVias === 'uso'}
-        <li><span class="raya" style:background={COLOR_USO.holgada}></span>Holgada · hasta 60 %</li>
-        <li><span class="raya" style:background={COLOR_USO.cargada}></span>Cargada · los trenes frenan</li>
-        <li><span class="raya" style:background={COLOR_USO.saturada}></span>Saturada · más de lo que cabe</li>
+        <!-- As on the map: the fuller, the thicker; saturated, it blinks. -->
+        <li><span class="raya uso holgada" style:background={COLOR_USO.holgada}></span>Holgada · hasta 60 %</li>
+        <li><span class="raya uso cargada" style:background={COLOR_USO.cargada}></span>Cargada · los trenes frenan</li>
+        <li><span class="raya uso saturada" style:background={COLOR_USO.saturada}></span>Saturada · más de lo que cabe</li>
       {/if}
     </ul>
   {/if}
@@ -213,6 +214,21 @@
     background: rgba(255, 209, 102, 0.36);
   }
 
+  /* By use, the width as on the map (1, 2.2 and 3.4 px); saturated, blinking. */
+  .raya.uso.holgada {
+    height: 1.5px;
+  }
+
+  .raya.uso.cargada {
+    height: 2.5px;
+  }
+
+  .raya.uso.saturada {
+    height: 4px;
+    box-shadow: 0 0 6px rgba(248, 113, 113, 0.8);
+    animation: parpadeo 0.9s ease-in-out infinite alternate;
+  }
+
   /* A stopped work is a call to action: strong red, blinking, as on the map. */
   .raya.detenida {
     height: 3px;
@@ -232,7 +248,8 @@
 
   @media (prefers-reduced-motion: reduce) {
     .raya.detenida,
-    .raya.en-obra {
+    .raya.en-obra,
+    .raya.uso.saturada {
       animation: none;
     }
   }
