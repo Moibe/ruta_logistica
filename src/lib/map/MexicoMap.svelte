@@ -4085,27 +4085,33 @@
 
 {#if layers.energia && !tablero.catalogo}
   <div class="vias panel energia">
-    <span class="label">{sim.modo === 'realidad' ? 'Energía · margen estimado' : 'Energía · margen de cada región'}</span>
+    <span class="label">Energía</span>
+    <!-- How far along a plant is, whatever its technology or owner: first, as in the track's legend. -->
+    <span class="label sub-leyenda">Situación de las centrales</span>
+    <ul class="leyenda">
+      <li><span class="punto nueva"></span>Nueva de la CFE, en servicio</li>
+      <li><span class="punto anillo punteado"></span>CFE en obra</li>
+      {#if sim.modo === 'realidad'}
+        <li><span class="punto anillo tenue"></span>Anunciada</li>
+      {/if}
+    </ul>
+    <span class="label sub-leyenda">{sim.modo === 'realidad' ? 'Margen estimado de cada región' : 'Margen de cada región'}</span>
     <ul class="leyenda dos">
       {#each Object.entries(TEXTO_NIVEL) as [n, texto] (n)}
         <li><span class="mancha" style:background={COLOR_ENERGIA[n as NivelEnergia].replace(/[\d.]+\)$/, '0.75)')}></span>{texto.split(' · ')[0]}</li>
       {/each}
     </ul>
-    <!-- The plants: their colour is their technology; their ring says whose they are and how far along. -->
+    <!-- The plants: their colour is their technology; filled or a ring, whose they are. -->
     <span class="label sub-leyenda">Centrales · tecnología</span>
     <ul class="leyenda dos">
       {#each TECNOLOGIAS as [nombre, color] (nombre)}
         <li><span class="punto" style:background={color}></span>{nombre}</li>
       {/each}
     </ul>
-    <span class="label sub-leyenda">Centrales · dueño{sim.modo === 'realidad' ? ' y situación' : ''}</span>
+    <span class="label sub-leyenda">Centrales · dueño</span>
     <ul class="leyenda dos">
       <li><span class="punto anillo"></span>Privada</li>
       <li><span class="punto lleno"></span>CFE</li>
-      {#if sim.modo === 'realidad'}
-        <li><span class="punto anillo punteado"></span>CFE en obra</li>
-        <li><span class="punto anillo tenue"></span>Anunciada</li>
-      {/if}
     </ul>
     {#if sim.modo === 'realidad'}
       <p class="nota-leyenda">Margen estimado por el juego: los oficiales de 2019 más las centrales que entraron de verdad.</p>
@@ -4131,17 +4137,18 @@
 {:else if layers.ductos && !tablero.catalogo}
   <div class="vias panel energia">
     <span class="label">Ductos</span>
+    <!-- What's drawn over any pipeline, whatever it carries: first, as in the track's legend. -->
+    <span class="label sub-leyenda">Situación</span>
+    <ul class="leyenda">
+      <li><span class="raya en-obra"></span>En obra</li>
+      <li><span class="raya fuera"></span>Fuera de operación</li>
+    </ul>
+    <span class="label sub-leyenda">Qué llevan</span>
     <ul class="leyenda dos">
       <li><span class="raya" style:background={GAS}></span>Gas</li>
       <li><span class="raya" style:background={REFINERIA}></span>Petrolíferos</li>
       <li><span class="raya tenue" style:background={GAS}></span>Gas de EUA</li>
       <li><span class="raya" style:background={CRUDO}></span>Crudo</li>
-    </ul>
-    <!-- What's drawn over any pipeline, whatever it carries. -->
-    <span class="label sub-leyenda">Situación</span>
-    <ul class="leyenda">
-      <li><span class="raya en-obra"></span>En obra</li>
-      <li><span class="raya fuera"></span>Fuera de operación</li>
     </ul>
     <p class="nota-leyenda">
       Trazos aproximados: los de la CNH y, donde faltan, los poliductos que lista el mapa de la SENER de 2018, unidos por el juego. Los
@@ -4389,6 +4396,12 @@
 
   .punto.lleno {
     background: var(--muted);
+  }
+
+  /* A CFE plant from the catalog, in service: filled, with the white ring the map gives it. */
+  .punto.nueva {
+    background: var(--muted);
+    box-shadow: 0 0 0 1.4px #ffffff;
   }
 
   .punto.punteado {
