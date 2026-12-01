@@ -95,8 +95,8 @@ saltar al siguiente libre.
   88 px. Las leyendas quedan encima de ellas, en la misma esquina. La pastilla de vistas (`ui/ViewNav.svelte`, el ojo bajo la
   greca y una flecha, un cuadrado como el librito) va arriba a la derecha, junto al librito, y
   abre su lista hacia abajo; el nombre de la vista actual es su `title`. A su izquierda, el zoom
-  y *Reencuadrar*, del alto del librito y de ancho `--herramientas`, donde termina la barra del
-  Erario; el borde de abajo queda para la barra de capas. Colores e íconos
+  y *Reencuadrar* en dos líneas (el zoom arriba), del alto del librito y de ancho `--herramientas`
+  (6.6rem), donde termina la barra del Erario; el borde de abajo queda para la barra de capas. Colores e íconos
   compartidos: `map/simbolos.ts`.
 - **Grandes industrias privadas** (capa *Industrias*, `domain/industrias.ts`): las armadoras de
   vehículos ligeros, T-MEX Park y las acereras y la fundición que reciben el mineral de la capa de

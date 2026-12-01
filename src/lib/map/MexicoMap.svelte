@@ -4216,8 +4216,9 @@
   }
 
   /* In the top row, left of the views pill and as tall as it (the square of the book),
-     --herramientas wide: the Erario bar ends just left of it. The bottom edge stays
-     free for the layers bar. */
+     --herramientas wide: the Erario bar ends just left of it. Two lines, so it takes
+     little width (the user's choice): the zoom on top, «Reencuadrar» under it. The
+     bottom edge stays free for the layers bar. */
   .tools {
     position: fixed;
     top: 1rem;
@@ -4226,15 +4227,20 @@
     width: var(--herramientas);
     height: var(--libro);
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: flex-end;
-    gap: 0.4rem;
-    padding: 0 0.6rem;
+    justify-content: center;
+    gap: 0.22rem;
+    padding: 0 0.4rem;
+  }
+
+  .tools .label {
+    line-height: 1;
   }
 
   .tools .ctl {
-    padding: 0.3rem 0.6rem;
-    font-size: 0.72rem;
+    padding: 0.22rem 0.55rem;
+    font-size: 0.7rem;
   }
 
   /* ---- track colour switch and legend ------------------------------------ */
