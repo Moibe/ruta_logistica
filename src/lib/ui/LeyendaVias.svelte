@@ -3,6 +3,7 @@
   import { DUEÑOS } from '$lib/domain/red';
   import { COLOR_DUEÑO, COLOR_USO } from '$lib/map/simbolos';
   import { Plegable } from '$lib/state/plegable.svelte';
+  import { nivelUso } from '$lib/domain/saturacion';
   import { sim } from '$lib/state/simulacion.svelte';
   import { grupoDueño, tablero } from '$lib/state/tablero.svelte';
 
@@ -17,6 +18,26 @@
     { id: 'uso', label: 'Uso' },
   ] as const;
   const panel = new Plegable('leyenda-vias');
+
+  /**
+   * Which of the moving swatches have something to show on the map right now: a work going ahead,
+   * one stopped, a saturated line. Only those move (the user's choice); the rest stay still.
+   */
+  const vivas = $derived.by(() => {
+    sim.horas;
+    let enCurso = false;
+    let detenida = false;
+    for (const o of sim.obrasVia.values()) {
+      if (o.fase !== 'en-obra') continue;
+      if (sim.modo === 'juego' && o.detenida) detenida = true;
+      else enCurso = true;
+    }
+    let saturada = false;
+    if (tablero.modoVias === 'uso' && sim.red)
+      for (let i = 0; i < sim.red.vias.length && !saturada; i++)
+        if (sim.red.vias[i].operando && nivelUso(sim.uso(i)?.uso ?? 0) === 'saturada') saturada = true;
+    return { enCurso, detenida, saturada };
+  });
   onMount(() => panel.recordar());
 </script>
 
@@ -36,12 +57,12 @@
     <span class="label situacion">Situación</span>
     <ul class="leyenda">
       <li><span class="raya estado"></span>Obra del Estado{sim.modo === 'realidad' ? ' en operación' : ''}</li>
-      <li><span class="raya en-obra"></span>En construcción</li>
+      <li><span class="raya en-obra" class:viva={vivas.enCurso}></span>En construcción</li>
       {#if sim.modo === 'realidad'}
         <li><span class="raya anunciada"></span>Anunciada</li>
       {:else}
         <!-- A work the till can't pay for stops: its line turns red. -->
-        <li><span class="raya detenida"></span>Construcción detenida</li>
+        <li><span class="raya detenida" class:viva={vivas.detenida}></span>Construcción detenida</li>
       {/if}
       <li><span class="raya muerta"></span>Fuera de operación</li>
     </ul>
@@ -79,7 +100,7 @@
         <!-- As on the map: the fuller, the thicker; saturated, it blinks. -->
         <li><span class="raya uso holgada" style:background={COLOR_USO.holgada}></span>Holgada · hasta 60 %</li>
         <li><span class="raya uso cargada" style:background={COLOR_USO.cargada}></span>Cargada · los trenes frenan</li>
-        <li><span class="raya uso saturada" style:background={COLOR_USO.saturada}></span>Saturada · más de lo que cabe</li>
+        <li><span class="raya uso saturada" class:viva={vivas.saturada} style:background={COLOR_USO.saturada}></span>Saturada · más de lo que cabe</li>
       {/if}
     </ul>
   {/if}
@@ -200,6 +221,10 @@
     border-radius: 0;
     background: repeating-linear-gradient(90deg, #facc15 0 5px, rgba(10, 14, 22, 0.85) 5px 9px);
     background-size: 9px 3px;
+  }
+
+  /* A swatch moves only while there's one of its kind on the map: still otherwise. */
+  .raya.en-obra.viva {
     animation: cinta 0.65s linear infinite;
   }
 
@@ -257,7 +282,6 @@
   .raya.uso.saturada {
     height: 4px;
     box-shadow: 0 0 6px rgba(248, 113, 113, 0.8);
-    animation: parpadeo 0.9s ease-in-out infinite alternate;
   }
 
   /* A stopped work is a call to action: strong red, blinking, as on the map. */
@@ -265,6 +289,10 @@
     height: 3px;
     background: #ff3b3b;
     box-shadow: 0 0 6px rgba(255, 50, 50, 0.8);
+  }
+
+  .raya.uso.saturada.viva,
+  .raya.detenida.viva {
     animation: parpadeo 0.9s ease-in-out infinite alternate;
   }
 
@@ -278,9 +306,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .raya.detenida,
-    .raya.en-obra,
-    .raya.uso.saturada {
+    .raya.viva {
       animation: none;
     }
   }
