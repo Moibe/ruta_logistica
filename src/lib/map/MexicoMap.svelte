@@ -984,7 +984,7 @@
     // The private railroads' traffic flows along the track while the clock runs.
     (sim.corriendo && layers.vias && !!sim.red) ||
     viasSaturadas().length > 0 ||
-    (sim.corriendo && obrasEnConstruccion().length > 0);
+    (sim.corriendo && (obrasEnConstruccion().length > 0 || centralesEnObra().length > 0 || ductosEnObra().length > 0));
 
   function requestDraw() {
     if (frame) return;
@@ -1011,9 +1011,11 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pintarPrevia(ctx, now);
     pintarTrafico(ctx);
+    pintarDuctosEnObra(ctx);
     pintarSaturadas(ctx, now);
     pintarEnConstruccion(ctx, now);
     pintarObras(ctx, now);
+    pintarCentralesEnObra(ctx, now);
     pintarUnidades(ctx, now);
   }
 
@@ -1252,12 +1254,12 @@
       const hot = hovered?.kind === 'ducto' ? hovered.ducto.id : null;
       for (const { d, path: p } of ductoPaths) {
         const s = situacionAhora(d);
-        if (s === 'no') continue;
+        // Under way, its dashes run every frame (`pintarDuctosEnObra`).
+        if (s === 'no' || s === 'obra') continue;
         const ancho = d.red === 'sng' ? 1.5 : d.red === 'importacion' ? 0.8 : d.tipo === 'crudo' ? 1.4 : 1.1;
         ctx.save();
         ctx.globalAlpha = d.red === 'importacion' ? 0.4 : s === 'fuera' ? 0.5 : d.tipo === 'gas' && d.red !== 'privado' ? 0.9 : 0.8;
-        if (s === 'obra') ctx.setLineDash([4 / k, 3 / k]);
-        else if (s === 'fuera') ctx.setLineDash([1.4 / k, 2.6 / k]);
+        if (s === 'fuera') ctx.setLineDash([1.4 / k, 2.6 / k]);
         ctx.strokeStyle = d.id === hot ? '#ffffff' : colorDucto(d);
         ctx.lineWidth = (d.id === hot ? ancho + 1 : ancho) / k;
         ctx.stroke(p);
@@ -1559,16 +1561,19 @@
         } else {
           ctx.fillStyle = 'rgba(3, 9, 18, 0.65)';
           ctx.fill();
-          ctx.strokeStyle = c;
-          ctx.lineWidth = 1.5;
-          // Under way: dashed. Only announced (Realidad): dotted and faint.
-          if (vis === 'anunciada') {
-            ctx.globalAlpha = 0.55;
-            ctx.setLineDash([1, 2.5]);
-          } else if (vis !== 'servicio') ctx.setLineDash([2, 2]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.globalAlpha = 1;
+          // Under way, its ring turns every frame (`pintarCentralesEnObra`). Only announced
+          // (Realidad): dotted and faint.
+          if (vis !== 'obra') {
+            ctx.strokeStyle = c;
+            ctx.lineWidth = 1.5;
+            if (vis === 'anunciada') {
+              ctx.globalAlpha = 0.55;
+              ctx.setLineDash([1, 2.5]);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 1;
+          }
         }
         if (hot || elegida) {
           ctx.beginPath();
@@ -2538,6 +2543,21 @@
     central: 'central eléctrica',
   };
 
+  /** Which moving swatches of the energy and pipeline legends have something on the map now. */
+  const leyendaViva = $derived.by(() => {
+    sim.horas;
+    const centrales = PLANTAS.filter((p) => plantaVisible(p) === 'obra').map((p) => (p.obra ? sim.obrasEnergia.get(p.obra) : null));
+    const gas = OBRAS_GAS.map((o) => sim.obrasEnergia.get(o.id)).filter((e) => e?.fase === 'en-obra');
+    const detenidaGas = sim.modo === 'juego' && gas.some((e) => e?.detenida);
+    return {
+      centralEnObra: centrales.some((e) => !(sim.modo === 'juego' && e?.detenida)),
+      centralDetenida: sim.modo === 'juego' && centrales.some((e) => e?.detenida),
+      ductoEnObra: DUCTOS.some((d) => situacionAhora(d) === 'obra'),
+      gasEnObra: gas.some((e) => !(sim.modo === 'juego' && e?.detenida)),
+      gasDetenido: detenidaGas,
+    };
+  });
+
   /** Whether the layer of a stop's site is on (it then draws and names the site itself). */
   function capaDelSitio(clave: string): boolean {
     const tipo = clave.slice(0, clave.indexOf(':'));
@@ -2610,6 +2630,83 @@
     ctx.restore();
   }
 
+  /**
+   * The power plants under construction: their ring, in their technology's colour, turns while the
+   * clock runs. A CFE work stopped for lack of money: a red ring that blinks (a call to action).
+   */
+  function centralesEnObra(): { i: number; detenida: boolean }[] {
+    if (!layers.energia) return [];
+    const lista: { i: number; detenida: boolean }[] = [];
+    PLANTAS.forEach((p, i) => {
+      if (plantaVisible(p) !== 'obra') return;
+      const e = p.obra ? sim.obrasEnergia.get(p.obra) : null;
+      lista.push({ i, detenida: sim.modo === 'juego' && !!e?.detenida });
+    });
+    return lista;
+  }
+
+  function pintarCentralesEnObra(ctx: CanvasRenderingContext2D, now: number) {
+    const obras = centralesEnObra();
+    if (!obras.length) return;
+    const k = transform.k;
+    const t = pulso(now);
+    ctx.save();
+    for (const { i, detenida } of obras) {
+      const p = PLANTAS[i];
+      const x = transform.applyX(plantaPts[i][0]);
+      const y = transform.applyY(plantaPts[i][1]);
+      if (x < -20 || x > width + 20 || y < -20 || y > height + 20) continue;
+      const r = radioPlanta(p.mw) * (k >= 3 ? 1.4 : 1);
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      if (detenida) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = `rgba(255, 50, 50, ${0.15 + 0.3 * t})`;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.restore();
+        ctx.strokeStyle = `rgba(255, 59, 59, ${0.55 + 0.45 * t})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      } else {
+        ctx.setLineDash([2, 2]);
+        ctx.lineDashOffset = -cinta * 8;
+        ctx.strokeStyle = colorTec(p.tecnologia);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    ctx.restore();
+  }
+
+  /** The pipelines under construction (real ones, on their dates): dashed in their colour, running while the clock runs. */
+  function ductosEnObra(): { path: Path2D; d: Ducto }[] {
+    if (!layers.ductos) return [];
+    return ductoPaths.filter(({ d }) => situacionAhora(d) === 'obra').map(({ d, path }) => ({ path, d }));
+  }
+
+  function pintarDuctosEnObra(ctx: CanvasRenderingContext2D) {
+    const obras = ductosEnObra();
+    if (!obras.length) return;
+    const k = transform.k;
+    const hot = hovered?.kind === 'ducto' ? hovered.ducto.id : null;
+    ctx.save();
+    ctx.translate(transform.x, transform.y);
+    ctx.scale(k, k);
+    for (const { path, d } of obras) {
+      const ancho = d.red === 'sng' ? 1.5 : d.red === 'importacion' ? 0.8 : d.tipo === 'crudo' ? 1.4 : 1.1;
+      ctx.globalAlpha = d.red === 'importacion' ? 0.4 : 0.85;
+      ctx.setLineDash([4 / k, 3 / k]);
+      ctx.lineDashOffset = -(cinta * CINTA_PX_S) / k;
+      ctx.strokeStyle = d.id === hot ? '#ffffff' : colorDucto(d);
+      ctx.lineWidth = (d.id === hot ? ancho + 1 : ancho) / k;
+      ctx.stroke(path);
+    }
+    ctx.restore();
+  }
+
   /** By use, the saturated lines (more trains than fit): they blink. */
   function viasSaturadas(): Path2D[] {
     if (!layers.vias || modoVias !== 'uso' || !sim.red) return [];
@@ -2668,6 +2765,7 @@
   function hayDetenidas(): boolean {
     if (sim.modo !== 'juego') return false;
     if (layers.polos && [...sim.obras.values()].some((o) => o.fase === 'en-obra' && o.detenida)) return true;
+    if (centralesEnObra().some((o) => o.detenida)) return true;
     return obrasEnConstruccion().some((o) => o.detenida);
   }
 
@@ -4368,7 +4466,10 @@
     <span class="label sub-leyenda">Situación de las centrales</span>
     <ul class="leyenda">
       <li><span class="punto nueva"></span>Nueva de la CFE, en servicio</li>
-      <li><span class="punto anillo punteado"></span>CFE en construcción</li>
+      <li><span class="punto anillo punteado" class:gira={leyendaViva.centralEnObra}></span>CFE en construcción</li>
+      {#if sim.modo === 'juego'}
+        <li><span class="punto anillo detenida" class:late={leyendaViva.centralDetenida}></span>Construcción detenida</li>
+      {/if}
       {#if sim.modo === 'realidad'}
         <li><span class="punto anillo tenue"></span>Anunciada</li>
       {/if}
@@ -4418,7 +4519,11 @@
     <!-- What's drawn over any pipeline, whatever it carries: first, as in the track's legend. -->
     <span class="label sub-leyenda">Situación</span>
     <ul class="leyenda">
-      <li><span class="raya en-obra"></span>En construcción</li>
+      <li><span class="raya en-obra" class:corre={leyendaViva.ductoEnObra}></span>En construcción</li>
+      {#if sim.modo === 'juego'}
+        <li><span class="raya cinta" class:corre={leyendaViva.gasEnObra}></span>Obra del Estado en construcción</li>
+        <li><span class="raya detenida" class:late={leyendaViva.gasDetenido}></span>Construcción detenida</li>
+      {/if}
       <li><span class="raya fuera"></span>Fuera de operación</li>
     </ul>
     <span class="label sub-leyenda">Qué llevan</span>
@@ -4684,6 +4789,77 @@
 
   .punto.punteado {
     border-style: dashed;
+  }
+
+  /* The legends' moving swatches, as on the map, only while there's one of their kind on it. */
+  .punto.punteado.gira {
+    animation: gira 3s linear infinite;
+  }
+
+  @keyframes gira {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .punto.anillo.detenida {
+    border-color: #ff3b3b;
+    box-shadow: 0 0 5px rgba(255, 50, 50, 0.7);
+  }
+
+  .raya.detenida {
+    height: 3px;
+    background: #ff3b3b;
+    box-shadow: 0 0 6px rgba(255, 50, 50, 0.8);
+  }
+
+  .raya.cinta {
+    height: 3px;
+    border-radius: 0;
+    background: repeating-linear-gradient(90deg, #facc15 0 5px, rgba(10, 14, 22, 0.85) 5px 9px);
+    background-size: 9px 3px;
+  }
+
+  .raya.cinta.corre {
+    animation: cinta 0.65s linear infinite;
+  }
+
+  .raya.en-obra.corre {
+    border-top: 0;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, rgba(244, 241, 222, 0.85) 0 4px, transparent 4px 7px);
+    background-size: 7px 2px;
+    animation: cinta-7 0.5s linear infinite;
+  }
+
+  @keyframes cinta {
+    to {
+      background-position: 9px 0;
+    }
+  }
+
+  @keyframes cinta-7 {
+    to {
+      background-position: 7px 0;
+    }
+  }
+
+  .late {
+    animation: late 0.9s ease-in-out infinite alternate;
+  }
+
+  @keyframes late {
+    to {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gira,
+    .corre,
+    .late {
+      animation: none;
+    }
   }
 
   .punto.tenue {
