@@ -328,6 +328,8 @@
   const CASCO_PX = 13;
   /** The buyers' tankers: a light crude tone, so they read on the dark sea apart from the player's ships. */
   const PETROLERO = '#e3935a';
+  /** A work under way: caution-tape yellow, brighter and colder than the track's amber. */
+  const OBRA_EN_CURSO = '#facc15';
   /** How far the camera can slide before the geography layer is repainted. */
   const MARGEN = 256;
 
@@ -973,8 +975,9 @@
     (sim.corriendo && (sim.trenes.length > 0 || sim.barcos.length > 0 || [...sim.obras.values()].some((o) => o.fase !== 'por-construir'))) ||
     tablero.trazando ||
     sim.siguiendo ||
-    // A stopped work keeps blinking, even with the clock paused.
-    hayDetenidas();
+    // A stopped work keeps blinking, even with the clock paused; one under way, its tape runs with the clock.
+    hayDetenidas() ||
+    (sim.corriendo && obrasEnConstruccion().length > 0);
 
   function requestDraw() {
     if (frame) return;
@@ -1000,7 +1003,7 @@
     ctx.drawImage(fondo, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pintarPrevia(ctx, now);
-    pintarDetenidas(ctx, now);
+    pintarEnConstruccion(ctx, now);
     pintarObras(ctx, now);
     pintarUnidades(ctx, now);
   }
@@ -1251,21 +1254,15 @@
         ctx.stroke(p);
         ctx.restore();
       }
-      // The State's gas work over the pipeline it widens: dashed ink-white while
-      // it's being built, a broad green line once it's done.
+      // The State's gas work over the pipeline it widens, once it's done: a broad green line.
+      // While it's being built it's drawn every frame (`pintarEnConstruccion`).
       for (const { d, path: p } of ductoPaths) {
         const o = OBRA_DEL_DUCTO.get(d.id);
         const est = o ? sim.obrasEnergia.get(o.id) : null;
-        if (!est || est.fase === 'por-construir') continue;
+        if (!est || est.fase !== 'en-servicio') continue;
         ctx.save();
-        if (est.fase === 'en-obra') {
-          ctx.setLineDash([4 / k, 3 / k]);
-          ctx.strokeStyle = 'rgba(244, 241, 222, 0.85)';
-          ctx.lineWidth = 2.2 / k;
-        } else {
-          ctx.strokeStyle = GAS;
-          ctx.lineWidth = 2.8 / k;
-        }
+        ctx.strokeStyle = GAS;
+        ctx.lineWidth = 2.8 / k;
         ctx.stroke(p);
         ctx.restore();
       }
@@ -1302,19 +1299,7 @@
         ctx.stroke(op.path);
         ctx.restore();
       }
-      // Works under way: their line dashed in ink-white.
-      for (const [id, o] of sim.obrasVia) {
-        if (o.fase !== 'en-obra') continue;
-        const op = obraPaths.get(id);
-        if (!op) continue;
-        ctx.save();
-        ctx.setLineDash([4 / k, 3 / k]);
-        // A stopped one blinks red over this, every frame (`pintarDetenidas`).
-        ctx.strokeStyle = 'rgba(244, 241, 222, 0.85)';
-        ctx.lineWidth = 1.6 / k;
-        ctx.stroke(op.path);
-        ctx.restore();
-      }
+      // Works under way are drawn every frame, over this (`pintarEnConstruccion`).
       if (viaMuerta) {
         ctx.save();
         ctx.setLineDash([2.5 / k, 2.5 / k]);
@@ -2475,67 +2460,91 @@
     pintarAnillos(ctx, b, hx - Math.cos(rumbo) * L * 0.5, hy - Math.sin(rumbo) * L * 0.5, now, Math.max(9, L * 0.62));
   }
 
+  /** 0 to 1 and back about once a second: the beat stopped works blink to. */
+  const pulso = (now: number) => 0.5 + 0.5 * Math.sin((now / 1000) * Math.PI * 2 * 1.1);
+  /** Seconds the caution tape of the works under way has run: it only moves while the clock runs. */
+  let cinta = 0;
+  let cintaAntes = 0;
+  /** Screen px a second the tape's dashes run along the line. */
+  const CINTA_PX_S = 14;
+
+  /** The player's works under way on a layer that's showing, and whether each is stopped. */
+  function obrasEnConstruccion(): { path: Path2D; detenida: boolean }[] {
+    const lista: { path: Path2D; detenida: boolean }[] = [];
+    if (layers.vias)
+      for (const [id, o] of sim.obrasVia) {
+        if (o.fase !== 'en-obra') continue;
+        const op = obraPaths.get(id);
+        if (op) lista.push({ path: op.path, detenida: sim.modo === 'juego' && o.detenida });
+      }
+    if (layers.ductos)
+      for (const { d, path } of ductoPaths) {
+        const o = OBRA_DEL_DUCTO.get(d.id);
+        const e = o ? sim.obrasEnergia.get(o.id) : null;
+        if (e?.fase === 'en-obra') lista.push({ path, detenida: sim.modo === 'juego' && e.detenida });
+      }
+    return lista;
+  }
+
+  /** Whether some work of the player's is stopped (its till ran dry) and on a layer that's showing. */
+  function hayDetenidas(): boolean {
+    if (sim.modo !== 'juego') return false;
+    if (layers.polos && [...sim.obras.values()].some((o) => o.fase === 'en-obra' && o.detenida)) return true;
+    return obrasEnConstruccion().some((o) => o.detenida);
+  }
+
+  /**
+   * The works under way, every frame. Going ahead: caution tape, yellow dashes on a dark casing
+   * that run along the line while the clock runs. Stopped for lack of money: a call to action, a
+   * strong red that blinks, with a glow. Blinking is kept for that alone (the user's choice).
+   */
+  function pintarEnConstruccion(ctx: CanvasRenderingContext2D, now: number) {
+    const dt = cintaAntes ? Math.min(0.1, (now - cintaAntes) / 1000) : 0;
+    cintaAntes = now;
+    if (sim.corriendo) cinta += dt;
+    const obras = obrasEnConstruccion();
+    if (!obras.length) return;
+    const t = pulso(now);
+    const k = transform.k;
+    ctx.save();
+    ctx.translate(transform.x, transform.y);
+    ctx.scale(k, k);
+    ctx.lineJoin = 'round';
+    for (const o of obras) {
+      ctx.save();
+      if (o.detenida) {
+        ctx.lineCap = 'round';
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = `rgba(255, 50, 50, ${0.12 + 0.3 * t})`;
+        ctx.lineWidth = 9 / k;
+        ctx.stroke(o.path);
+        ctx.restore();
+        ctx.strokeStyle = `rgba(255, 59, 59, ${0.55 + 0.45 * t})`;
+        ctx.lineWidth = 2.6 / k;
+        ctx.stroke(o.path);
+      } else {
+        ctx.lineCap = 'butt';
+        ctx.strokeStyle = 'rgba(10, 14, 22, 0.85)';
+        ctx.lineWidth = 3.2 / k;
+        ctx.stroke(o.path);
+        ctx.setLineDash([5 / k, 4 / k]);
+        ctx.lineDashOffset = -(cinta * CINTA_PX_S) / k;
+        ctx.strokeStyle = OBRA_EN_CURSO;
+        ctx.lineWidth = 2 / k;
+        ctx.stroke(o.path);
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   /**
    * The polos' living part, every frame: a ring that fills as the work
    * advances (red when it has stopped for lack of money), and, once
    * operating, one that fills with occupancy. A built polo no train reaches
    * gets a dashed grey ring: nobody moves in there yet.
    */
-  /** 0 to 1 and back about once a second: the beat stopped works blink to. */
-  const pulso = (now: number) => 0.5 + 0.5 * Math.sin((now / 1000) * Math.PI * 2 * 1.1);
-
-  /** Whether some work of the player's is stopped (its till ran dry) and on a layer that's showing. */
-  function hayDetenidas(): boolean {
-    if (sim.modo !== 'juego') return false;
-    if (layers.vias && [...sim.obrasVia.values()].some((o) => o.fase === 'en-obra' && o.detenida)) return true;
-    if (layers.polos && [...sim.obras.values()].some((o) => o.fase === 'en-obra' && o.detenida)) return true;
-    return layers.ductos && OBRAS_GAS.some((o) => {
-      const e = sim.obrasEnergia.get(o.id);
-      return e?.fase === 'en-obra' && e.detenida;
-    });
-  }
-
-  /**
-   * A work stopped for lack of money is a call to action: its line blinks in a strong red, with a
-   * glow, every frame (the rail works, and the State's gas pipeline when the pipelines show).
-   */
-  function pintarDetenidas(ctx: CanvasRenderingContext2D, now: number) {
-    if (sim.modo !== 'juego') return;
-    const caminos: Path2D[] = [];
-    if (layers.vias)
-      for (const [id, o] of sim.obrasVia) {
-        if (o.fase !== 'en-obra' || !o.detenida) continue;
-        const op = obraPaths.get(id);
-        if (op) caminos.push(op.path);
-      }
-    if (layers.ductos)
-      for (const { d, path } of ductoPaths) {
-        const o = OBRA_DEL_DUCTO.get(d.id);
-        const e = o ? sim.obrasEnergia.get(o.id) : null;
-        if (e?.fase === 'en-obra' && e.detenida) caminos.push(path);
-      }
-    if (!caminos.length) return;
-    const t = pulso(now);
-    const k = transform.k;
-    ctx.save();
-    ctx.translate(transform.x, transform.y);
-    ctx.scale(k, k);
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (const p of caminos) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = `rgba(255, 50, 50, ${0.12 + 0.3 * t})`;
-      ctx.lineWidth = 9 / k;
-      ctx.stroke(p);
-      ctx.restore();
-      ctx.strokeStyle = `rgba(255, 59, 59, ${0.55 + 0.45 * t})`;
-      ctx.lineWidth = 2.6 / k;
-      ctx.stroke(p);
-    }
-    ctx.restore();
-  }
-
   function pintarObras(ctx: CanvasRenderingContext2D, now: number) {
     // In Realidad there's no published progress or occupancy to ring.
     if (!layers.polos || !projection || sim.modo === 'realidad') return;

@@ -184,9 +184,22 @@
     box-shadow: 0 0 0 1px rgba(244, 241, 222, 0.35);
   }
 
+  /* A work going ahead: caution tape, yellow dashes on a dark casing that run, as on the map. */
   .raya.en-obra {
-    height: 0;
-    border-top: 2px dashed rgba(244, 241, 222, 0.85);
+    height: 3px;
+    border-radius: 0;
+    background: repeating-linear-gradient(90deg, #facc15 0 5px, rgba(10, 14, 22, 0.85) 5px 9px);
+    background-size: 9px 3px;
+    animation: cinta 0.65s linear infinite;
+  }
+
+  @keyframes cinta {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 9px 0;
+    }
   }
 
   /* The same strokes as the map's track in «Clase». */
@@ -218,7 +231,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .raya.detenida {
+    .raya.detenida,
+    .raya.en-obra {
       animation: none;
     }
   }

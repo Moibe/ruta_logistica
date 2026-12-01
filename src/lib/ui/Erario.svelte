@@ -476,7 +476,7 @@
       <span class="valor">
         <!-- With less room the counts go to the title and the label shortens; a stopped work still shows. -->
         <span class="conteo">
-          {obrasEnCurso} en construcción{#if obrasDetenidas}<span class="alerta"> ({obrasDetenidas} detenida{obrasDetenidas > 1 ? 's' : ''})</span>{/if}
+          {obrasEnCurso} en construcción{#if obrasDetenidas}<span class="alerta">&nbsp;({obrasDetenidas} detenida{obrasDetenidas > 1 ? 's' : ''})</span>{/if}
           · {obrasHechas} hechas
         </span>
         {#if obrasDetenidas}<span class="alerta solo-angosto">{obrasDetenidas} detenida{obrasDetenidas > 1 ? 's' : ''}</span>{/if}
