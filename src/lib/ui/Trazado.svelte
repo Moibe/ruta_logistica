@@ -102,7 +102,7 @@
     flex-direction: column;
     gap: 0.5rem;
     padding: 0.6rem 0.75rem;
-    border-color: rgba(255, 209, 102, 0.4);
+    border-color: var(--ks-ffd166-a400);
   }
 
   .fila {
@@ -114,7 +114,7 @@
 
   .ayuda {
     font-size: 0.8rem;
-    color: #ffe2a3;
+    color: var(--kt-ffe2a3);
   }
 
   .paradas {
@@ -132,8 +132,8 @@
     gap: 0.35rem;
     padding: 0.15rem 0.5rem 0.15rem 0.2rem;
     border-radius: 999px;
-    background: rgba(255, 209, 102, 0.1);
-    border: 1px solid rgba(255, 209, 102, 0.3);
+    background: var(--ks-ffd166-a100);
+    border: 1px solid var(--ks-ffd166-a300);
     font-size: 0.74rem;
   }
 
@@ -144,7 +144,7 @@
     height: 1.1rem;
     border-radius: 50%;
     background: var(--warn);
-    color: #1a1205;
+    color: var(--kt-1a1205);
     font-size: 0.62rem;
   }
 
@@ -156,7 +156,7 @@
   .aviso {
     margin: 0;
     font-size: 0.72rem;
-    color: #ffc1c1;
+    color: var(--kt-ffc1c1);
   }
 
   .botones {
@@ -176,42 +176,42 @@
   }
 
   .despachar:not(:disabled) {
-    border-color: rgba(255, 209, 102, 0.55);
-    background: rgba(255, 209, 102, 0.14);
-    color: #fff1cc;
+    border-color: var(--ks-ffd166-a550);
+    background: var(--ks-ffd166-a140);
+    color: var(--kt-fff1cc);
   }
 
   .despachar:not(:disabled):hover {
-    background: rgba(255, 209, 102, 0.22);
+    background: var(--ks-ffd166-a220);
   }
 
   /* Laying out a ship: the same strip, in the sea's cyan. */
   .trazado.mar {
-    border-color: rgba(76, 201, 255, 0.4);
+    border-color: var(--ks-4cc9ff-a400);
   }
 
   .mar .ayuda {
-    color: #bfeaff;
+    color: var(--kt-bfeaff);
   }
 
   .mar .paradas li {
-    background: rgba(76, 201, 255, 0.1);
-    border-color: rgba(76, 201, 255, 0.3);
+    background: var(--ks-4cc9ff-a100);
+    border-color: var(--ks-4cc9ff-a300);
   }
 
   .mar .paradas b {
     background: var(--accent);
-    color: #04121f;
+    color: var(--kt-04121f);
   }
 
   .mar .despachar:not(:disabled) {
-    border-color: rgba(76, 201, 255, 0.55);
-    background: rgba(76, 201, 255, 0.14);
-    color: #d6f2ff;
+    border-color: var(--ks-4cc9ff-a550);
+    background: var(--ks-4cc9ff-a140);
+    color: var(--kt-d6f2ff);
   }
 
   .mar .despachar:not(:disabled):hover {
-    background: rgba(76, 201, 255, 0.22);
+    background: var(--ks-4cc9ff-a220);
   }
 
   .clases {

@@ -847,11 +847,11 @@
 
   .mes {
     font-size: 0.68rem;
-    color: #b7f5cf;
+    color: var(--kt-b7f5cf);
   }
 
   .cfe {
-    color: #fde68a;
+    color: var(--kt-fde68a);
   }
 
   .label.infra {
@@ -872,11 +872,11 @@
 
   .capa-boton:hover,
   .capa-boton.abierto {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--ks-ffffff-a40);
   }
 
   .label.energia {
-    color: #fde68a;
+    color: var(--kt-fde68a);
   }
 
   /* The electricity panel, under its cell. */
@@ -896,7 +896,7 @@
     font-size: 0.62rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #fde68a;
+    color: var(--kt-fde68a);
   }
 
   .elec-pais {
@@ -948,20 +948,20 @@
     height: 7px;
     margin-right: 0.35rem;
     border-radius: 50%;
-    background: #4ade80;
+    background: var(--ks-4ade80);
   }
 
   .elec tr.justo .punto {
-    background: #fbbf24;
+    background: var(--ks-fbbf24);
   }
 
   .elec tr.critico .punto {
-    background: #f87171;
+    background: var(--ks-f87171);
   }
 
   .elec tr.critico td:first-child,
   .elec tr.critico td.mono {
-    color: #fca5a5;
+    color: var(--kt-fca5a5);
   }
 
   .sec-titulo {
@@ -1006,15 +1006,15 @@
   }
 
   .sec dd.alerta {
-    color: #ff9b9b;
+    color: var(--kt-ff9b9b);
   }
 
   .elec-titulo.export {
-    color: #fcd34d;
+    color: var(--kt-fcd34d);
   }
 
   .elec-titulo.pemex {
-    color: #e0a458;
+    color: var(--kt-e0a458);
   }
 
   .elec-nota {
@@ -1024,23 +1024,23 @@
   }
 
   .elec-nota .critica {
-    color: #f87171;
+    color: var(--kt-f87171);
   }
 
   .elec-nota .justa {
-    color: #fbbf24;
+    color: var(--kt-fbbf24);
   }
 
   .electricidad .critica {
-    color: #f87171;
+    color: var(--kt-f87171);
   }
 
   .electricidad .justa {
-    color: #fbbf24;
+    color: var(--kt-fbbf24);
   }
 
   .electricidad .holgada {
-    color: #4ade80;
+    color: var(--kt-4ade80);
   }
 
   /* Presupuesto's panel: each till's name with what it pays under it. */
@@ -1060,7 +1060,7 @@
   }
 
   .cajas td.mes {
-    color: #b7f5cf;
+    color: var(--kt-b7f5cf);
   }
 
   .elec-titulo.infra {
@@ -1068,7 +1068,7 @@
   }
 
   .pemex {
-    color: #e0a458;
+    color: var(--kt-e0a458);
   }
 
   /* Two figures in one cell, label and value on each line (three columns for the tills: label, money, monthly payment). */
@@ -1106,7 +1106,7 @@
   }
 
   .label.puertos {
-    color: #7fd8ff;
+    color: var(--kt-7fd8ff);
   }
 
   .doble .valor {
@@ -1118,23 +1118,23 @@
   }
 
   .aereo {
-    color: #c7d2fe;
+    color: var(--kt-c7d2fe);
   }
 
   .combustible {
-    color: #f5b971;
+    color: var(--kt-f5b971);
   }
 
   .export {
-    color: #fcd34d;
+    color: var(--kt-fcd34d);
   }
 
   .mar {
-    color: #7dd3fc;
+    color: var(--kt-7dd3fc);
   }
 
   .agotado {
-    color: #ff9b9b;
+    color: var(--kt-ff9b9b);
   }
 
   .dim {
@@ -1142,7 +1142,7 @@
   }
 
   .alerta {
-    color: #ff9b9b;
+    color: var(--kt-ff9b9b);
   }
 
   /* The way into the catalog, at the far end of the bar. */
@@ -1159,7 +1159,7 @@
   }
 
   .obras-via .ir {
-    color: #f4f1de;
+    color: var(--kt-f4f1de);
   }
 
   .obras-via:hover .ir,

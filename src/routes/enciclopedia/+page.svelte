@@ -128,7 +128,7 @@
 
   .indice li a:hover {
     color: var(--ink);
-    background: rgba(126, 190, 255, 0.07);
+    background: var(--ks-7ebeff-a70);
   }
 
   .indice li.on a {
@@ -142,7 +142,7 @@
     min-width: 0;
     font-size: 0.92rem;
     line-height: 1.65;
-    color: #d3e3f5;
+    color: var(--kt-d3e3f5);
   }
 
   .doc :global(h1) {
@@ -194,7 +194,7 @@
   .doc :global(a) {
     color: var(--accent);
     text-decoration: underline;
-    text-decoration-color: rgba(76, 201, 255, 0.35);
+    text-decoration-color: var(--ks-4cc9ff-a350);
     text-underline-offset: 2px;
   }
 
@@ -207,8 +207,8 @@
     font-size: 0.82em;
     padding: 0.1em 0.35em;
     border-radius: 5px;
-    background: rgba(126, 190, 255, 0.09);
-    color: #bfe6ff;
+    background: var(--ks-7ebeff-a90);
+    color: var(--kt-bfe6ff);
   }
 
   .doc :global(pre) {
@@ -271,7 +271,7 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--muted);
-    background: rgba(126, 190, 255, 0.05);
+    background: var(--ks-7ebeff-a50);
     white-space: nowrap;
   }
 
@@ -290,7 +290,7 @@
   }
 
   .doc :global(tbody tr:hover) {
-    background: rgba(126, 190, 255, 0.04);
+    background: var(--ks-7ebeff-a40);
   }
 
   @media (max-width: 1100px) {

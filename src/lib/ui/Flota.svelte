@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { trazo } from '$lib/ui/tema.svelte';
   import { onMount, untrack } from 'svelte';
   import { goto } from '$app/navigation';
   import { Plegable } from '$lib/state/plegable.svelte';
@@ -206,11 +207,11 @@
           class:mar={tipo === 'barco'}
           onclick={() => abrir(f.id)}
         >
-          <span class="swatch" class:parado={f.parado} class:fuera={f.fuera} style:--c={f.color}></span>
+          <span class="swatch" class:parado={f.parado} class:fuera={f.fuera} style:--c={trazo(f.color)}></span>
           <span class="names">
             <span class="nombre">{f.nombre}</span>
             <span class="linea">{f.linea}</span>
-            <span class="barra"><span style:width="{f.avance * 100}%" style:background={f.color}></span></span>
+            <span class="barra"><span style:width="{f.avance * 100}%" style:background={trazo(f.color)}></span></span>
           </span>
           <span class="id mono">{f.id}</span>
         </button>
@@ -220,7 +221,7 @@
 </aside>
 
 {#if ficha}
-  <section class="ficha panel" style:--c={ficha.u.color}>
+  <section class="ficha panel" style:--c={trazo(ficha.u.color)}>
     <header>
       <span class="nombre">{ficha.u.nombre}</span>
       <button class="close" onclick={() => sim.seleccionar(null)} aria-label="Cerrar">×</button>
@@ -392,26 +393,26 @@
     white-space: nowrap;
     padding: 0.28rem 0.55rem;
     font-size: 0.7rem;
-    border-color: rgba(255, 209, 102, 0.45);
-    color: #fff1cc;
-    background: rgba(255, 209, 102, 0.08);
+    border-color: var(--ks-ffd166-a450);
+    color: var(--kt-fff1cc);
+    background: var(--ks-ffd166-a80);
   }
 
   .nuevo:hover:not(:disabled) {
-    background: rgba(255, 209, 102, 0.16);
-    border-color: rgba(255, 209, 102, 0.6);
+    background: var(--ks-ffd166-a160);
+    border-color: var(--ks-ffd166-a600);
   }
 
   /* Ships are sea things: cyan, not the rail amber. */
   .nuevo.mar {
-    border-color: rgba(76, 201, 255, 0.45);
-    color: #d6f2ff;
-    background: rgba(76, 201, 255, 0.08);
+    border-color: var(--ks-4cc9ff-a450);
+    color: var(--kt-d6f2ff);
+    background: var(--ks-4cc9ff-a80);
   }
 
   .nuevo.mar:hover:not(:disabled) {
-    background: rgba(76, 201, 255, 0.16);
-    border-color: rgba(76, 201, 255, 0.6);
+    background: var(--ks-4cc9ff-a160);
+    border-color: var(--ks-4cc9ff-a600);
   }
 
   .nuevo:disabled {
@@ -437,7 +438,7 @@
 
   .plegar:hover {
     color: var(--ink);
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--ks-ffffff-a50);
   }
 
   .plegar svg {
@@ -493,17 +494,17 @@
   }
 
   .row:hover {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--ks-ffffff-a40);
   }
 
   .row.is-selected {
-    background: rgba(255, 209, 102, 0.1);
-    border-color: rgba(255, 209, 102, 0.38);
+    background: var(--ks-ffd166-a100);
+    border-color: var(--ks-ffd166-a380);
   }
 
   .row.mar.is-selected {
-    background: rgba(76, 201, 255, 0.1);
-    border-color: rgba(76, 201, 255, 0.38);
+    background: var(--ks-4cc9ff-a100);
+    border-color: var(--ks-4cc9ff-a380);
   }
 
   .swatch {
@@ -554,7 +555,7 @@
   .barra {
     height: 2px;
     border-radius: 2px;
-    background: rgba(255, 255, 255, 0.07);
+    background: var(--ks-ffffff-a70);
     overflow: hidden;
   }
 
@@ -622,17 +623,17 @@
   }
 
   .status.parado {
-    background: rgba(203, 213, 225, 0.1);
-    color: #dbe4ef;
+    background: var(--ks-cbd5e1-a100);
+    color: var(--kt-dbe4ef);
   }
 
   .status.canal {
-    background: rgba(76, 201, 255, 0.14);
-    color: #bfeaff;
+    background: var(--ks-4cc9ff-a140);
+    color: var(--kt-bfeaff);
   }
 
   .status.fuera {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--ks-ffffff-a50);
     color: var(--muted);
     border: 1px dashed var(--line);
   }
@@ -721,25 +722,25 @@
 
   /* To the globe: cyan, the sea and the world views. */
   .acciones .globo {
-    border-color: rgba(76, 201, 255, 0.45);
-    color: #d6f2ff;
-    background: rgba(76, 201, 255, 0.08);
+    border-color: var(--ks-4cc9ff-a450);
+    color: var(--kt-d6f2ff);
+    background: var(--ks-4cc9ff-a80);
   }
 
   .acciones .globo:hover {
-    background: rgba(76, 201, 255, 0.16);
-    border-color: rgba(76, 201, 255, 0.6);
+    background: var(--ks-4cc9ff-a160);
+    border-color: var(--ks-4cc9ff-a600);
   }
 
   .retirar:hover {
-    background: rgba(248, 113, 113, 0.12);
-    border-color: rgba(248, 113, 113, 0.45);
+    background: var(--ks-f87171-a120);
+    border-color: var(--ks-f87171-a450);
   }
 
   .retirar.confirmando {
-    background: rgba(248, 113, 113, 0.18);
-    border-color: rgba(248, 113, 113, 0.6);
-    color: #ffd0d0;
+    background: var(--ks-f87171-a180);
+    border-color: var(--ks-f87171-a600);
+    color: var(--kt-ffd0d0);
   }
 
   @media (max-width: 900px) {

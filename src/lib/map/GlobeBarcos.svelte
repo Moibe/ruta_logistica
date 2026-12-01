@@ -1,9 +1,12 @@
 <script lang="ts">
+  import { tema, tinta } from '$lib/ui/tema.svelte';
+  import { aClaro } from '$lib/ui/colorTema.js';
   import { untrack } from 'svelte';
   import { T, useTask, useThrelte } from '@threlte/core';
   import { HTML } from '@threlte/extras';
   import {
     AdditiveBlending,
+    NormalBlending,
     BufferAttribute,
     BufferGeometry,
     Color,
@@ -232,6 +235,33 @@
   });
   // Pemex's tankers with Deer Park's fuel, in fuel's tone.
   const combustibleMat = new MeshBasicMaterial({ color: new Color('#f5b971'), side: DoubleSide });
+  // Light or dark: the shared materials in the theme's colour (each ship keeps its own tint).
+  const COLORES: [MeshBasicMaterial, string][] = [
+    [puenteMat, '#ffffff'],
+    [puertoMat, '#4cc9ff'],
+    [petroleroMat, '#e3935a'],
+    [combustibleMat, '#f5b971'],
+  ];
+  $effect(() => {
+    const claro = tema.actual === 'claro';
+    for (const [m, c] of COLORES) m.color.set(claro ? aClaro(c) : c);
+    // Each ship's loop, hull and glow: added light only washes out on a light sea, so they paint
+    // plainly; the wake (a fade to black, made for adding) hides by day.
+    const mezcla = claro ? NormalBlending : AdditiveBlending;
+    for (const v of vistas) {
+      const c = claro ? aClaro(v.barco.color) : v.barco.color;
+      for (const m of [v.rutaMat, v.cascoMat, v.brilloMat, v.anilloMat]) m.color.set(c);
+      for (const m of [v.rutaMat, v.brilloMat]) {
+        m.blending = mezcla;
+        m.needsUpdate = true;
+      }
+      (v.estela.material as LineBasicMaterial).visible = !claro;
+    }
+    petroleroBrilloMat.color.set(claro ? aClaro('#e3935a') : '#e3935a');
+    petroleroBrilloMat.blending = mezcla;
+    petroleroBrilloMat.needsUpdate = true;
+    invalidate();
+  });
   const petroleros: { casco: Mesh; brillo: Mesh }[] = [];
   function cascosPetroleros(n: number) {
     while (petroleros.length < n) {
@@ -461,7 +491,7 @@
 <T is={etiqueta}>
   {#if etiquetaVisible && seleccionado}
     <HTML occlude={ocean ? [ocean] : false} pointerEvents="none">
-      <span class="nombre" style:color={seleccionado.color}>{seleccionado.nombre}</span>
+      <span class="nombre" style:color={tinta(seleccionado.color)}>{seleccionado.nombre}</span>
     </HTML>
   {/if}
 </T>
@@ -475,13 +505,13 @@
     letter-spacing: 1px;
     transform: translate(9px, -50%);
     text-shadow:
-      0 0 3px rgba(3, 9, 18, 0.95),
-      0 0 6px rgba(3, 9, 18, 0.8);
+      0 0 3px var(--ks-030912-a950),
+      0 0 6px var(--ks-030912-a800);
     user-select: none;
   }
 
   .lejano {
-    color: #cfeaff;
+    color: var(--kt-cfeaff);
   }
 
   .nombre {

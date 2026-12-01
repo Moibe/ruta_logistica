@@ -156,30 +156,30 @@
   }
 
   .m.lote {
-    background: rgba(244, 114, 182, 0.36);
-    border: 1px solid rgba(244, 114, 182, 0.6);
+    background: var(--ks-f472b6-a360);
+    border: 1px solid var(--ks-f472b6-a600);
   }
 
   .m.via {
     height: 3px;
-    background: #ffd166;
+    background: var(--ks-ffd166);
   }
 
   .m.luz {
     height: 0;
-    border-top: 2px dashed #fde68a;
+    border-top: 2px dashed var(--ks-fde68a);
   }
 
   .m.agua {
     height: 3px;
-    background: #60a5fa;
+    background: var(--ks-60a5fa);
   }
 
   .m.gente {
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: #fff1f8;
+    background: var(--ks-fff1f8);
     border: 1.5px solid var(--polo);
   }
 

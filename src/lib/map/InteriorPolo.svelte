@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { trazo } from '$lib/ui/tema.svelte';
   import { alongLinea, paralela, recorrido, type GeoInterior, type Lote, type Pt } from '$lib/domain/interiorGeo';
   import { ESPUELA, interior, MVA_BANCO, sinEnergiaLote, SUBESTACION } from '$lib/domain/interior';
   import { POLOS } from '$lib/domain/sitios';
@@ -294,7 +295,7 @@
     {/if}
 
     <!-- Streets and roads. -->
-    <path d={pathMenores} class="camino" stroke={CAMINO} />
+    <path d={pathMenores} class="camino" stroke={trazo(CAMINO)} />
     {#each caminosMayores as c, i (i)}
       <path
         d={linea(c.puntos)}
@@ -373,7 +374,7 @@
         class:sin-energia={o?.sinEnergia}
         class:sel={n > 0 && loteSel === n - 1}
         style:--lleno={lleno}
-        style:--c={sec?.color ?? '#f472b6'}
+        style:--c={trazo(sec?.color ?? '#f472b6')}
         role="presentation"
         onclick={() => elegirLote(n)}
         onpointerenter={ver(
@@ -428,7 +429,7 @@
 
     <!-- Front: water and drainage. -->
     {#each obraAgua.hechos as h, i (i)}
-      <path d={linea(h)} class="tubo" stroke={AGUA} />
+      <path d={linea(h)} class="tubo" stroke={trazo(AGUA)} />
     {/each}
     <circle
       cx={geo.servicios.tanque[0]}
@@ -436,19 +437,19 @@
       r={9}
       class="tanque"
       class:hecho={estado.av.agua >= 1}
-      style:--c={AGUA}
+      style:--c={trazo(AGUA)}
       role="presentation"
       onpointerenter={ver('Tanque de agua', estado.av.agua >= 1 ? 'Agua potable y drenaje: terminado' : `Agua potable y drenaje: ${Math.round(estado.av.agua * 100)} %`)}
       onpointerleave={salir}
     />
 
     <!-- Front: power. The connection to the CFE's line, then the network inside. -->
-    <path d={linea(conexion)} class="plan-linea" stroke={LUZ} />
+    <path d={linea(conexion)} class="plan-linea" stroke={trazo(LUZ)} />
     {#if luzConexion > 0}
-      <path d={linea([conexion[0], alongLinea(conexion, luzConexion)])} class="cable" stroke={LUZ} />
+      <path d={linea([conexion[0], alongLinea(conexion, luzConexion)])} class="cable" stroke={trazo(LUZ)} />
     {/if}
     {#each obraLuz.hechos as h, i (i)}
-      <path d={linea(h)} class="cable" stroke={LUZ} />
+      <path d={linea(h)} class="cable" stroke={trazo(LUZ)} />
     {/each}
     <rect
       x={geo.servicios.subestacion[0] - 8}
@@ -457,7 +458,7 @@
       height="16"
       class="subestacion"
       class:hecho={estado.av.energia >= 1}
-      style:--c={LUZ}
+      style:--c={trazo(LUZ)}
       role="presentation"
       onpointerenter={ver(
         'Subestación del polo',
@@ -497,10 +498,10 @@
     />
 
     <!-- Front: the rail spur, from the main line. -->
-    <path d={linea(espuela)} class="plan-linea" stroke={RIEL} />
+    <path d={linea(espuela)} class="plan-linea" stroke={trazo(RIEL)} />
     {#if estado.av.espuela > 0}
       <path d={linea([espuela[0], alongLinea(espuela, estado.av.espuela)])} class="espuela-fondo" />
-      <path d={linea([espuela[0], alongLinea(espuela, estado.av.espuela)])} class="espuela" stroke={RIEL} />
+      <path d={linea([espuela[0], alongLinea(espuela, estado.av.espuela)])} class="espuela" stroke={trazo(RIEL)} />
     {/if}
     <path
       d={linea(espuela)}
@@ -564,7 +565,7 @@
   .host {
     position: fixed;
     inset: 0;
-    background: radial-gradient(1200px 800px at 50% 45%, #0b1b2c 0%, #07111d 60%, #04080f 100%);
+    background: radial-gradient(1200px 800px at 50% 45%, var(--ks-0b1b2c) 0%, var(--ks-07111d) 60%, var(--ks-04080f) 100%);
   }
 
   svg {
@@ -602,23 +603,23 @@
   }
 
   .suelo.industrial {
-    fill: rgba(165, 180, 252, 0.08);
+    fill: var(--ks-a5b4fc-a80);
   }
 
   .suelo.residential,
   .suelo.commercial {
-    fill: rgba(138, 164, 194, 0.07);
+    fill: var(--ks-8aa4c2-a70);
   }
 
   .agua-cauce {
     fill: none;
-    stroke: rgba(96, 165, 250, 0.35);
+    stroke: var(--ks-60a5fa-a350);
     stroke-width: 1;
   }
 
   .frontera {
     fill: none;
-    stroke: rgba(248, 113, 113, 0.7);
+    stroke: var(--ks-f87171-a700);
     stroke-width: 1.6;
     stroke-dasharray: 10 4 2 4;
   }
@@ -631,31 +632,31 @@
   }
 
   .camino.mayor {
-    stroke: rgba(170, 192, 216, 0.55);
+    stroke: var(--ks-aac0d8-a550);
     stroke-width: 2;
   }
 
   .camino.troncal {
-    stroke: rgba(214, 228, 243, 0.7);
+    stroke: var(--ks-d6e4f3-a700);
     stroke-width: 3.2;
   }
 
   .linea-electrica {
     fill: none;
-    stroke: rgba(253, 230, 138, 0.45);
+    stroke: var(--ks-fde68a-a450);
     stroke-width: 1;
     stroke-dasharray: 6 4;
   }
 
   .subestacion-cfe {
-    fill: rgba(253, 230, 138, 0.2);
-    stroke: #fde68a;
+    fill: var(--ks-fde68a-a200);
+    stroke: var(--ks-fde68a);
     stroke-width: 1.2;
   }
 
   .via {
     fill: none;
-    stroke: #ffd166;
+    stroke: var(--ks-ffd166);
     stroke-width: 2.4;
     stroke-linecap: round;
   }
@@ -665,13 +666,13 @@
   }
 
   .via.abandonada {
-    stroke: rgba(255, 209, 102, 0.35);
+    stroke: var(--ks-ffd166-a350);
     stroke-width: 1.2;
     stroke-dasharray: 4 4;
   }
 
   .terreno {
-    fill: rgba(244, 114, 182, 0.05);
+    fill: var(--ks-f472b6-a50);
     stroke: var(--polo);
     stroke-width: 2;
     stroke-dasharray: 7 5;
@@ -683,7 +684,7 @@
 
   .lote {
     fill: rgba(244, 114, 182, calc(0.04 + 0.32 * var(--lleno, 0)));
-    stroke: rgba(244, 114, 182, 0.45);
+    stroke: var(--ks-f472b6-a450);
     stroke-width: 1;
     stroke-dasharray: 3 3;
     cursor: pointer;
@@ -696,12 +697,12 @@
   }
 
   .lote.empresa.sin-energia {
-    stroke: #f87171;
+    stroke: var(--ks-f87171);
     stroke-dasharray: 6 4;
   }
 
   .lote.sel {
-    stroke: #fff;
+    stroke: var(--ks-ffffff);
     stroke-width: 2.4;
     stroke-dasharray: none;
   }
@@ -711,50 +712,50 @@
   }
 
   .lote.servicios {
-    fill: rgba(126, 190, 255, 0.1);
-    stroke: rgba(126, 190, 255, 0.45);
+    fill: var(--ks-7ebeff-a100);
+    stroke: var(--ks-7ebeff-a450);
   }
 
   .lote.reserva {
-    fill: rgba(110, 231, 183, 0.06);
-    stroke: rgba(110, 231, 183, 0.3);
+    fill: var(--ks-6ee7b7-a60);
+    stroke: var(--ks-6ee7b7-a300);
   }
 
   .lote:hover {
-    stroke: #ffe4f1;
+    stroke: var(--ks-ffe4f1);
     stroke-width: 1.6;
   }
 
   .franja {
-    fill: rgba(214, 228, 243, 0.07);
-    stroke: rgba(214, 228, 243, 0.45);
+    fill: var(--ks-d6e4f3-a70);
+    stroke: var(--ks-d6e4f3-a450);
     stroke-width: 1;
     stroke-dasharray: 3 3;
   }
 
   .franja.via {
-    fill: rgba(255, 209, 102, 0.08);
-    stroke: rgba(255, 209, 102, 0.5);
+    fill: var(--ks-ffd166-a80);
+    stroke: var(--ks-ffd166-a500);
   }
 
   .franja.ducto {
-    fill: rgba(251, 146, 60, 0.16);
-    stroke: rgba(251, 146, 60, 0.65);
+    fill: var(--ks-fb923c-a160);
+    stroke: var(--ks-fb923c-a650);
   }
 
   .franja.linea {
-    fill: rgba(253, 230, 138, 0.07);
-    stroke: rgba(253, 230, 138, 0.5);
+    fill: var(--ks-fde68a-a70);
+    stroke: var(--ks-fde68a-a500);
   }
 
   .franja.reserva {
-    fill: rgba(110, 231, 183, 0.06);
-    stroke: rgba(244, 114, 182, 0.6);
+    fill: var(--ks-6ee7b7-a60);
+    stroke: var(--ks-f472b6-a600);
   }
 
   .franja.parcela {
-    fill: rgba(167, 139, 250, 0.1);
-    stroke: rgba(167, 139, 250, 0.55);
+    fill: var(--ks-a78bfa-a100);
+    stroke: var(--ks-a78bfa-a550);
   }
 
   .franja:hover {
@@ -763,8 +764,8 @@
   }
 
   .vialidad-plan {
-    fill: rgba(214, 228, 243, 0.04);
-    stroke: rgba(214, 228, 243, 0.3);
+    fill: var(--ks-d6e4f3-a40);
+    stroke: var(--ks-d6e4f3-a300);
     stroke-width: 1;
     stroke-dasharray: 4 4;
   }
@@ -772,13 +773,13 @@
   /* Built road: as wide as the real road (metres, so it scales). */
   .vialidad {
     fill: none;
-    stroke: rgba(201, 214, 230, 0.72);
+    stroke: var(--ks-c9d6e6-a720);
     stroke-width: 24;
     vector-effect: none;
   }
 
   .farol {
-    fill: #fff3c4;
+    fill: var(--ks-fff3c4);
     stroke: none;
   }
 
@@ -804,7 +805,7 @@
 
   .espuela-fondo {
     fill: none;
-    stroke: rgba(4, 8, 15, 0.9);
+    stroke: var(--ks-04080f-a900);
     stroke-width: 6;
     stroke-linecap: round;
   }
@@ -837,19 +838,19 @@
   }
 
   .banco {
-    fill: color-mix(in srgb, #fde68a 55%, transparent);
-    stroke: #fde68a;
+    fill: color-mix(in srgb, var(--ks-fde68a) 55%, transparent);
+    stroke: var(--ks-fde68a);
     stroke-width: 1.2;
   }
 
   .edificio {
     fill: rgba(126, 190, 255, calc(0.08 + 0.5 * var(--av)));
-    stroke: rgba(126, 190, 255, 0.7);
+    stroke: var(--ks-7ebeff-a700);
     stroke-width: 1.2;
   }
 
   .cuadrilla {
-    fill: #fff1f8;
+    fill: var(--ks-fff1f8);
     stroke: var(--polo);
     stroke-width: 1.6;
     animation: trabajo 0.9s ease-in-out infinite alternate;
@@ -866,13 +867,13 @@
   }
 
   .edificio-osm {
-    fill: rgba(214, 228, 243, 0.6);
+    fill: var(--ks-d6e4f3-a600);
   }
 
   .rotulo {
     fill: var(--muted);
     paint-order: stroke;
-    stroke: rgba(4, 8, 15, 0.85);
+    stroke: var(--ks-04080f-a850);
     stroke-width: 3;
     stroke-linejoin: round;
     pointer-events: none;
@@ -889,27 +890,27 @@
   }
 
   .rotulo.riel {
-    fill: #ffd166;
+    fill: var(--ks-ffd166);
   }
 
   .rotulo.luz {
-    fill: #fde68a;
+    fill: var(--ks-fde68a);
   }
 
   .rotulo.carretera {
-    fill: #d6e4f3;
+    fill: var(--ks-d6e4f3);
     font-weight: 600;
   }
 
   .rotulo.pais {
-    fill: rgba(248, 113, 113, 0.85);
+    fill: var(--ks-f87171-a850);
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
 
   .rotulo.lote-rotulo {
-    fill: #ffd6ea;
+    fill: var(--ks-ffd6ea);
   }
 
   .escala {

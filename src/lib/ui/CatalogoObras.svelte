@@ -1442,7 +1442,7 @@
   }
 
   h3.energia {
-    color: #fde68a;
+    color: var(--kt-fde68a);
   }
 
   h3.polos {
@@ -1450,16 +1450,16 @@
   }
 
   h3.puertos {
-    color: #7fd8ff;
+    color: var(--kt-7fd8ff);
   }
 
   h3.pemex,
   .label.pemex {
-    color: #e0a458;
+    color: var(--kt-e0a458);
   }
 
   .label.gas {
-    color: #6ee7b7;
+    color: var(--kt-6ee7b7);
   }
 
   dl.refineria {
@@ -1489,15 +1489,15 @@
   }
 
   h2.rubro.energia {
-    color: #fde68a;
+    color: var(--kt-fde68a);
   }
 
   h2.rubro.pemex {
-    color: #e0a458;
+    color: var(--kt-e0a458);
   }
 
   h2.rubro.puertos {
-    color: #7fd8ff;
+    color: var(--kt-7fd8ff);
   }
 
   /* A till's header: its name, and its count on a line of its own under it. */
@@ -1522,7 +1522,7 @@
   }
 
   .cuenta .saldo {
-    color: #b7f5cf;
+    color: var(--kt-b7f5cf);
   }
 
   /* A till's groups, under it. */
@@ -1549,7 +1549,7 @@
   }
 
   .grupo:hover {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--ks-ffffff-a40);
   }
 
   .grupo .flecha {
@@ -1579,11 +1579,11 @@
   }
 
   .cuenta .en-obra {
-    color: #facc15;
+    color: var(--kt-facc15);
   }
 
   .cuenta .detenida {
-    color: #ff6b6b;
+    color: var(--kt-ff6b6b);
   }
 
   .texto {
@@ -1614,7 +1614,7 @@
 
   .obra:hover {
     border-color: var(--line);
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--ks-ffffff-a30);
   }
 
   .obra .nombre {
@@ -1637,13 +1637,13 @@
   }
 
   .fase.en-servicio {
-    background: rgba(74, 222, 128, 0.14);
-    color: #b7f5cf;
+    background: var(--ks-4ade80-a140);
+    color: var(--kt-b7f5cf);
   }
 
   .fase.detenida {
-    background: rgba(248, 113, 113, 0.14);
-    color: #ffc2c2;
+    background: var(--ks-f87171-a140);
+    color: var(--kt-ffc2c2);
   }
 
   .efecto,
@@ -1651,7 +1651,7 @@
     margin: 0.45rem 0 0;
     font-size: 0.72rem;
     line-height: 1.45;
-    color: #d6e4f3;
+    color: var(--kt-d6e4f3);
   }
 
   .real .label {
@@ -1671,13 +1671,13 @@
   }
 
   .status.en-servicio {
-    background: rgba(74, 222, 128, 0.12);
-    color: #b7f5cf;
+    background: var(--ks-4ade80-a120);
+    color: var(--kt-b7f5cf);
   }
 
   .status.detenida {
-    background: rgba(248, 113, 113, 0.12);
-    color: #ffc2c2;
+    background: var(--ks-f87171-a120);
+    color: var(--kt-ffc2c2);
   }
 
   .cuadrillas {
@@ -1698,15 +1698,15 @@
 
   .cuadrillas .ctl.is-active {
     background: var(--obra-suave);
-    border-color: rgba(244, 241, 222, 0.55);
-    color: #fff;
+    border-color: var(--ks-f4f1de-a550);
+    color: var(--kt-ffffff);
   }
 
   .barra {
     height: 4px;
     margin-bottom: 0.6rem;
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--ks-ffffff-a80);
     overflow: hidden;
   }
 
@@ -1750,7 +1750,7 @@
   }
 
   .aviso {
-    color: #ffc2c2;
+    color: var(--kt-ffc2c2);
   }
 
   .fuentes {
@@ -1789,14 +1789,14 @@
   }
 
   .construir {
-    border-color: rgba(244, 241, 222, 0.45);
+    border-color: var(--ks-f4f1de-a450);
     background: var(--obra-suave);
-    color: #fff;
+    color: var(--kt-ffffff);
   }
 
   .construir:hover:not(:disabled) {
-    background: rgba(244, 241, 222, 0.2);
-    border-color: rgba(244, 241, 222, 0.7);
+    background: var(--ks-f4f1de-a200);
+    border-color: var(--ks-f4f1de-a700);
   }
 
   .construir:disabled {
@@ -1811,14 +1811,14 @@
     z-index: 60;
     display: grid;
     place-items: center;
-    background: rgba(3, 6, 13, 0.55);
+    background: var(--ks-03060d-a550);
   }
 
   .modal {
     width: min(400px, calc(100vw - 2rem));
     padding: 1rem 1.1rem 1.1rem;
     background: var(--glass-strong);
-    border-top: 2px solid #f4f1de;
+    border-top: 2px solid var(--ks-f4f1de);
   }
 
   .modal h2 {
@@ -1830,7 +1830,7 @@
     margin: 0 0 0.5rem;
     font-size: 0.8rem;
     line-height: 1.5;
-    color: #d6e4f3;
+    color: var(--kt-d6e4f3);
   }
 
   .modal b {
@@ -1838,9 +1838,9 @@
   }
 
   .modal .construir {
-    border-color: rgba(244, 241, 222, 0.45);
-    background: rgba(244, 241, 222, 0.12);
-    color: #fff;
+    border-color: var(--ks-f4f1de-a450);
+    background: var(--ks-f4f1de-a120);
+    color: var(--kt-ffffff);
   }
 
   @media (max-width: 900px) {

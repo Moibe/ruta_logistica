@@ -158,7 +158,7 @@
     margin: 0.6rem 0 0;
     font-size: 0.68rem;
     line-height: 1.4;
-    color: #fde68a;
+    color: var(--kt-fde68a);
   }
 
   .acciones {
@@ -173,13 +173,13 @@
     justify-content: center;
     padding: 0.38rem 0.5rem;
     font-size: 0.74rem;
-    border-color: rgba(76, 201, 255, 0.5);
-    background: rgba(76, 201, 255, 0.12);
-    color: #d6f2ff;
+    border-color: var(--ks-4cc9ff-a500);
+    background: var(--ks-4cc9ff-a120);
+    color: var(--kt-d6f2ff);
   }
 
   .entrar:hover:not(:disabled) {
-    background: rgba(76, 201, 255, 0.24);
+    background: var(--ks-4cc9ff-a240);
   }
 
   .entrar:disabled {

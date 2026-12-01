@@ -5,6 +5,8 @@
   import { zoom as d3zoom, zoomIdentity, type ZoomTransform } from 'd3-zoom';
   import type { MultiLineString, MultiPoint } from 'geojson';
   import { untrack } from 'svelte';
+  import { ctx2d } from './temaCanvas';
+  import { tema, tinta, trazo } from '$lib/ui/tema.svelte';
   import type { LonLat } from '$lib/domain/geo';
   import { CLASES_BARCO } from '$lib/domain/barcos';
   import { kmTravesia } from '$lib/domain/mar';
@@ -715,6 +717,12 @@
     ensucia();
   };
 
+  // Light or dark: the geography and everything over it, painted again in the theme's colours.
+  $effect(() => {
+    tema.actual;
+    untrack(ensuciaCapa);
+  });
+
   // ---- projection & baking -------------------------------------------------
 
   function rebuild() {
@@ -1087,10 +1095,10 @@
   }
 
   function draw(now: number) {
-    const ctx = canvas?.getContext('2d');
+    const ctx = ctx2d(canvas);
     if (!ctx || !projection || !fondo) return;
     if (fondoSucio) {
-      const f = fondo.getContext('2d');
+      const f = ctx2d(fondo);
       if (f) pintarFondo(f);
       fondoSucio = false;
     }
@@ -1499,7 +1507,7 @@
       Math.abs(transform.x - v.x) <= MARGEN &&
       Math.abs(transform.y - v.y) <= MARGEN;
     if (vale) return;
-    const g = capa.getContext('2d');
+    const g = ctx2d(capa);
     if (g) pintarCapa(g);
   }
 
@@ -3961,7 +3969,7 @@
   >
     {#if hovered.kind === 'unidad'}
       {@const u = hovered.unidad}
-      <span class="label tip-kind" style:color={u.color}>
+      <span class="label tip-kind" style:color={tinta(u.color)}>
         {u.tipo === 'barco' ? `${CLASES_BARCO[u.clase].nombre} · ${u.id}` : `Tren · ${u.id}`}
       </span>
       <strong>{u.nombre}</strong>
@@ -3978,14 +3986,14 @@
       {@const faltan = Math.max(0, p.trayecto.horas - (sim.horas - p.salida))}
       {@const llega = `${fmt.format(Math.round(p.barriles / 1000))} mil barriles · llega en ${faltan >= 48 ? `${Math.round(faltan / 24)} días` : `${Math.round(faltan)} horas`}`}
       {#if p.carga === 'combustible'}
-        <span class="label tip-kind" style:color={COMBUSTIBLE}>Buque tanque que renta Pemex</span>
+        <span class="label tip-kind" style:color={tinta(COMBUSTIBLE)}>Buque tanque que renta Pemex</span>
         <strong>Combustibles de Deer Park a {nombreCorto(p.destino)}</strong>
         <span class="tip-sub">{llega}</span>
         <span class="tip-sub">
           No es tuyo. Lleva la parte de Deer Park que llega a México, el {Math.round(PARTE_DEER_PARK_A_MEXICO * 100)} % de lo que hace (Pemex, 2022): {fmtMil(sim.deerParkAMexico)} mil barriles diarios, que entran por Tuxpan a los poliductos del centro. Lo demás se vende en Estados Unidos, salvo lo que tus buques tanque recojan en Houston.
         </span>
       {:else}
-        <span class="label tip-kind" style:color={CRUDO}>Petrolero de un comprador</span>
+        <span class="label tip-kind" style:color={tinta(CRUDO)}>Petrolero de un comprador</span>
         <strong>Crudo de {p.origen === 'cayo-arcas' ? 'Cayo Arcas' : nombreCorto(p.origen)} a {destino?.hacia ?? p.destino}</strong>
         <span class="tip-sub">{llega}</span>
         <span class="tip-sub">No es tuyo: es el barco de quien compra el crudo que el país no refina. En 2018 se fue el 53 % a Estados Unidos, el 17 % a Europa y el 27 % al Lejano Oriente (Balance Nacional de Energía).</span>
@@ -3998,7 +4006,7 @@
         <span class="tip-sub">{hovered.puerta.nombre}{hovered.puerta.nota ? ` · ${hovered.puerta.nota}` : ''}</span>
         {#if `puerta:${hovered.puerta.id}` === DEER_PARK_MX.puerto}
           {#if sim.modo === 'juego' && sim.deerParkPropia}
-            <span class="tip-rail" style:color={COMBUSTIBLE}>
+            <span class="tip-rail" style:color={tinta(COMBUSTIBLE)}>
               Deer Park manda a México {fmtMil(sim.deerParkAMexico)} mil b/d en buques que renta Pemex, a Tuxpan; en su patio esperan {fmtMil(sim.enPatio('deer-park') / 1000)} mil barriles para tus buques tanque. Lo que no recogen se vende en Estados Unidos.
             </span>
           {:else if sim.modo === 'juego'}
@@ -4066,12 +4074,12 @@
       {@const refDelPuerto = REFINERIA_DEL_PUERTO.get(`puerto:${hovered.puerto.id}`)}
       {#if refDelPuerto && sim.modo === 'juego'}
         {@const _reloj = sim.horas}
-        <span class="tip-sub" style:color={COMBUSTIBLE}>
+        <span class="tip-sub" style:color={tinta(COMBUSTIBLE)}>
           Los buques tanque cargan aquí combustible de la refinería {refineriaPorId(refDelPuerto)?.corto}: {fmtMil(sim.enPatio(refDelPuerto) / 1000)} mil barriles en espera
         </span>
       {/if}
       {#if BASES_ABASTO.has(`puerto:${hovered.puerto.id}`) && layers.plataformas}
-        <span class="tip-sub" style:color={PLATAFORMA}>Base de abasto costa afuera: aquí cargan los barcos abastecedores</span>
+        <span class="tip-sub" style:color={tinta(PLATAFORMA)}>Base de abasto costa afuera: aquí cargan los barcos abastecedores</span>
       {/if}
       {@const pet = layers.combustibles ? PUERTOS_COMBUSTIBLE[hovered.puerto.id] : null}
       {#if pet}
@@ -4099,7 +4107,7 @@
         {@const pide = sim.abasto.puertos.get(clave)}
         {@const crudo = crudoPorPuerto(sim.crudoExportado).get(clave)}
         {#if importa >= 0.05 || tope > 0}
-          <span class="tip-rail" style:color={COMBUSTIBLE}>
+          <span class="tip-rail" style:color={tinta(COMBUSTIBLE)}>
             Este año importa {fmtMil(importa)} mil b/d de combustibles{CONCENTRADORES.has(clave)
               ? paraCabotaje >= 0.05
                 ? importa - paraCabotaje >= 0.05
@@ -4126,7 +4134,7 @@
           </span>
         {/if}
         {#if crudo}
-          <span class="tip-sub" style:color={CRUDO}>Sale por aquí crudo de exportación: unos {fmtMil(crudo)} mil b/d, en los barcos de los compradores</span>
+          <span class="tip-sub" style:color={tinta(CRUDO)}>Sale por aquí crudo de exportación: unos {fmtMil(crudo)} mil b/d, en los barcos de los compradores</span>
         {/if}
       {/if}
       {@const centralesCo = ENTREGAS_CO.get(`puerto:${hovered.puerto.id}`) ?? []}
@@ -4134,7 +4142,7 @@
         {@const _relojCo = sim.horas}
         {@const resto = centralesCo.reduce((s, c) => s + mbdCentralCo(c, añoDe(sim.horas)) - porDuctoCo(c, sim.combustoleo, añoDe(sim.horas)), 0)}
         {@const nombres = centralesCo.map((c) => c.nombre.replace(/ \(.*\)$/, ''))}
-        <span class="tip-sub" style:color={COMBUSTOLEO}>
+        <span class="tip-sub" style:color={tinta(COMBUSTOLEO)}>
           Por aquí recibe{centralesCo.length > 1 ? 'n' : ''} su combustóleo {centralesCo.length > 1
             ? `las centrales ${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]}`
             : `la central ${nombres[0]}`}: {fmtMil(resto)} mil b/d, la mitad en los buques que renta Pemex y la otra mitad en {tusVehiculos(`puerto:${hovered.puerto.id}`)}
@@ -4148,7 +4156,7 @@
       {@const antes = toneladas(a, año - 1)}
       {@const parcial = año === SERIE_AEROPUERTOS.parcial.año}
       {@const periodo = parcial ? `de enero a ${MESES_CARGA[SERIE_AEROPUERTOS.parcial.meses - 1]} de ${año}` : `en ${año}`}
-      <span class="label tip-kind" style:color={AEROPUERTO}>
+      <span class="label tip-kind" style:color={tinta(AEROPUERTO)}>
         Aeropuerto de carga{s?.lugar ? ` · ${s.lugar}.º del país ${parcial ? `en ${año}, hasta ${MESES_CARGA[SERIE_AEROPUERTOS.parcial.meses - 1]}` : `en ${año}`}` : ''}
       </span>
       <strong>{a.nombre} · {a.iata}</strong>
@@ -4176,7 +4184,7 @@
       {@const m = hovered.mina}
       {@const c = cifraMina(m, añoDe(sim.horas))}
       {@const via = sim.red ? kmALaVia(sim.red, m.lonLat) : null}
-      <span class="label tip-kind" style:color={MINERIA}>{m.mineral === 'sal' ? 'Salina' : `Mina de ${NOMBRE_MINERAL[m.mineral]}`}</span>
+      <span class="label tip-kind" style:color={tinta(MINERIA)}>{m.mineral === 'sal' ? 'Salina' : `Mina de ${NOMBRE_MINERAL[m.mineral]}`}</span>
       <strong>{m.nombre}</strong>
       <span class="tip-sub">{m.municipio}, {estadoNombre.get(m.estado) ?? m.estado}{m.desde ? ` · desde ${m.desde.slice(0, 4)}` : ''}</span>
       <span class="tip-sub">{m.empresa}</span>
@@ -4205,7 +4213,7 @@
       {@const c = cifrasIndustria(p)}
       {@const via = sim.red ? kmALaVia(sim.red, p.lonLat) : null}
       {@const surten = MINAS.filter((m) => industriaVisible(m) && m.destinos.includes(`industria:${p.id}`))}
-      <span class="label tip-kind" style:color={INDUSTRIA}>{TIPO_INDUSTRIA[p.tipo]}</span>
+      <span class="label tip-kind" style:color={tinta(INDUSTRIA)}>{TIPO_INDUSTRIA[p.tipo]}</span>
       <strong>{p.nombre}</strong>
       {@const enObra = industriaEnObra(p)}
       <span class="tip-sub">{p.municipio}, {estadoNombre.get(p.estado) ?? p.estado}{p.desde ? ` · ${enObra ? 'abre en' : 'desde'} ${p.desde.slice(0, 4)}` : ''}</span>
@@ -4262,7 +4270,7 @@
       {@const r = hovered.refineria}
       {@const opera = refineriaOpera(r)}
       {@const ajena = r.extranjera && !sim.deerParkPropia}
-      <span class="label tip-kind" style:color={REFINERIA}>
+      <span class="label tip-kind" style:color={tinta(REFINERIA)}>
         Refinería{r.extranjera ? (ajena ? ' · Pemex socio al 49.995 %' : ' de Pemex en Texas') : ''}{r.nueva && !opera
           ? sim.modo === 'realidad'
             ? ` · ${TEXTO_ETAPA[sim.real.get(r.id)?.etapa ?? 'sin-datos']}`
@@ -4296,7 +4304,7 @@
             <span class="tip-sub">{fmt.format(Math.round(e.combustibles))} mil barriles diarios de gasolina, diésel y turbosina</span>
             {#if r.extranjera}
               {@const _reloj2 = sim.horas}
-              <span class="tip-rail" style:color={COMBUSTIBLE}>
+              <span class="tip-rail" style:color={tinta(COMBUSTIBLE)}>
                 A México llegan {fmtMil(sim.deerParkAMexico)} mil b/d ({Math.round(PARTE_DEER_PARK_A_MEXICO * 100)} %), en buques que renta Pemex de Houston a Tuxpan. En su patio esperan {fmtMil(sim.enPatio(r.id) / 1000)} mil barriles para tus buques tanque, en Houston; lo que no recogen se vende en Estados Unidos.
               </span>
               {#if sim.modo === 'juego'}
@@ -4324,14 +4332,14 @@
             {@const año = añoDe(sim.horas)}
             {@const exporta = sim.cuentaCombustoleo(año).exportadoDe[r.id] ?? 0}
             {#if co >= 0.05}
-              <span class="tip-rail" style:color={COMBUSTOLEO}>
+              <span class="tip-rail" style:color={tinta(COMBUSTOLEO)}>
                 Hace {fmtMil(co)} mil b/d de combustóleo{ductos.length ? `: ${fmtMil(porDucto)} van por ducto a la termoeléctrica de ${ductos.map((c) => c.nombre.replace(/ \(.*\)$/, '')).join(' y ')}` : ''}
               </span>
               <span class="tip-sub">
                 En su patio esperan {fmtMil(sim.enPatioCo(r.id) / 1000)} mil barriles para las centrales de la CFE (los buques que renta Pemex, Ferromex y CPKC, y tus {PUERTO_DE_REFINERIA.has(r.id) ? 'trenes y buques tanque' : 'trenes'}); lo que no cabe se exporta: {fmtMil(exporta / sim.diasContadosCo(año) / 1000)} mil b/d en {año}
               </span>
             {:else if r.nueva}
-              <span class="tip-sub" style:color={COMBUSTOLEO}>No hace combustóleo: está hecha para sacar gasolina y diésel.</span>
+              <span class="tip-sub" style:color={tinta(COMBUSTOLEO)}>No hace combustóleo: está hecha para sacar gasolina y diésel.</span>
             {/if}
           {/if}
         {/if}
@@ -4354,7 +4362,7 @@
       {@const f = hovered.sitio}
       {@const obras = OBRAS_DE_SITIO.get(f.id) ?? []}
       {@const _reloj = sim.horas}
-      <span class="label tip-kind" style:color={FERTILIZANTE}>Pemex Fertilizantes · {NOMBRE_FERT[f.producto]}</span>
+      <span class="label tip-kind" style:color={tinta(FERTILIZANTE)}>Pemex Fertilizantes · {NOMBRE_FERT[f.producto]}</span>
       <strong>{f.nombre}</strong>
       <span class="tip-sub">{f.municipio} · {f.que}</span>
       {#if sim.modo === 'realidad'}
@@ -4411,7 +4419,7 @@
       {@const _reloj = sim.horas}
       {@const año = añoDe(sim.horas)}
       {@const e = sim.crudo.porComplejo.get(c.id)}
-      <span class="label tip-kind" style:color={PLATAFORMA}>Complejo de Pemex costa afuera · bloque {c.bloque}</span>
+      <span class="label tip-kind" style:color={tinta(PLATAFORMA)}>Complejo de Pemex costa afuera · bloque {c.bloque}</span>
       <strong>{c.nombre}</strong>
       <span class="tip-sub">Centro de proceso {c.centro}{c.plataformasCentro ? `, de ${c.plataformasCentro} plataformas` : ''}</span>
       {#if lineaTrazado}<span class="tip-rail mar">{lineaTrazado}</span>{/if}
@@ -4429,7 +4437,7 @@
       {/if}
     {:else if hovered.kind === 'cayo-arcas'}
       {@const ex = CAYO_ARCAS.exportacion}
-      <span class="label tip-kind" style:color={CRUDO}>Terminal de exportación de crudo, en el mar</span>
+      <span class="label tip-kind" style:color={tinta(CRUDO)}>Terminal de exportación de crudo, en el mar</span>
       <strong>{CAYO_ARCAS.nombre}</strong>
       <span class="tip-sub">Aquí cargan su crudo los barcos de los compradores, que llega por ducto submarino desde los complejos.</span>
       <span class="tip-rail">Exportó {mt(ex['2018'])} de crudo en 2018 y {mt(ex['2024'])} en 2024 (SEMAR)</span>
@@ -4439,7 +4447,7 @@
     {:else if hovered.kind === 'terminal'}
       {@const t = hovered.terminal}
       {@const txt = textoTerminal(t)}
-      <span class="label tip-kind" style:color={COLOR_RED_TERMINAL[t.red]}>Terminal de Pemex · región {t.region}</span>
+      <span class="label tip-kind" style:color={tinta(COLOR_RED_TERMINAL[t.red])}>Terminal de Pemex · región {t.region}</span>
       <strong>{t.nombre}</strong>
       <span class="tip-sub">{estadoNombre.get(t.estado) ?? t.estado} · {fmt.format(t.capacidad)} mil barriles de capacidad operativa</span>
       <span class="tip-rail">{txt.como}</span>
@@ -4450,7 +4458,7 @@
       {@const fr = d.real ? fichaReal(d.id) : null}
       {@const og = OBRA_DEL_DUCTO.get(d.id)}
       {@const cap = capacidadDucto(d)}
-      <span class="label tip-kind" style:color={colorDucto(d)}>
+      <span class="label tip-kind" style:color={tinta(colorDucto(d))}>
         {d.tipo === 'gas' ? NOMBRE_RED[d.red] : d.tipo === 'crudo' ? 'Oleoducto de Pemex' : 'Poliducto de Pemex'}
       </span>
       <strong>{d.nombre}</strong>
@@ -4489,7 +4497,7 @@
       {/if}
     {:else if hovered.kind === 'polo'}
       {@const p = hovered.polo}
-      <span class="label tip-kind" style:color={POLO}>Polo del Bienestar · {faseDelPolo(p.id)}</span>
+      <span class="label tip-kind" style:color={tinta(POLO)}>Polo del Bienestar · {faseDelPolo(p.id)}</span>
       <strong>{p.nombre}</strong>
       <span class="tip-sub">{PROGRAMAS_POLO[p.programa]} · {p.municipio}, {estadoNombre.get(p.estado) ?? p.estado}</span>
       <span class="tip-sub">{fmt.format(Math.round(p.hectareas))} ha · declaratoria del {fechaLarga(p.dof)}</span>
@@ -4511,7 +4519,7 @@
       {@const u = sim.uso(hovered.base)}
       {#if v}
         {@const d = v.dueño ? DUEÑOS[v.dueño] : null}
-        <span class="label tip-kind" style:color={v.dueño ? COLOR_DUEÑO[v.dueño] : COLOR_SIN_DUEÑO}>
+        <span class="label tip-kind" style:color={tinta(v.dueño ? COLOR_DUEÑO[v.dueño] : COLOR_SIN_DUEÑO)}>
           Vía {d ? (d.tipo === 'estatal' ? 'del Estado' : d.tipo === 'mixta' ? 'mixta' : 'concesionada') : 'sin dueño identificado'}
           {#if !v.operando}· fuera de operación{/if}
         </span>
@@ -4536,7 +4544,7 @@
     {:else if hovered.kind === 'planta'}
       {@const p = PLANTAS[hovered.indice]}
       {@const vis = plantaVisible(p)}
-      <span class="label tip-kind" style:color={colorTec(p.tecnologia)}>
+      <span class="label tip-kind" style:color={tinta(colorTec(p.tecnologia))}>
         {p.tecnologia} · {p.dueño === 'CFE' ? (p.obra ? 'obra del Estado (CFE)' : 'CFE') : 'privada'}
       </span>
       <strong>{p.nombre}</strong>
@@ -4575,7 +4583,7 @@
       {#if co}
         {@const _reloj = sim.horas}
         {@const empresa = DATOS_CO.empresas.find((e) => e.id === co.empresa)}
-        <span class="tip-rail" style:color={COMBUSTOLEO}>
+        <span class="tip-rail" style:color={tinta(COMBUSTOLEO)}>
           Quema {fmtMil(sim.modo === 'juego' ? mbdCentralCo(co, añoDe(sim.horas)) : co.mbd)} mil b/d de combustóleo{sim.modo === 'juego' ? ` en ${añoDe(sim.horas)}` : ' (2018)'} en {fmt.format(Math.round(co.mw))} MW{co.mw < p.mw ? ' de vapor' : ''} ({co.combustible}, según el PRODESEN)
         </span>
         {#if sim.modo === 'juego'}
@@ -4655,7 +4663,7 @@
       {@const r = REPARTO[clave] ?? {}}
       {@const usa = a.consumo.get(clave) ?? 0}
       {@const hueco = a.hueco.get(clave) ?? 0}
-      <span class="label tip-kind" style:color={COMBUSTIBLE}>Combustibles · {clave}</span>
+      <span class="label tip-kind" style:color={tinta(COMBUSTIBLE)}>Combustibles · {clave}</span>
       <strong>{hovered.isla ? `${hovered.isla.nombre} · ${hovered.estado.nombre}` : hovered.estado.nombre}</strong>
       <span class="tip-rail">
         Usa {fmtMil(usa)} mil barriles diarios · en {año}, el {Math.round(parteDelPais(clave) * 100)} % vino del país
@@ -4758,14 +4766,14 @@
     <span class="label sub-leyenda">{sim.modo === 'realidad' ? 'Margen estimado de cada región' : 'Margen de cada región'}</span>
     <ul class="leyenda dos">
       {#each Object.entries(TEXTO_NIVEL) as [n, texto] (n)}
-        <li><span class="mancha" style:background={COLOR_ENERGIA[n as NivelEnergia].replace(/[\d.]+\)$/, '0.75)')}></span>{texto.split(' · ')[0]}</li>
+        <li><span class="mancha" style:background={trazo(COLOR_ENERGIA[n as NivelEnergia].replace(/[\d.]+\)$/, '0.75)'))}></span>{texto.split(' · ')[0]}</li>
       {/each}
     </ul>
     <!-- The plants: their colour is their technology; filled or a ring, whose they are. -->
     <span class="label sub-leyenda">Centrales · tecnología</span>
     <ul class="leyenda dos">
       {#each TECNOLOGIAS as [nombre, color] (nombre)}
-        <li><span class="punto" style:background={color}></span>{nombre}</li>
+        <li><span class="punto" style:background={trazo(color)}></span>{nombre}</li>
       {/each}
     </ul>
     <span class="label sub-leyenda">Centrales · dueño</span>
@@ -4786,9 +4794,9 @@
     {/if}
     {#if resumenCombustibles}<p class="resumen-combustibles">{resumenCombustibles}</p>{/if}
     <ul class="leyenda dos">
-      <li><span class="punto" style:background={COMBUSTIBLE}></span>Terminal por ducto</li>
-      <li><span class="punto" style:background={COLOR_RED_TERMINAL.mar}></span>Por mar</li>
-      <li><span class="punto" style:background={COLOR_RED_TERMINAL.tren}></span>Por tren</li>
+      <li><span class="punto" style:background={trazo(COMBUSTIBLE)}></span>Terminal por ducto</li>
+      <li><span class="punto" style:background={trazo(COLOR_RED_TERMINAL.mar)}></span>Por mar</li>
+      <li><span class="punto" style:background={trazo(COLOR_RED_TERMINAL.tren)}></span>Por tren</li>
     </ul>
     <p class="nota-leyenda">
       {sim.modo === 'juego' ? 'Terminales de Pemex por cómo les llega el combustible (SENER, 2018).' : 'Sin cifras por estado en Realidad. Terminales de Pemex: SENER, 2018.'}
@@ -4809,10 +4817,10 @@
     </ul>
     <span class="label sub-leyenda">Qué llevan</span>
     <ul class="leyenda dos">
-      <li><span class="raya" style:background={GAS}></span>Gas</li>
-      <li><span class="raya" style:background={REFINERIA}></span>Petrolíferos</li>
-      <li><span class="raya tenue" style:background={GAS}></span>Gas de EUA</li>
-      <li><span class="raya" style:background={CRUDO}></span>Crudo</li>
+      <li><span class="raya" style:background={trazo(GAS)}></span>Gas</li>
+      <li><span class="raya" style:background={trazo(REFINERIA)}></span>Petrolíferos</li>
+      <li><span class="raya tenue" style:background={trazo(GAS)}></span>Gas de EUA</li>
+      <li><span class="raya" style:background={trazo(CRUDO)}></span>Crudo</li>
     </ul>
     <p class="nota-leyenda">
       Trazos aproximados: los de la CNH y, donde faltan, los poliductos que lista el mapa de la SENER de 2018, unidos por el juego. Los
@@ -4894,11 +4902,11 @@
 
   .tip-rail {
     font-size: 0.7rem;
-    color: #ffe2a3;
+    color: var(--kt-ffe2a3);
   }
 
   .tip-rail.mar {
-    color: #bfeaff;
+    color: var(--kt-bfeaff);
   }
 
   /* Right above the layers bar, just right of the left column, over the Pacific (the user's choice;
@@ -5023,7 +5031,7 @@
   .raya.en-obra {
     height: 0;
     background: none;
-    border-top: 2px dashed rgba(244, 241, 222, 0.85);
+    border-top: 2px dashed var(--ks-f4f1de-a850);
   }
 
 
@@ -5035,7 +5043,7 @@
   .raya.fuera {
     height: 0;
     background: none;
-    border-top: 2px dotted rgba(110, 231, 183, 0.6);
+    border-top: 2px dotted var(--ks-6ee7b7-a600);
     border-radius: 0;
   }
 
@@ -5065,7 +5073,7 @@
   /* A CFE plant from the catalog, in service: filled, with the white ring the map gives it. */
   .punto.nueva {
     background: var(--muted);
-    box-shadow: 0 0 0 1.4px #ffffff;
+    box-shadow: 0 0 0 1.4px var(--ks-ffffff);
   }
 
   .punto.punteado {
@@ -5084,20 +5092,20 @@
   }
 
   .punto.anillo.detenida {
-    border-color: #ff3b3b;
-    box-shadow: 0 0 5px rgba(255, 50, 50, 0.7);
+    border-color: var(--ks-ff3b3b);
+    box-shadow: 0 0 5px var(--ks-ff3232-a700);
   }
 
   .raya.detenida {
     height: 3px;
-    background: #ff3b3b;
-    box-shadow: 0 0 6px rgba(255, 50, 50, 0.8);
+    background: var(--ks-ff3b3b);
+    box-shadow: 0 0 6px var(--ks-ff3232-a800);
   }
 
   .raya.cinta {
     height: 3px;
     border-radius: 0;
-    background: repeating-linear-gradient(90deg, #facc15 0 5px, rgba(10, 14, 22, 0.85) 5px 9px);
+    background: repeating-linear-gradient(90deg, var(--ks-facc15) 0 5px, var(--ks-0a0e16-a850) 5px 9px);
     background-size: 9px 3px;
   }
 
@@ -5108,7 +5116,7 @@
   .raya.en-obra.corre {
     border-top: 0;
     height: 2px;
-    background: repeating-linear-gradient(90deg, rgba(244, 241, 222, 0.85) 0 4px, transparent 4px 7px);
+    background: repeating-linear-gradient(90deg, var(--ks-f4f1de-a850) 0 4px, transparent 4px 7px);
     background-size: 7px 2px;
     animation: cinta-7 0.5s linear infinite;
   }
@@ -5158,7 +5166,7 @@
   }
 
   .energia-nivel {
-    color: #b7f5cf;
+    color: var(--kt-b7f5cf);
   }
 
   /* The fuel layer's scale: the states' own fill, from imported to the country's. */
@@ -5166,7 +5174,7 @@
     height: 0.55rem;
     margin: 0.45rem 0.15rem 0.2rem;
     border-radius: 3px;
-    background: linear-gradient(90deg, rgba(245, 185, 113, 0.05), rgba(245, 185, 113, 0.55));
+    background: linear-gradient(90deg, var(--ks-f5b971-a50), var(--ks-f5b971-a550));
     border: 1px solid var(--line);
   }
 
@@ -5179,7 +5187,7 @@
   }
 
   .alerta-tip {
-    color: #fca5a5;
+    color: var(--kt-fca5a5);
   }
 
   .resumen-combustibles {
@@ -5187,24 +5195,24 @@
     padding: 0 0.15rem;
     font-size: 0.7rem;
     line-height: 1.35;
-    color: #f5d9b4;
+    color: var(--kt-f5d9b4);
   }
 
   .tip-aduana {
-    color: #fcd34d;
+    color: var(--kt-fcd34d);
   }
 
   /* Sea trade: the sea colour. */
   .tip-mar {
-    color: #7dd3fc;
+    color: var(--kt-7dd3fc);
   }
 
   .energia-nivel.critico {
-    color: #fca5a5;
+    color: var(--kt-fca5a5);
   }
 
   .tip-lento {
-    color: #fca5a5;
+    color: var(--kt-fca5a5);
   }
 
   /* On narrow screens the stats would reach the cards on the right: they give way first. */

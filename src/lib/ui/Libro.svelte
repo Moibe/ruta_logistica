@@ -49,12 +49,12 @@
 
   .libro:hover {
     color: var(--ink);
-    border-color: rgba(126, 190, 255, 0.3);
+    border-color: var(--ks-7ebeff-a300);
   }
 
   .libro.is-active {
     color: var(--accent);
     background: var(--accent-soft);
-    border-color: rgba(76, 201, 255, 0.45);
+    border-color: var(--ks-4cc9ff-a450);
   }
 </style>

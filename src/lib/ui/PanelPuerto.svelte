@@ -385,7 +385,7 @@
   }
 
   .caja span {
-    color: #b9dcf3;
+    color: var(--kt-b9dcf3);
   }
 
   .caja b {
@@ -393,7 +393,7 @@
   }
 
   .caja b.agotado {
-    color: #ffc2c2;
+    color: var(--kt-ffc2c2);
   }
 
   .status {
@@ -402,7 +402,7 @@
     border-radius: 8px;
     font-size: 0.72rem;
     background: var(--accent-soft);
-    color: #d6f2ff;
+    color: var(--kt-d6f2ff);
   }
 
   .pestañas {
@@ -411,7 +411,7 @@
     margin: 0 0 0.7rem;
     padding: 0.2rem;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--ks-ffffff-a30);
     border: 1px solid var(--line);
   }
 
@@ -428,7 +428,7 @@
 
   .pestañas button.activa {
     background: var(--accent-soft);
-    color: #d6f2ff;
+    color: var(--kt-d6f2ff);
   }
 
   .lista {
@@ -445,7 +445,7 @@
     border: 1px solid var(--line);
     border-left: 2px solid var(--c);
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--ks-ffffff-a20);
   }
 
   .lista li.aduana {
@@ -453,7 +453,7 @@
   }
 
   .lista li.abierta {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--ks-ffffff-a50);
     border-color: color-mix(in srgb, var(--c) 45%, transparent);
     border-left-color: var(--c);
   }
@@ -485,7 +485,7 @@
 
   .hecha .num {
     background: var(--c);
-    color: #06101f;
+    color: var(--kt-06101f);
   }
 
   .nombre {
@@ -507,14 +507,14 @@
   }
 
   .estado.parada {
-    color: #ffc2c2;
+    color: var(--kt-ffc2c2);
   }
 
   .barra {
     height: 4px;
     margin: 0.35rem 0 0;
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--ks-ffffff-a80);
     overflow: hidden;
   }
 
@@ -525,14 +525,14 @@
   }
 
   .barra span.parada {
-    background: #f87171;
+    background: var(--ks-f87171);
   }
 
   .detalle {
     margin: 0.45rem 0 0;
     font-size: 0.7rem;
     line-height: 1.45;
-    color: #d6e4f3;
+    color: var(--kt-d6e4f3);
   }
 
   .detalle b {
@@ -540,7 +540,7 @@
   }
 
   .detalle.mas {
-    color: #a7f3d0;
+    color: var(--kt-a7f3d0);
   }
 
   .detalle.tenue {
@@ -574,13 +574,13 @@
     justify-content: center;
     padding: 0.36rem 0.5rem;
     font-size: 0.74rem;
-    border-color: rgba(76, 201, 255, 0.5);
-    background: rgba(76, 201, 255, 0.12);
-    color: #d6f2ff;
+    border-color: var(--ks-4cc9ff-a500);
+    background: var(--ks-4cc9ff-a120);
+    color: var(--kt-d6f2ff);
   }
 
   .accion:hover:not(:disabled) {
-    background: rgba(76, 201, 255, 0.24);
+    background: var(--ks-4cc9ff-a240);
   }
 
   .accion:disabled {
@@ -637,11 +637,11 @@
   }
 
   .aviso {
-    color: #ffc2c2;
+    color: var(--kt-ffc2c2);
   }
 
   .aviso.suave {
-    color: #fde68a;
+    color: var(--kt-fde68a);
   }
 
   .fuentes {
@@ -669,7 +669,7 @@
     z-index: 60;
     display: grid;
     place-items: center;
-    background: rgba(3, 6, 13, 0.55);
+    background: var(--ks-03060d-a550);
   }
 
   .modal {
@@ -689,15 +689,15 @@
     margin: 0 0 0.5rem;
     font-size: 0.8rem;
     line-height: 1.5;
-    color: #d6e4f3;
+    color: var(--kt-d6e4f3);
   }
 
   .modal .aviso {
-    color: #ffc2c2;
+    color: var(--kt-ffc2c2);
   }
 
   .modal .aviso.suave {
-    color: #fde68a;
+    color: var(--kt-fde68a);
   }
 
   .modal b {

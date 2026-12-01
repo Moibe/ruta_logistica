@@ -166,31 +166,31 @@
     height: 10px;
     margin: 0 3px;
     border-radius: 50%;
-    border: 1.6px solid #ffd166;
+    border: 1.6px solid var(--ks-ffd166);
   }
 
   .m.aduana {
-    border-color: #a7f3d0;
+    border-color: var(--ks-a7f3d0);
   }
 
   .m.muelle {
     height: 3px;
-    background: #d6e4f3;
+    background: var(--ks-d6e4f3);
   }
 
   .m.rompeolas {
     height: 4px;
-    background: #8aa4c2;
+    background: var(--ks-8aa4c2);
   }
 
   .m.recinto {
-    background: rgba(76, 201, 255, 0.16);
-    border: 1px solid rgba(76, 201, 255, 0.4);
+    background: var(--ks-4cc9ff-a160);
+    border: 1px solid var(--ks-4cc9ff-a400);
   }
 
   .m.via {
     height: 3px;
-    background: #ffd166;
+    background: var(--ks-ffd166);
   }
 
   .m.tanque {
@@ -198,8 +198,8 @@
     height: 10px;
     margin: 0 3px;
     border-radius: 50%;
-    background: rgba(224, 164, 88, 0.3);
-    border: 1px solid rgba(224, 164, 88, 0.7);
+    background: var(--ks-e0a458-a300);
+    border: 1px solid var(--ks-e0a458-a700);
   }
 
   .ayuda {

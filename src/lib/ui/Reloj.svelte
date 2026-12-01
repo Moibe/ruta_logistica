@@ -179,7 +179,7 @@
   .linea input {
     width: 100%;
     margin: 0;
-    accent-color: #ffd166;
+    accent-color: var(--ks-ffd166);
     cursor: pointer;
   }
 

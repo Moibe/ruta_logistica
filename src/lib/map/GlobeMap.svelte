@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tinta } from '$lib/ui/tema.svelte';
   import { Canvas } from '@threlte/core';
   import { CLASES_BARCO, type Barco } from '$lib/domain/barcos';
   import { sim } from '$lib/state/simulacion.svelte';
@@ -62,7 +63,7 @@
     style:left="{pointer.x}px"
     style:top="{pointer.y}px"
   >
-    <span class="label tip-kind" style:color={hoverBarco.color}>
+    <span class="label tip-kind" style:color={tinta(hoverBarco.color)}>
       {CLASES_BARCO[hoverBarco.clase].nombre} · {hoverBarco.id}
     </span>
     <strong>{hoverBarco.nombre}</strong>
@@ -139,14 +140,14 @@
 
   /* The way into the board: amber, like Mexico on the globe. */
   .tools .enter {
-    border-color: rgba(255, 209, 102, 0.45);
-    color: #fff1cc;
-    background: rgba(255, 209, 102, 0.08);
+    border-color: var(--ks-ffd166-a450);
+    color: var(--kt-fff1cc);
+    background: var(--ks-ffd166-a80);
   }
 
   .tools .enter:hover {
-    background: rgba(255, 209, 102, 0.16);
-    border-color: rgba(255, 209, 102, 0.6);
+    background: var(--ks-ffd166-a160);
+    border-color: var(--ks-ffd166-a600);
   }
 
   .tools .enter:disabled {

@@ -375,7 +375,7 @@
     position: fixed;
     inset: 0;
     /* The sea. */
-    background: radial-gradient(1400px 900px at 50% 45%, #0d3252 0%, #0a2942 60%, #082136 100%);
+    background: radial-gradient(1400px 900px at 50% 45%, var(--ks-0d3252) 0%, var(--ks-0a2942) 60%, var(--ks-082136) 100%);
   }
 
   svg {
@@ -397,149 +397,149 @@
   }
 
   .tierra {
-    fill: #0c1522;
-    stroke: rgba(126, 190, 255, 0.55);
+    fill: var(--ks-0c1522);
+    stroke: var(--ks-7ebeff-a550);
     stroke-width: 1;
   }
 
   .humedal {
-    fill: rgba(45, 90, 88, 0.3);
+    fill: var(--ks-2d5a58-a300);
   }
 
   .playa {
-    fill: rgba(222, 201, 150, 0.16);
+    fill: var(--ks-dec996-a160);
   }
 
   .agua {
-    fill: #0b2c49;
-    stroke: rgba(126, 190, 255, 0.28);
+    fill: var(--ks-0b2c49);
+    stroke: var(--ks-7ebeff-a280);
     stroke-width: 0.8;
   }
 
   .rio {
     fill: none;
-    stroke: #0b2c49;
+    stroke: var(--ks-0b2c49);
     stroke-width: 3;
     stroke-linecap: round;
   }
 
   .suelo {
-    fill: rgba(138, 164, 194, 0.06);
+    fill: var(--ks-8aa4c2-a60);
   }
 
   .suelo.industrial,
   .suelo.railway,
   .suelo.depot {
-    fill: rgba(138, 164, 194, 0.13);
+    fill: var(--ks-8aa4c2-a130);
   }
 
   .suelo.port,
   .suelo.harbour {
-    fill: rgba(76, 201, 255, 0.11);
-    stroke: rgba(76, 201, 255, 0.3);
+    fill: var(--ks-4cc9ff-a110);
+    stroke: var(--ks-4cc9ff-a300);
     stroke-width: 0.8;
   }
 
   .suelo.military {
-    fill: rgba(248, 113, 113, 0.06);
+    fill: var(--ks-f87171-a60);
   }
 
   .suelo.aeropuerto {
-    fill: rgba(165, 180, 252, 0.07);
+    fill: var(--ks-a5b4fc-a70);
   }
 
   .pista {
     fill: none;
-    stroke: rgba(165, 180, 252, 0.35);
+    stroke: var(--ks-a5b4fc-a350);
     stroke-width: 3;
   }
 
   .calle {
     fill: none;
-    stroke: rgba(138, 164, 194, 0.16);
+    stroke: var(--ks-8aa4c2-a160);
     stroke-width: 0.7;
   }
 
   .camino {
     fill: none;
-    stroke: rgba(138, 164, 194, 0.4);
+    stroke: var(--ks-8aa4c2-a400);
     stroke-width: 1.2;
     stroke-linecap: round;
   }
 
   .camino.mayor {
-    stroke: rgba(214, 228, 243, 0.55);
+    stroke: var(--ks-d6e4f3-a550);
     stroke-width: 1.9;
   }
 
   .linea-electrica {
     fill: none;
-    stroke: rgba(253, 230, 138, 0.3);
+    stroke: var(--ks-fde68a-a300);
     stroke-width: 0.8;
     stroke-dasharray: 5 4;
   }
 
   .edificio {
-    fill: rgba(214, 228, 243, 0.2);
+    fill: var(--ks-d6e4f3-a200);
   }
 
   .tanque {
-    fill: rgba(224, 164, 88, 0.3);
-    stroke: rgba(224, 164, 88, 0.7);
+    fill: var(--ks-e0a458-a300);
+    stroke: var(--ks-e0a458-a700);
     stroke-width: 0.8;
   }
 
   .rompeolas {
     fill: none;
-    stroke: #8aa4c2;
+    stroke: var(--ks-8aa4c2);
     stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
   .rompeolas.area {
-    fill: #62788f;
+    fill: var(--ks-62788f);
     stroke-width: 0.8;
   }
 
   .muelle {
     fill: none;
-    stroke: #d6e4f3;
+    stroke: var(--ks-d6e4f3);
     stroke-width: 2.4;
     stroke-linecap: butt;
   }
 
   .muelle.area {
-    fill: rgba(214, 228, 243, 0.5);
+    fill: var(--ks-d6e4f3-a500);
     stroke-width: 0.8;
   }
 
   .marina {
-    fill: rgba(76, 201, 255, 0.08);
-    stroke: rgba(76, 201, 255, 0.35);
+    fill: var(--ks-4cc9ff-a80);
+    stroke: var(--ks-4cc9ff-a350);
     stroke-width: 0.8;
     stroke-dasharray: 3 3;
   }
 
   .via {
     fill: none;
-    stroke: #ffd166;
+    stroke: var(--ks-ffd166);
     stroke-width: 1.6;
   }
 
   .via.patio {
     stroke-width: 0.9;
-    stroke: rgba(255, 209, 102, 0.75);
+    stroke: var(--ks-ffd166-a750);
   }
 
   .via.muerta {
-    stroke: rgba(255, 209, 102, 0.3);
+    stroke: var(--ks-ffd166-a300);
     stroke-width: 1;
     stroke-dasharray: 4 4;
   }
 
   .grua {
-    fill: #ffd166;
+    fill: var(--ks-ffd166);
     opacity: 0.85;
   }
 
@@ -591,7 +591,7 @@
   }
 
   .marca circle {
-    fill: #06101f;
+    fill: var(--ks-06101f);
     stroke: var(--c);
     stroke-width: 1.6;
   }
@@ -614,12 +614,12 @@
 
   .marca:hover text,
   .marca.sel text {
-    fill: #06101f;
+    fill: var(--ks-06101f);
   }
 
   .cuadrilla {
     fill: none;
-    stroke: #fff1f8;
+    stroke: var(--ks-fff1f8);
     stroke-dasharray: 4 4;
     pointer-events: none;
     animation: trabajo 1s linear infinite alternate;
@@ -634,7 +634,7 @@
   .rotulo {
     fill: var(--muted);
     paint-order: stroke;
-    stroke: rgba(4, 8, 15, 0.85);
+    stroke: var(--ks-04080f-a850);
     stroke-width: 3;
     stroke-linejoin: round;
     pointer-events: none;
@@ -657,15 +657,15 @@
   }
 
   .zona-rotulo.ampliacion {
-    fill: #ffd166;
+    fill: var(--ks-ffd166);
   }
 
   .zona-rotulo.aduana {
-    fill: #a7f3d0;
+    fill: var(--ks-a7f3d0);
   }
 
   .zona-rotulo.servicio {
-    fill: #f5b971;
+    fill: var(--ks-f5b971);
   }
 
   .zona-rotulo.sel {

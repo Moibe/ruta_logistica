@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { ctx2d } from './temaCanvas';
+  import { tema, tinta } from '$lib/ui/tema.svelte';
   import {
     geoContains,
     geoEquirectangular,
@@ -394,6 +396,12 @@
     !!fly || (sim.corriendo && sim.barcos.length > 0) || (sim.siguiendo && barcoSeleccionado() !== null) || !!hoverBarco;
 
   /** Queue one paint for the next frame; any number of calls before it coalesce. */
+  // Light or dark: painted again in the theme's colours.
+  $effect(() => {
+    tema.actual;
+    untrack(requestDraw);
+  });
+
   function requestDraw() {
     if (frame) return;
     frame = requestAnimationFrame((now) => {
@@ -406,7 +414,7 @@
   }
 
   function draw(now = performance.now()) {
-    const ctx = canvas?.getContext('2d');
+    const ctx = ctx2d(canvas);
     if (!ctx || !projection) return;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1002,7 +1010,7 @@
     style:left="{pointer.x}px"
     style:top="{pointer.y}px"
   >
-    <span class="label tip-kind" style:color={hoverBarco.color}>
+    <span class="label tip-kind" style:color={tinta(hoverBarco.color)}>
       {CLASES_BARCO[hoverBarco.clase].nombre} · {hoverBarco.id}
     </span>
     <strong>{hoverBarco.nombre}</strong>
@@ -1079,14 +1087,14 @@
 
   /* The way into the board: amber, like Mexico on the map. */
   .tools .enter {
-    border-color: rgba(255, 209, 102, 0.45);
-    color: #fff1cc;
-    background: rgba(255, 209, 102, 0.08);
+    border-color: var(--ks-ffd166-a450);
+    color: var(--kt-fff1cc);
+    background: var(--ks-ffd166-a80);
   }
 
   .tools .enter:hover {
-    background: rgba(255, 209, 102, 0.16);
-    border-color: rgba(255, 209, 102, 0.6);
+    background: var(--ks-ffd166-a160);
+    border-color: var(--ks-ffd166-a600);
   }
 
   .tools .enter:disabled {

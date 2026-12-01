@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { trazo } from '$lib/ui/tema.svelte';
   import { onMount } from 'svelte';
   import { Plegable } from '$lib/state/plegable.svelte';
   import { sim } from '$lib/state/simulacion.svelte';
@@ -97,7 +98,7 @@
     <span class="sw sw-puertos"></span>
   {:else if capa === 'aeropuertos'}
     <svg class="sw" width="12" height="12" viewBox="-1.2 -1.2 2.4 2.4" aria-hidden="true">
-      <path d={AVION_SVG} fill={AEROPUERTO} transform="rotate(45)" />
+      <path d={AVION_SVG} fill={trazo(AEROPUERTO)} transform="rotate(45)" />
     </svg>
   {:else if capa === 'ciudades'}
     <span class="sw sw-ciudades"></span>
@@ -106,18 +107,18 @@
       <polygon
         points="11,5.5 8.5,9.8 3.5,9.8 1,5.5 3.5,1.2 8.5,1.2"
         fill="rgba(244, 114, 182, 0.16)"
-        stroke={POLO}
+        stroke={trazo(POLO)}
         stroke-width="1.3"
         stroke-dasharray="2 1.4"
       />
     </svg>
   {:else if capa === 'industrias'}
     <svg class="sw" width="13" height="11" viewBox="0 0 13 11" aria-hidden="true">
-      <path d="M1 10V1.5l3.7 3.4V1.5l3.6 3.4V1.5L12 4.9V10z" fill={INDUSTRIA} />
+      <path d="M1 10V1.5l3.7 3.4V1.5l3.6 3.4V1.5L12 4.9V10z" fill={trazo(INDUSTRIA)} />
     </svg>
   {:else if capa === 'mineria'}
     <svg class="sw" width="13" height="10" viewBox="0 0 13 10" aria-hidden="true">
-      <path d="M0.5 9.5 4.5 0.8 7 5 8.8 2.8 12.5 9.5z" fill={MINERIA} />
+      <path d="M0.5 9.5 4.5 0.8 7 5 8.8 2.8 12.5 9.5z" fill={trazo(MINERIA)} />
     </svg>
   {:else if capa === 'energia'}
     <svg class="sw" width="10" height="13" viewBox="0 0 10 13" aria-hidden="true">
@@ -125,27 +126,27 @@
     </svg>
   {:else if capa === 'refinerias'}
     <svg class="sw" width="10" height="13" viewBox="-1 -1.3 2 2.6" aria-hidden="true">
-      <path d={GOTA_SVG} fill={REFINERIA} />
+      <path d={GOTA_SVG} fill={trazo(REFINERIA)} />
     </svg>
   {:else if capa === 'fertilizantes'}
     <svg class="sw" width="12" height="12" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true">
-      <path d={HOJA_SVG} fill={FERTILIZANTE} />
+      <path d={HOJA_SVG} fill={trazo(FERTILIZANTE)} />
     </svg>
   {:else if capa === 'plataformas'}
     <svg class="sw" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-      <path d="M3 7 1.8 11.5M9 7l1.2 4.5" stroke={PLATAFORMA} stroke-width="1.3" fill="none" />
-      <rect x="1" y="3" width="10" height="4" fill={PLATAFORMA} />
+      <path d="M3 7 1.8 11.5M9 7l1.2 4.5" stroke={trazo(PLATAFORMA)} stroke-width="1.3" fill="none" />
+      <rect x="1" y="3" width="10" height="4" fill={trazo(PLATAFORMA)} />
     </svg>
   {:else if capa === 'ductos'}
     <svg class="sw" width="14" height="10" viewBox="0 0 14 10" aria-hidden="true">
-      <path d="M1 3h12" stroke={GAS} stroke-width="1.8" />
-      <path d="M1 7.5h12" stroke={REFINERIA} stroke-width="1.4" />
+      <path d="M1 3h12" stroke={trazo(GAS)} stroke-width="1.8" />
+      <path d="M1 7.5h12" stroke={trazo(REFINERIA)} stroke-width="1.4" />
     </svg>
   {:else if capa === 'combustibles'}
     <svg class="sw" width="12" height="13" viewBox="0 0 12 13" aria-hidden="true">
-      <rect x="1" y="1" width="6.5" height="11" rx="1" fill={COMBUSTIBLE} />
+      <rect x="1" y="1" width="6.5" height="11" rx="1" fill={trazo(COMBUSTIBLE)} />
       <rect x="2.3" y="2.4" width="3.9" height="3" rx="0.5" fill="rgba(3, 9, 18, 0.85)" />
-      <path d="M7.5 4.2h1.6l1.4 1.5v4.6a0.9 0.9 0 0 1-1.8 0V7.6H7.5" fill="none" stroke={COMBUSTIBLE} stroke-width="1.1" />
+      <path d="M7.5 4.2h1.6l1.4 1.5v4.6a0.9 0.9 0 0 1-1.8 0V7.6H7.5" fill="none" stroke={trazo(COMBUSTIBLE)} stroke-width="1.1" />
     </svg>
   {/if}
 {/snippet}
@@ -349,8 +350,8 @@
   .sw-estados {
     width: 11px;
     height: 9px;
-    border: 1px solid rgba(126, 190, 255, 0.55);
-    background: #0e2035;
+    border: 1px solid var(--ks-7ebeff-a550);
+    background: var(--ks-0e2035);
     border-radius: 2px;
   }
 
@@ -358,7 +359,7 @@
     width: 14px;
     height: 2px;
     background: var(--warn);
-    box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.18);
+    box-shadow: 0 0 0 1px var(--ks-ffd166-a180);
   }
 
   .sw-puertos {

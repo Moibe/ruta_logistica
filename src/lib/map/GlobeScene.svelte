@@ -1,8 +1,11 @@
 <script lang="ts">
+  import { aClaro } from '$lib/ui/colorTema.js';
+  import { tema } from '$lib/ui/tema.svelte';
   import { T, useTask } from '@threlte/core';
   import { interactivity, OrbitControls } from '@threlte/extras';
   import {
     AdditiveBlending,
+    NormalBlending,
     BackSide,
     BufferGeometry,
     LineBasicMaterial,
@@ -276,6 +279,28 @@
     sizeAttenuation: true,
     transparent: true,
     opacity: 0.6,
+  });
+
+  // Light or dark: each material in the theme's colour (`aClaro`); by day the sky has no stars
+  // and the atmosphere's glow paints plainly (added light only washes out on a light page).
+  const COLORES: [{ color: { set: (c: string) => unknown } }, string][] = [
+    [coastMaterial, '#6fc7ff'],
+    [borderMaterial, '#2f5f8f'],
+    [mexicoLineMaterial, '#ffd166'],
+    [mexicoDotMaterial, '#ffc94d'],
+    [oceanMaterial, '#061627'],
+    [atmosphereMaterial, '#2d8fd6'],
+    [starMaterial, '#9fc4e8'],
+  ];
+  $effect(() => {
+    const claro = tema.actual === 'claro';
+    for (const [m, c] of COLORES) m.color.set(claro ? aClaro(c) : c);
+    // By day the sea shows its colour as picked: the renderer's tone mapping would grey it.
+    oceanMaterial.toneMapped = !claro;
+    oceanMaterial.needsUpdate = true;
+    starMaterial.visible = !claro;
+    atmosphereMaterial.blending = claro ? NormalBlending : AdditiveBlending;
+    atmosphereMaterial.needsUpdate = true;
   });
 
   $effect(() => {

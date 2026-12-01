@@ -37,6 +37,28 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* The light theme (`data-tema='claro'` on <html>, the views menu toggles it): a paper-and-sky
+   board. The base tokens are picked by hand; every other colour of the styles follows
+   tema-colores.css, made by scripts/tema/gen-tema.mjs. */
+:root[data-tema='claro'] {
+  --abyss: #eef3f7;
+  --deep: #e3ebf2;
+  --hull: #d6e1ea;
+  --ink: #12263d;
+  --muted: #4b6582;
+  --dim: #7590ab;
+  --accent: #0b7fb5;
+  --accent-soft: rgba(11, 127, 181, 0.12);
+  --warn: #a86200;
+  --polo: #c0337f;
+  --line: rgba(30, 70, 120, 0.16);
+  --glass: rgba(255, 255, 255, 0.76);
+  --glass-strong: rgba(250, 252, 254, 0.93);
+  --shadow: 0 14px 38px rgba(25, 45, 75, 0.16);
+
+  color-scheme: light;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -54,7 +76,7 @@ body {
   /* A faint radial lift under the map so the globe/canvas doesn't sit on a
      dead flat black — reads as light scattering off the ocean. */
   background:
-    radial-gradient(1200px 700px at 50% 42%, #0a1930 0%, #050c17 55%, #03060d 100%);
+    radial-gradient(1200px 700px at 50% 42%, var(--ks-0a1930) 0%, var(--ks-050c17) 55%, var(--ks-03060d) 100%);
 }
 
 a {
@@ -97,7 +119,7 @@ button {
   padding: 0.42rem 0.8rem;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--ks-ffffff-a30);
   cursor: pointer;
   transition:
     background 140ms ease,
@@ -107,7 +129,7 @@ button {
 
 .ctl:hover {
   background: var(--accent-soft);
-  border-color: rgba(76, 201, 255, 0.42);
+  border-color: var(--ks-4cc9ff-a420);
 }
 
 .ctl:active {
@@ -117,6 +139,6 @@ button {
 .ctl[aria-pressed='true'],
 .ctl.is-active {
   background: var(--accent-soft);
-  border-color: rgba(76, 201, 255, 0.55);
-  color: #d6f2ff;
+  border-color: var(--ks-4cc9ff-a550);
+  color: var(--kt-d6f2ff);
 }

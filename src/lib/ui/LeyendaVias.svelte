@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { trazo } from '$lib/ui/tema.svelte';
   import { onMount } from 'svelte';
   import { DUEÑOS } from '$lib/domain/red';
   import { COLOR_DUEÑO, COLOR_USO } from '$lib/map/simbolos';
@@ -90,7 +91,7 @@
                   <!-- The State's own track in one row: the Isthmus railway it had in 2018 and the player's works. -->
                   <span class="raya estado"></span>Del Estado · Istmo y tus obras
                 {:else}
-                  <span class="raya" style:background={COLOR_DUEÑO[id]}></span>{d.nombre}
+                  <span class="raya" style:background={trazo(COLOR_DUEÑO[id])}></span>{d.nombre}
                 {/if}
               </label>
             </li>
@@ -98,9 +99,9 @@
         {/each}
       {:else if tablero.modoVias === 'uso'}
         <!-- As on the map: the fuller, the thicker; saturated, it blinks. -->
-        <li><span class="raya uso holgada" style:background={COLOR_USO.holgada}></span>Holgada · hasta 60 %</li>
-        <li><span class="raya uso cargada" style:background={COLOR_USO.cargada}></span>Cargada · los trenes frenan</li>
-        <li><span class="raya uso saturada" class:viva={vivas.saturada} style:background={COLOR_USO.saturada}></span>Saturada · más de lo que cabe</li>
+        <li><span class="raya uso holgada" style:background={trazo(COLOR_USO.holgada)}></span>Holgada · hasta 60 %</li>
+        <li><span class="raya uso cargada" style:background={trazo(COLOR_USO.cargada)}></span>Cargada · los trenes frenan</li>
+        <li><span class="raya uso saturada" class:viva={vivas.saturada} style:background={trazo(COLOR_USO.saturada)}></span>Saturada · más de lo que cabe</li>
       {/if}
     </ul>
   {/if}
@@ -156,7 +157,7 @@
     gap: 0.25rem;
     padding: 0.2rem;
     border-radius: 9px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--ks-ffffff-a30);
     border: 1px solid var(--line);
   }
 
@@ -176,8 +177,8 @@
   }
 
   .modo[aria-pressed='true'] {
-    background: rgba(255, 209, 102, 0.14);
-    color: #fff1cc;
+    background: var(--ks-ffd166-a140);
+    color: var(--kt-fff1cc);
   }
 
   /* Each block's subtitle, under a line: the situation (every mode) and the colour (the switch). */
@@ -211,15 +212,15 @@
 
   .raya.estado {
     height: 4px;
-    background: #f4f1de;
-    box-shadow: 0 0 0 1px rgba(244, 241, 222, 0.35);
+    background: var(--ks-f4f1de);
+    box-shadow: 0 0 0 1px var(--ks-f4f1de-a350);
   }
 
   /* A work going ahead: caution tape, yellow dashes on a dark casing that run, as on the map. */
   .raya.en-obra {
     height: 3px;
     border-radius: 0;
-    background: repeating-linear-gradient(90deg, #facc15 0 5px, rgba(10, 14, 22, 0.85) 5px 9px);
+    background: repeating-linear-gradient(90deg, var(--ks-facc15) 0 5px, var(--ks-0a0e16-a850) 5px 9px);
     background-size: 9px 3px;
   }
 
@@ -240,12 +241,12 @@
   /* The same strokes as the map's track in «Clase». */
   .raya.primaria {
     height: 3px;
-    background: rgba(255, 209, 102, 0.72);
+    background: var(--ks-ffd166-a720);
   }
 
   .raya.secundaria {
     height: 2px;
-    background: rgba(255, 209, 102, 0.36);
+    background: var(--ks-ffd166-a360);
   }
 
   /* By owner, each row a checkbox: unchecked, its track leaves the map. */
@@ -281,14 +282,14 @@
 
   .raya.uso.saturada {
     height: 4px;
-    box-shadow: 0 0 6px rgba(248, 113, 113, 0.8);
+    box-shadow: 0 0 6px var(--ks-f87171-a800);
   }
 
   /* A stopped work is a call to action: strong red, blinking, as on the map. */
   .raya.detenida {
     height: 3px;
-    background: #ff3b3b;
-    box-shadow: 0 0 6px rgba(255, 50, 50, 0.8);
+    background: var(--ks-ff3b3b);
+    box-shadow: 0 0 6px var(--ks-ff3232-a800);
   }
 
   .raya.uso.saturada.viva,
@@ -313,12 +314,12 @@
 
   .raya.anunciada {
     height: 0;
-    border-top: 2px dotted rgba(244, 241, 222, 0.5);
+    border-top: 2px dotted var(--ks-f4f1de-a500);
   }
 
   .raya.muerta {
     height: 0;
-    border-top: 2px dashed rgba(138, 164, 194, 0.55);
+    border-top: 2px dashed var(--ks-8aa4c2-a550);
     border-radius: 0;
   }
 </style>

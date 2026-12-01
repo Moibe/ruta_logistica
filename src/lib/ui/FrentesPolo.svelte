@@ -239,7 +239,7 @@
     margin: 0 0 0.7rem;
     padding: 0.2rem;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--ks-ffffff-a30);
     border: 1px solid var(--line);
   }
 
@@ -255,8 +255,8 @@
   }
 
   .pestañas button.activa {
-    background: rgba(244, 114, 182, 0.16);
-    color: #ffe4f1;
+    background: var(--ks-f472b6-a160);
+    color: var(--kt-ffe4f1);
   }
 
   header h2 {
@@ -276,19 +276,19 @@
     padding: 0.3rem 0.55rem;
     border-radius: 8px;
     font-size: 0.72rem;
-    background: rgba(244, 114, 182, 0.14);
-    color: #ffd6ea;
+    background: var(--ks-f472b6-a140);
+    color: var(--kt-ffd6ea);
   }
 
   .status.por-construir {
     background: none;
-    border: 1px dashed rgba(244, 114, 182, 0.5);
-    color: #f9c6dd;
+    border: 1px dashed var(--ks-f472b6-a500);
+    color: var(--kt-f9c6dd);
   }
 
   .status.detenida {
-    background: rgba(248, 113, 113, 0.12);
-    color: #ffc2c2;
+    background: var(--ks-f87171-a120);
+    color: var(--kt-ffc2c2);
   }
 
   .cupo {
@@ -298,7 +298,7 @@
   }
 
   .cupo b {
-    color: #ffe4f1;
+    color: var(--kt-ffe4f1);
     font-weight: 500;
   }
 
@@ -315,7 +315,7 @@
   }
 
   .detalle.cfe {
-    color: #fde68a;
+    color: var(--kt-fde68a);
   }
 
   .lista li.espuela {
@@ -340,7 +340,7 @@
 
   .listo {
     font-size: 0.68rem;
-    color: #b7f5cf;
+    color: var(--kt-b7f5cf);
   }
 
   .paso {
@@ -364,7 +364,7 @@
     min-width: 1.1rem;
     text-align: center;
     font-size: 0.8rem;
-    color: #ffe4f1;
+    color: var(--kt-ffe4f1);
   }
 
   .n.cero {
@@ -375,7 +375,7 @@
     height: 4px;
     margin: 0.3rem 0 0.25rem;
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--ks-ffffff-a80);
     overflow: hidden;
   }
 
@@ -386,11 +386,11 @@
   }
 
   .barra span.parada {
-    background: #f87171;
+    background: var(--ks-f87171);
   }
 
   .hecho .barra span {
-    background: #6ee7b7;
+    background: var(--ks-6ee7b7);
   }
 
   .detalle {
@@ -432,7 +432,7 @@
   }
 
   .aviso {
-    color: #ffc2c2;
+    color: var(--kt-ffc2c2);
   }
 
   .mas {

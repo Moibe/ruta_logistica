@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { trazo } from '$lib/ui/tema.svelte';
   import { capacidadMw, demandaLote, interior, mwEnUso, mwPromovido, sinEnergiaLote } from '$lib/domain/interior';
   import { fuenteSector, SECTORES, SECTORES_DATOS, sector } from '$lib/domain/sectores';
   import { POLOS } from '$lib/domain/sitios';
@@ -102,7 +103,7 @@
   <ol class="lotes">
     {#each vista.lotes as l (l.n)}
       {@const s = sector(l.e.sector)}
-      <li bind:this={filas[l.n]} class:sel={loteSel === l.n} style:--c={s?.color ?? 'rgba(244, 114, 182, 0.6)'}>
+      <li bind:this={filas[l.n]} class:sel={loteSel === l.n} style:--c={trazo(s?.color ?? 'rgba(244, 114, 182, 0.6)')}>
         <button class="cabeza" onclick={() => (loteSel = loteSel === l.n ? null : l.n)}>
           <span class="muestra" class:vacia={!s} class:lleno={l.e.lleno >= 1}></span>
           <span class="nombre">{realidad && l.empresa ? l.empresa : `Lote ${l.n + 1}`}</span>
@@ -149,7 +150,7 @@
       <tbody>
         {#each suyos as x (x.id)}
           <tr>
-            <td><span class="punto" style:background={x.color}></span>{x.corto}</td>
+            <td><span class="punto" style:background={trazo(x.color)}></span>{x.corto}</td>
             <td class="mono">{veces(x.energia)}</td>
             <td class="mono">{veces(x.agua)}</td>
             <td class="mono">{x.toneladas.toLocaleString('es-MX', { maximumFractionDigits: 1 })}{x.enContenedores ? '*' : ''}</td>
@@ -180,7 +181,7 @@
   }
 
   .fila .mono {
-    color: #fde68a;
+    color: var(--kt-fde68a);
   }
 
   .barra-mw {
@@ -188,7 +189,7 @@
     height: 6px;
     margin: 0.3rem 0 0.25rem;
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--ks-ffffff-a80);
     overflow: hidden;
   }
 
@@ -199,11 +200,11 @@
   }
 
   .barra-mw .promovido {
-    background: rgba(253, 230, 138, 0.28);
+    background: var(--ks-fde68a-a280);
   }
 
   .barra-mw .uso {
-    background: #fde68a;
+    background: var(--ks-fde68a);
   }
 
   .detalle {
@@ -217,10 +218,10 @@
     margin: 0 0 0.6rem;
     padding: 0.35rem 0.55rem;
     border-radius: 8px;
-    border: 1px dashed rgba(244, 114, 182, 0.5);
+    border: 1px dashed var(--ks-f472b6-a500);
     font-size: 0.68rem;
     line-height: 1.4;
-    color: #f9c6dd;
+    color: var(--kt-f9c6dd);
   }
 
   .lotes {
@@ -236,12 +237,12 @@
     border-radius: 10px;
     border: 1px solid var(--line);
     border-left: 3px solid var(--c);
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--ks-ffffff-a20);
   }
 
   .lotes li.sel {
-    background: rgba(244, 114, 182, 0.08);
-    border-color: rgba(244, 114, 182, 0.45);
+    background: var(--ks-f472b6-a80);
+    border-color: var(--ks-f472b6-a450);
     border-left-color: var(--c);
   }
 
@@ -290,7 +291,7 @@
     padding: 0.25rem 0.4rem;
     border: 1px solid var(--line);
     border-radius: 8px;
-    background: rgba(8, 20, 36, 0.9);
+    background: var(--ks-081424-a900);
     color: var(--ink);
     font: inherit;
     font-size: 0.72rem;
@@ -307,15 +308,15 @@
   }
 
   .estado.lleno {
-    color: #b7f5cf;
+    color: var(--kt-b7f5cf);
   }
 
   .estado.llegando {
-    color: #ffd6ea;
+    color: var(--kt-ffd6ea);
   }
 
   .estado.aviso {
-    color: #ffc2c2;
+    color: var(--kt-ffc2c2);
   }
 
   .pide {

@@ -343,11 +343,11 @@
     margin: -0.35rem 0 0.6rem;
     font-size: 0.68rem;
     line-height: 1.4;
-    color: #fde68a;
+    color: var(--kt-fde68a);
   }
 
   .energia.sin-energia {
-    color: #ffc2c2;
+    color: var(--kt-ffc2c2);
   }
 
   .donde {
@@ -364,20 +364,20 @@
   }
 
   .status.por-construir {
-    border: 1px dashed rgba(244, 114, 182, 0.5);
-    color: #f9c6dd;
+    border: 1px dashed var(--ks-f472b6-a500);
+    color: var(--kt-f9c6dd);
   }
 
   .status.en-obra,
   .status.operando {
-    background: rgba(244, 114, 182, 0.14);
-    color: #ffd6ea;
+    background: var(--ks-f472b6-a140);
+    color: var(--kt-ffd6ea);
   }
 
   .status.detenida,
   .status.aislado {
-    background: rgba(248, 113, 113, 0.12);
-    color: #ffc2c2;
+    background: var(--ks-f87171-a120);
+    color: var(--kt-ffc2c2);
   }
 
   .cuadrillas {
@@ -397,16 +397,16 @@
   }
 
   .cuadrillas .ctl.is-active {
-    background: rgba(244, 114, 182, 0.18);
-    border-color: rgba(244, 114, 182, 0.6);
-    color: #ffe4f1;
+    background: var(--ks-f472b6-a180);
+    border-color: var(--ks-f472b6-a600);
+    color: var(--kt-ffe4f1);
   }
 
   .barra {
     height: 4px;
     margin-bottom: 0.6rem;
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--ks-ffffff-a80);
     overflow: hidden;
   }
 
@@ -471,7 +471,7 @@
   }
 
   .aviso {
-    color: #ffc2c2;
+    color: var(--kt-ffc2c2);
   }
 
   .acciones {
@@ -490,14 +490,14 @@
   }
 
   .construir {
-    border-color: rgba(244, 114, 182, 0.5);
-    background: rgba(244, 114, 182, 0.12);
-    color: #ffe4f1;
+    border-color: var(--ks-f472b6-a500);
+    background: var(--ks-f472b6-a120);
+    color: var(--kt-ffe4f1);
   }
 
   .construir:hover:not(:disabled) {
-    background: rgba(244, 114, 182, 0.22);
-    border-color: rgba(244, 114, 182, 0.7);
+    background: var(--ks-f472b6-a220);
+    border-color: var(--ks-f472b6-a700);
   }
 
   .construir:disabled {
@@ -512,7 +512,7 @@
     z-index: 60;
     display: grid;
     place-items: center;
-    background: rgba(3, 6, 13, 0.55);
+    background: var(--ks-03060d-a550);
   }
 
   .modal {
@@ -532,7 +532,7 @@
     margin: 0 0 0.5rem;
     font-size: 0.8rem;
     line-height: 1.5;
-    color: #d6e4f3;
+    color: var(--kt-d6e4f3);
   }
 
   .modal b {

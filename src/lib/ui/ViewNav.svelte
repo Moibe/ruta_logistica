@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
+  import { tema, type Tema } from './tema.svelte';
 
   /**
    * The views, kept out of the way: a small pill in the top-right corner, next
@@ -17,6 +18,12 @@
     ...Object.fromEntries([...MUNDO, MEXICO].map((v) => [v.href, v.label])),
     '/enciclopedia': 'Enciclopedia',
   };
+
+  /** Light or dark: the list's last section. Each browser remembers it. */
+  const TEMAS: { id: Tema; nombre: string }[] = [
+    { id: 'oscuro', nombre: 'Oscuro' },
+    { id: 'claro', nombre: 'Claro' },
+  ];
 
   let abierto = $state(false);
   let raiz: HTMLElement;
@@ -59,6 +66,28 @@
         <span>{MEXICO.label}</span>
         <span class="hint">{MEXICO.hint}</span>
       </a>
+      <span class="label">Apariencia</span>
+      <div class="temas" role="radiogroup" aria-label="Apariencia">
+        {#each TEMAS as t (t.id)}
+          <button
+            class="ctl tema"
+            class:is-active={tema.actual === t.id}
+            role="radio"
+            aria-checked={tema.actual === t.id}
+            onclick={() => tema.poner(t.id)}
+          >
+            {#if t.id === 'oscuro'}
+              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M13 9.6A5.6 5.6 0 0 1 6.4 3a5.6 5.6 0 1 0 6.6 6.6Z" /></svg>
+            {:else}
+              <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
+                <circle cx="8" cy="8" r="3" />
+                <path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1" />
+              </svg>
+            {/if}
+            {t.nombre}
+          </button>
+        {/each}
+      </div>
     </div>
   {/if}
 
@@ -108,7 +137,7 @@
   .pastilla:hover,
   .pastilla.abierto {
     color: var(--ink);
-    border-color: rgba(126, 190, 255, 0.3);
+    border-color: var(--ks-7ebeff-a300);
   }
 
   /* "Views": an eye, lit like the brand dot. */
@@ -192,14 +221,36 @@
 
   /* The board is the destination: amber, the rail colour, instead of cyan. */
   .menu .board.is-active {
-    background: rgba(255, 209, 102, 0.12);
-    border-color: rgba(255, 209, 102, 0.5);
-    color: #fff1cc;
+    background: var(--ks-ffd166-a120);
+    border-color: var(--ks-ffd166-a500);
+    color: var(--kt-fff1cc);
   }
 
   .menu .board:hover {
-    background: rgba(255, 209, 102, 0.1);
-    border-color: rgba(255, 209, 102, 0.4);
+    background: var(--ks-ffd166-a100);
+    border-color: var(--ks-ffd166-a400);
+  }
+
+  /* Light or dark, side by side. */
+  .temas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.3rem;
+  }
+
+  .menu .ctl.tema {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+
+  .tema svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .hint {

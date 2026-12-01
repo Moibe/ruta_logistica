@@ -762,6 +762,23 @@ Los de `global` siguen aplicando (rellenar polígonos pero trazar costas como l�
 `optimizeDeps.include`, three fijo en 0.185, `feature()` devuelve `FeatureCollection`, la
 costa del mundo solo sube de resolución). Además:
 
+- **Modo claro y oscuro.** El menú del ojo (*Apariencia*) pone `data-tema='claro'` en `<html>`;
+  cada navegador lo recuerda (`ruta-logistica:tema`) y `app.html` lo aplica antes de pintar. Los
+  colores se escriben **solo en su versión oscura**; la clara sale de una regla fija
+  (`src/lib/ui/colorTema.js`, `aClaro`): los oscuros de fondo se aclaran, los pálidos se vuelven
+  tinta y los de identidad se oscurecen un poco por luminancia percibida (más en texto). Lo usan:
+  - **los estilos:** un color escrito a mano en un `<style>` se vuelve variable con
+    `node scripts/tema/gen-tema.mjs`, que escribe `src/lib/ui/tema-colores.css`. Hay que
+    correrlo después de escribir un color nuevo. Los tokens base de `app.css` (`--ink`,
+    `--glass`…) llevan su versión clara a mano;
+  - **los canvas:** con `ctx2d(canvas)` (`map/temaCanvas.ts`), no con `getContext('2d')`. Ese
+    contexto traduce cada color al asignarlo y cambia los brillos `'lighter'` por pintura
+    normal. Los pocos colores base con gemelo elegido a mano (mar, tierra, vecinos) están en
+    `PROPIOS`;
+  - **los colores en línea:** `style:color={tinta(X)}` en texto y `fill={trazo(X)}` en
+    marcas (`ui/tema.svelte.ts`);
+  - **el globo:** sus materiales se reasignan en un `$effect` sobre `tema.actual`.
+
 - **Los vecinos salen del mismo archivo admin-1 que los estados**, disueltos por país, no de
   un archivo de países. Así el lado estadounidense, guatemalteco y beliceño de la frontera
   tiene exactamente los vértices de México, mapshaper los convierte en arcos compartidos, y
