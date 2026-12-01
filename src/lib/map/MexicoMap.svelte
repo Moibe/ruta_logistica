@@ -979,6 +979,8 @@
     sim.siguiendo ||
     // A stopped work keeps blinking, even with the clock paused; one under way, its tape runs with the clock.
     hayDetenidas() ||
+    // The private railroads' traffic flows along the track while the clock runs.
+    (sim.corriendo && layers.vias && !!sim.red) ||
     viasSaturadas().length > 0 ||
     (sim.corriendo && obrasEnConstruccion().length > 0);
 
@@ -1006,6 +1008,7 @@
     ctx.drawImage(fondo, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pintarPrevia(ctx, now);
+    pintarTrafico(ctx);
     pintarSaturadas(ctx, now);
     pintarEnConstruccion(ctx, now);
     pintarObras(ctx, now);
@@ -2484,6 +2487,59 @@
 
   /** In «Dueño», whether an owner's track shows (the player can uncheck it in the legend). Track with no owner always does. */
   const dueñoVisible = (dueño: string | null | undefined) => !dueño || !tablero.dueñosOcultos.includes(grupoDueño(dueño));
+
+  /** Screen px a second the traffic's lights run along the track (the same everywhere). */
+  const TRAFICO_PX_S = 24;
+  /** Screen px between two lights for a line with one private train a day; a busier line, closer. */
+  const TRAFICO_HUECO_1 = 420;
+
+  /**
+   * The private railroads' traffic, felt rather than drawn train by train: small lights in a warm
+   * white that run along each line in both directions, as many as its trains a day (`Via.privados`,
+   * ARTF): a busy trunk line streams, a quiet branch sees one go by now and then. Fainter than the
+   * player's trains; they only move while the clock runs. Off with the track layer or an owner
+   * unchecked in «Dueño».
+   */
+  function pintarTrafico(ctx: CanvasRenderingContext2D) {
+    if (!layers.vias || !sim.red || tablero.trazando) return;
+    const k = transform.k;
+    const x0 = transform.invertX(0);
+    const y0 = transform.invertY(0);
+    const x1 = transform.invertX(width);
+    const y1 = transform.invertY(height);
+    ctx.save();
+    ctx.translate(transform.x, transform.y);
+    ctx.scale(k, k);
+    ctx.lineCap = 'round';
+    const pasadas: [string, number][] = [
+      ['rgba(255, 230, 180, 0.16)', 7],
+      ['rgba(255, 246, 225, 0.9)', 2.8],
+    ];
+    sim.red.vias.forEach((v, i) => {
+      const vp = viaPaths[i];
+      if (!vp || !v.operando || v.privados <= 0) return;
+      if (modoVias === 'dueño' && !dueñoVisible(v.dueño)) return;
+      const [[bx0, by0], [bx1, by1]] = vp.bounds;
+      if (bx1 < x0 || bx0 > x1 || by1 < y0 || by0 > y1) return;
+      // Half the trains each way: the gap between lights in screen px, then in map units.
+      const hueco = Math.max(16, Math.min(TRAFICO_HUECO_1 * 2, TRAFICO_HUECO_1 / (v.privados / 2))) / k;
+      const luz = 0.5 / k;
+      ctx.setLineDash([luz, hueco]);
+      // Each line starts at its own phase, so lights don't march in step across the country.
+      const fase = ((i * 97) % 211) / k;
+      const recorrido = (cinta * TRAFICO_PX_S) / k;
+      // A soft halo, then the light itself; both ways.
+      for (const [color, ancho] of pasadas) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = ancho / k;
+        ctx.lineDashOffset = fase - recorrido;
+        ctx.stroke(vp.path);
+        ctx.lineDashOffset = fase + recorrido + hueco / 2;
+        ctx.stroke(vp.path);
+      }
+    });
+    ctx.restore();
+  }
 
   /** By use, the saturated lines (more trains than fit): they blink. */
   function viasSaturadas(): Path2D[] {

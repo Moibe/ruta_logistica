@@ -3163,6 +3163,13 @@ centralizado.
 Un corredor que mueve más de 16 trenes al día tiene que tener control centralizado, porque
 si no, no le cabrían: por eso los dos primeros tienen capacidad de 30.
 
+**El tráfico privado se ve pasar.** Los trenes de las concesionarias no se dibujan uno por uno
+(serían cientos a la vez): por cada vía corren lucecitas blancas cálidas en los dos sentidos,
+tantas como sus trenes privados al día. Una troncal con muchos se ve fluir; un ramal casi vacío ve
+pasar una de vez en cuando. Van a la misma velocidad en todas partes, más tenues que los trenes del
+jugador, y solo se mueven mientras corre el reloj. Lo pidió el usuario el 1 de diciembre de 2026:
+ver la saturación bastaba, pero quería que las vías dieran la impresión de trenes en movimiento.
+
 **Uso y velocidad.** El uso de una vía es la suma de los trenes privados y los del jugador,
 entre lo que cabe. Los del jugador se cuentan por su horario: cuántas veces al día pasa cada
 tren por esa vía, en los dos sentidos. Pasado el 60 % (el techo diario que recomienda el
