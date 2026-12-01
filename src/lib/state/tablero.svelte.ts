@@ -34,13 +34,14 @@ export type Capa =
 class Tablero {
   /**
    * Which layers are on. Trains and ships are layers too: off, they leave the
-   * map and the roster. All start off (the user's choice): the board opens on
-   * the bare country and the player turns on what they want to see.
+   * map and the roster. All start off but the estados (the user's choice): the
+   * board opens on the country and its states, and the player turns on what
+   * they want to see.
    */
   capas = $state<Record<Capa, boolean>>({
     trenes: false,
     barcos: false,
-    estados: false,
+    estados: true,
     vias: false,
     puertos: false,
     aeropuertos: false,
