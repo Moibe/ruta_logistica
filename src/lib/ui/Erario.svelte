@@ -383,11 +383,6 @@
       ? `${(n / 1000).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mil M`
       : `${Math.round(n).toLocaleString('es-MX')} M`;
 
-  const enObraCfe = $derived.by(() => {
-    sim.horas;
-    return [...sim.obrasEnergia.values(), ...sim.obrasPemex.values()].filter((o) => o.fase === 'en-obra').length;
-  });
-  const hechasCfe = $derived([...sim.obrasEnergia.values(), ...sim.obrasPemex.values()].filter((o) => o.fase === 'en-servicio').length);
 
   /** What Pemex's refineries run and make in the game, for the bar. */
   const refino = $derived.by(() => {
@@ -519,14 +514,11 @@
     return { t: sim.cargaNacional.porAño[año] ?? 0, tkm: sim.cargaNacional.tkmPorAño[año] ?? 0, total: sim.cargaNacional.total };
   });
 
-  const obrasEnCurso = $derived(cuenta.enCurso + cuenta.viasEnObra + enObraCfe);
-  const obrasDetenidas = $derived(cuenta.detenidas + cuenta.viasDetenidas);
-  const obrasHechas = $derived(cuenta.operando + cuenta.viasEnServicio + hechasCfe);
 
   /**
    * How much the bar says, richest first: everything; without the ships' cell
-   * (its figures stay in the exports' title); with the works' counts in their
-   * title and without the air cargo; without the jobs; and, for a 1,280 px
+   * (its figures stay in the exports' title); without the air cargo; without
+   * the jobs; and, for a 1,280 px
    * window, with its labels abbreviated (`justo`). It says the most
    * that fits. Hidden copies of the bar, one per level, give each level's
    * width, so a figure that grows or another window size needs no breakpoint.
@@ -609,15 +601,6 @@
       <span class="label aereo">Carga aérea {real.carga.año}{real.carga.parcial ? '*' : ''}</span>
       <span class="valor"><b class="mono">{toneladas(real.carga.t)}</b> t</span>
     </div>
-    <button
-      class="celda obras-via"
-      class:abierto={tablero.catalogo}
-      title="Catálogo de obras, en su etapa real"
-      onclick={() => (tablero.catalogo ? tablero.cerrarCatalogo() : tablero.abrirCatalogo())}
-    >
-      <span class="label"><span class="casco" aria-hidden="true">👷</span>Construir</span>
-      <span class="valor ir"><span class="conteo">Ver todas</span> {tablero.catalogo ? '×' : '→'}</span>
-    </button>
   {:else}
     <!-- The four tills' sum; its panel, like the other cells', drops down while the cursor is on it. -->
     <button
@@ -695,24 +678,6 @@
         </span>
       </button>
     {/if}
-    <!-- The State's works and the way into their catalog, in one cell. -->
-    <button
-      class="celda obras-via"
-      class:abierto={tablero.catalogo}
-      title={`Catálogo de obras del Estado: ${obrasEnCurso} en construcción${obrasDetenidas ? ` (${obrasDetenidas} detenida${obrasDetenidas > 1 ? 's' : ''})` : ''}, ${obrasHechas} hechas`}
-      onclick={() => (tablero.catalogo ? tablero.cerrarCatalogo() : tablero.abrirCatalogo())}
-    >
-      <span class="label"><span class="casco" aria-hidden="true">👷</span>Construir</span>
-      <span class="valor">
-        <!-- With less room the counts go to the title and the label shortens; a stopped work still shows. -->
-        <span class="conteo">
-          {obrasEnCurso} en construcción{#if obrasDetenidas}<span class="alerta">&nbsp;({obrasDetenidas} detenida{obrasDetenidas > 1 ? 's' : ''})</span>{/if}
-          · {obrasHechas} hechas
-        </span>
-        {#if obrasDetenidas}<span class="alerta solo-angosto">{obrasDetenidas} detenida{obrasDetenidas > 1 ? 's' : ''}</span>{/if}
-        <span class="ir">{tablero.catalogo ? '×' : '→'}</span>
-      </span>
-    </button>
   {/if}
 {/snippet}
 
@@ -897,13 +862,6 @@
 
   .label {
     font-size: 0.6rem;
-  }
-
-  /* The works' hard hat: a little smaller than the letters and close to them, so the cell fits at 1,280 px. */
-  .casco {
-    margin-right: 0.3em;
-    font-size: 0.92em;
-    letter-spacing: 0;
   }
 
   .valor {
@@ -1279,56 +1237,20 @@
     color: var(--kt-ff9b9b);
   }
 
-  /* The way into the catalog, at the far end of the bar. */
-  .obras-via {
-    margin-left: auto;
-    background: none;
-    border-top: 0;
-    border-bottom: 0;
-    border-right: 0;
-    color: var(--muted);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .obras-via .ir {
-    color: var(--kt-f4f1de);
-  }
-
-  .obras-via:hover .ir,
-  .obras-via.abierto .ir {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-
-  .solo-angosto {
-    display: none;
-  }
-
   /* The levels, each giving up a little more: the ships' cell (its figures stay in the exports'
-     title); then the works' counts go to their title and the air cargo goes; then the jobs. */
+     title); then the air cargo goes; then the jobs. */
   .sin-mar .mar-celda,
   .corto .mar-celda,
   .minimo .mar-celda {
     display: none;
   }
 
-  .corto .conteo,
-  .corto .largo,
   .corto .celda.ancha,
-  .minimo .conteo,
-  .minimo .largo,
   .minimo .celda.ancha {
     display: none;
   }
 
-  .corto .solo-angosto,
-  .minimo .solo-angosto {
-    display: inline;
-  }
-
-  /* The barest level is for the narrowest window: its cells sit closer, so the last one (the works) isn't cut at 1,366 px. */
+  /* The barest level is for the narrowest window: its cells sit closer, so the last one isn't cut at 1,366 px. */
   .minimo .celda {
     padding: 0 0.42rem;
   }

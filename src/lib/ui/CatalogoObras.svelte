@@ -75,9 +75,9 @@
     confirmando = false;
   });
 
-  // A train, a ship or a polo picked elsewhere takes the panel's place.
+  // A train or a ship picked elsewhere takes the panel's place: its roster lives in the same column.
   $effect(() => {
-    if (sim.seleccion || tablero.poloSel) tablero.cerrarCatalogo();
+    if (sim.seleccion) tablero.cerrarCatalogo();
   });
 
   /** Each work with its state and what it costs, refreshed as the clock runs. */
@@ -261,15 +261,15 @@
     }).filter((x) => x !== null);
   });
 
-  /** A port opens its card (from it, its panel and its works), with the camera on it; the catalog closes. */
+  /** A port opens its card on the right (from it, its panel and its works), with the camera on it; the catalog stays. */
   function abrirPuerto(id: string) {
-    tablero.cerrarCatalogo();
+    tablero.poloSel = null;
     tablero.salirPuerto(id);
   }
 
-  /** A polo opens its own card (where it's built), with the camera on it; the catalog closes. */
+  /** A polo opens its own card on the right (where it's built), with the camera on it; the catalog stays. */
   function abrirPolo(id: string) {
-    tablero.cerrarCatalogo();
+    tablero.puertoSel = null;
     tablero.salirPolo(id);
   }
 
@@ -1502,12 +1502,13 @@
   .catalogo {
     --obra: var(--ks-f4f1de);
     --obra-suave: var(--ks-f4f1de-a120);
+    /* On the left, in the column's place under the clock: the tools' side; what's picked on the map opens on the right. */
     position: fixed;
-    top: 5.2rem;
-    right: 1rem;
+    top: 6.55rem;
+    left: 1rem;
     z-index: 31;
     width: 320px;
-    max-height: calc(100vh - 5.2rem - 13rem);
+    max-height: calc(100vh - 6.55rem - 1rem - var(--vistas-alto) - 0.6rem);
     overflow-y: auto;
     padding: 0.8rem 0.9rem 0.9rem;
     border-top: 2px solid var(--obra);

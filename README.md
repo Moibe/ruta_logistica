@@ -177,7 +177,7 @@ saltar al siguiente libre.
   Se recalcula al agregar o retirar un tren y al reconstruirse la red; la ruta de cada pierna
   guarda su vía por segmento (`Trayecto.vias`) y su velocidad libre (`velLibre`). El
   tablero pinta la red por clase, dueño o uso, y una vía al pasar el cursor dice todo eso.
-- **Obras del Estado** (`domain/obrasVia.ts`, `datos/obras-via.json`, panel `CatalogoObras`, que en pantalla se llama «👷 Construir»):
+- **Obras del Estado** (`domain/obrasVia.ts`, `datos/obras-via.json`, panel `CatalogoObras`, que en pantalla se llama «👷 Construir» y se abre desde la barra de abajo o con la tecla B):
   41 obras reales con trazo oficial, sin trazo libre. Vía nueva (los 8 tramos del Tren Maya y
   Dos Bocas, trazo de OpenStreetMap), doble vía paralela del Estado (las 13 líneas de
   pasajeros), modernización (Interoceánico Z, FA y K) y rehabilitación (16 líneas muertas). Se
@@ -325,7 +325,7 @@ más el derecho de las concesionarias (1.25 % de sus ingresos, 3 % desde 2027). 
 gasta se acumula; polos y vías salen de la misma caja. `sim.#cobrar` paga cada mes que empieza
 y la barra `Erario` (a lo largo de la parte de arriba, del reloj a la pastilla de vistas) muestra lo que llegó. La barra
 dice lo más que cabe en cuatro niveles: todo; sin la celda de barcos (sus cifras siguen en el título de
-Exportado); con el conteo de obras en su título y sin la carga aérea;
+Exportado); sin la carga aérea;
 y sin los empleos. Lo decide midiendo copias ocultas de sí misma, una por nivel, como la barra de capas,
 así que una cifra que crece u otro tamaño de ventana no piden un breakpoint (a 1,366 px cabe hasta Empleos). Las fichas avisan cuánto tardaría de verdad una obra
 al paso del dinero (`mesesAlRitmoDelDinero`, con el calendario real de mensualidades). La
@@ -760,6 +760,15 @@ src/lib/
 La regla heredada: **`domain/` no conoce ningún renderer.** Un barco o un tren devolverá
 `[lon, lat]`; cada vista decide cómo dibujarlo. Así el tablero, el mundo plano y el globo no
 pueden discrepar sobre dónde está algo.
+
+
+### Dónde vive cada cosa en el tablero
+
+- **Arriba, lo que se lee:** la barra `Erario` (cajas, exportado, refinación, electricidad). Sin acciones.
+- **Abajo a la izquierda, lo que se hace:** las acciones de la barra de abajo (`ui/Capas.svelte`): 👷 Construir (tecla B), 🚂 Trenes (T), 🚢 Barcos (N) y 🔔 los avisos de lo que espera decisión (contratos de terminal por vencer, obras detenidas). Una acción nunca depende de una capa: las listas de trenes y barcos se abren con su acción (`tablero.listas`), no con la capa.
+- **Abajo a la derecha, cómo se ve:** las capas.
+- **A la izquierda, el panel de la acción:** las listas de trenes y barcos y el catálogo de obras, que ocupa su lugar mientras está abierto.
+- **A la derecha, lo seleccionado:** la ficha de un puerto, de un polo o de un vehículo, con sus acciones propias. El catálogo y una ficha pueden estar abiertos a la vez.
 
 ## Detalles que conviene no romper
 

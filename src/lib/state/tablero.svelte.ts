@@ -10,6 +10,7 @@ export type TipoUnidad = 'tren' | 'barco';
 /** Where this browser keeps the layers left on, and the track owners hidden in «Dueño». */
 const CLAVE_CAPAS = 'ruta-logistica:capas';
 const CLAVE_DUEÑOS = 'ruta-logistica:duenos-ocultos';
+const CLAVE_LISTAS = 'ruta-logistica:listas';
 
 /**
  * The legend's group of a track owner: the State's own track (the Isthmus railway, the Tijuana–Tecate
@@ -116,6 +117,12 @@ class Tablero {
       // No storage: the defaults.
     }
     try {
+      const listas = JSON.parse(localStorage.getItem(CLAVE_LISTAS) ?? 'null');
+      if (listas && typeof listas === 'object') for (const t of ['tren', 'barco'] as const) if (typeof listas[t] === 'boolean') this.listas[t] = listas[t];
+    } catch {
+      // No storage: both rosters show.
+    }
+    try {
       const ocultos = JSON.parse(localStorage.getItem(CLAVE_DUEÑOS) ?? 'null');
       if (Array.isArray(ocultos)) this.dueñosOcultos = ocultos.filter((g) => typeof g === 'string');
     } catch {
@@ -164,6 +171,23 @@ class Tablero {
   puertoSel = $state<string | null>(null);
   /** The State's catalog of rail works is open; with `obraSel`, on that work's card. */
   catalogo = $state(false);
+  /**
+   * The rosters open in the left column, each opened and closed from its action in the bottom bar
+   * («Trenes», «Barcos»). They don't depend on the map's layers: a verb never hides with a view.
+   */
+  listas = $state<Record<TipoUnidad, boolean>>({ tren: true, barco: true });
+
+  alternarLista(tipo: TipoUnidad) {
+    // With the catalog over the column, the action brings the roster back.
+    const abrir = this.catalogo || !this.listas[tipo];
+    if (this.catalogo) this.cerrarCatalogo();
+    this.listas[tipo] = abrir;
+    try {
+      localStorage.setItem(CLAVE_LISTAS, JSON.stringify(this.listas));
+    } catch {
+      // No storage: they hold for this visit only.
+    }
+  }
   /** The rail work whose card is open (its id), if any: the map shows its line. */
   obraSel = $state<string | null>(null);
   /** The work under the cursor in the catalog's list, if any: the map draws its line while it's there. */
@@ -182,10 +206,9 @@ class Tablero {
     this.#limpiar();
   }
 
+  /** The catalog opens on the left, where the tools are: a port's or a polo's card, on the right, stays. */
   abrirCatalogo() {
     sim.seleccionar(null);
-    this.poloSel = null;
-    this.puertoSel = null;
     if (this.trazando) this.cancelar();
     this.catalogo = true;
   }

@@ -983,9 +983,10 @@
         (og ? ductoPaths.find((x) => x.d.id === og.ducto)?.bounds : undefined) ??
         (punto ? [[punto.p[0] - 8, punto.p[1] - 8], [punto.p[0] + 8, punto.p[1] + 8]] : undefined);
       if (!b) return;
+      // The catalog is on the left; a port's or a polo's card may be open on the right.
       const panel = document.querySelector('.catalogo')?.getBoundingClientRect();
-      const libreDer = (panel && panel.width ? panel.left : width) - 16;
-      const libreIzq = (width >= PANELES_DESDE ? 280 : 0) + 16;
+      const libreIzq = (panel && panel.width ? panel.right : width >= PANELES_DESDE ? 280 : 0) + 16;
+      const libreDer = width - (tablero.puertoSel || tablero.poloSel ? 350 : 0) - 16;
       const [sx0, sy0, sx1, sy1] = [transform.applyX(b[0][0]), transform.applyY(b[0][1]), transform.applyX(b[1][0]), transform.applyY(b[1][1])];
       const visible = sx0 >= libreIzq && sx1 <= libreDer && sy0 >= 80 && sy1 <= height - 60;
       if (!visible) flyToBoundsEn(b, libreIzq, libreDer);
@@ -4796,7 +4797,8 @@
   </div>
 {/if}
 
-<div class="stats panel" bind:this={statsEl}>
+<!-- The catalog of works is wider than the rosters: the figures step aside while it is open. -->
+<div class="stats panel" class:corrido={tablero.catalogo} bind:this={statsEl}>
   <span class="label">México</span>
   {#if status === 'cargando'}
     <span class="mono dim">cargando geografía…</span>
@@ -4988,6 +4990,10 @@
     padding: 0 0.85rem;
     font-size: 0.74rem;
     color: var(--muted);
+  }
+
+  .stats.corrido {
+    left: calc(1rem + 320px + 0.5rem);
   }
 
   .stat b {

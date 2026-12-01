@@ -21,11 +21,27 @@
 
   /** Which panels of the column are showing now. */
   const visible = (id: PanelColumna) =>
-    id === 'trenes'
-      ? sim.modo === 'juego' && tablero.capas.trenes
-      : id === 'vias'
-        ? tablero.capas.vias && !tablero.catalogo
-        : sim.modo === 'juego' && tablero.capas.barcos;
+    // The catalog of works takes the column's place while it's open.
+    tablero.catalogo
+      ? false
+      : id === 'trenes'
+        ? sim.modo === 'juego' && tablero.listas.tren
+        : id === 'vias'
+          ? tablero.capas.vias
+          : sim.modo === 'juego' && tablero.listas.barco;
+
+  /** The actions' keys: B builds, T the trains, N the ships (naves). Not while typing, nor with a dialog open. */
+  function teclas(e: KeyboardEvent) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const t = e.target as HTMLElement | null;
+    if (t?.closest('input, textarea, select, [contenteditable], [role="dialog"]') || document.querySelector('[role="dialog"]')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'b') tablero.catalogo ? tablero.cerrarCatalogo() : tablero.abrirCatalogo();
+    else if (k === 't' && sim.modo === 'juego') tablero.alternarLista('tren');
+    else if (k === 'n' && sim.modo === 'juego') tablero.alternarLista('barco');
+    else return;
+    e.preventDefault();
+  }
 
   // A panel is dragged by its header (the strip with its title and fold button), not by its list:
   // the press that starts the drag has to land there.
@@ -57,6 +73,8 @@
 <svelte:head>
   <title>Ruta Logística · México</title>
 </svelte:head>
+
+<svelte:window onkeydown={teclas} />
 
 <MexicoMap />
 <Reloj />
