@@ -163,8 +163,27 @@
         .sort((a, b) => a.margenMinimo - b.margenMinimo)
         .map((r) => `${r.region.nombre}: ${r.margen.tarde.toFixed(1)} % en la tarde y ${r.margen.noche.toFixed(1)} % en la noche (${NIVEL[r.nivel]})`)
         .join('\n');
-    return { margen, criticas: criticas.length, justas: justas.length, detalle };
+    const regiones = [...rs]
+      .sort((a, b) => a.margenMinimo - b.margenMinimo)
+      .map((r) => ({ nombre: r.region.nombre, tarde: r.margen.tarde, noche: r.margen.noche, nivel: r.nivel, texto: NIVEL[r.nivel] }));
+    return { margen, demanda, criticas: criticas.length, justas: justas.length, detalle, regiones };
   });
+
+  /** The electricity panel: it drops under its cell while the cursor is on it (it replaces the plain tooltip). */
+  let panelElec = $state<number | null>(null);
+  function mostrarElec(e: Event) {
+    const celda = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const linea = (e.currentTarget as HTMLElement).closest('.linea')?.getBoundingClientRect();
+    // Under the cell, but never past the bar's right end (the panel is 21rem wide).
+    const ancho = 21 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    panelElec = linea ? Math.max(0, Math.min(celda.left - linea.left, linea.width - ancho)) : 0;
+  }
+
+  /** The train cargo cell: shows your trains and the track (and hides them again). */
+  function verCarga() {
+    const ambas = tablero.capas.trenes && tablero.capas.vias;
+    for (const c of ['trenes', 'vias'] as const) if (tablero.capas[c] === ambas) tablero.alternar(c);
+  }
 
   /** Refinación's cell: shows the refineries and the fuel layer; if both are on, hides them. */
   function verRefinacion() {
@@ -483,15 +502,18 @@
       <span class="label">En construcción</span>
       <span class="valor"><b class="mono">{personas(cuenta.enObra)}</b></span>
     </div>
-    <div
-      class="celda doble"
-      title={`Exportado: lo que tus trenes llevaron de un origen a una salida del país (aduana fronteriza, puerto o aeropuerto); en total, ${personas(exportado.total)} t.\nNacional: lo que entregaron de una parada a la siguiente; este año ${personas(nacional.tkm / 1e6)} millones de toneladas-km, en total ${personas(nacional.total)} t.\n\nBarcos: este año exportaron ${personas(mar.exp)} t e importaron ${personas(mar.imp)} t. ${mar.detalle}`}
+    <!-- What your trains carried; a click shows them and the track on the map (and hides them again). -->
+    <button
+      class="celda doble capa-boton"
+      class:abierto={tablero.capas.trenes && tablero.capas.vias}
+      title={`Exportado: lo que tus trenes llevaron de un origen a una salida del país (aduana fronteriza, puerto o aeropuerto); en total, ${personas(exportado.total)} t.\nNacional: lo que entregaron de una parada a la siguiente; este año ${personas(nacional.tkm / 1e6)} millones de toneladas-km, en total ${personas(nacional.total)} t.\n\nBarcos: este año exportaron ${personas(mar.exp)} t e importaron ${personas(mar.imp)} t. ${mar.detalle}\n\nClic para ver tus trenes y las vías.`}
+      onclick={verCarga}
     >
       <span class="label export"><span class="l2">Exportado</span><span class="c2">Exp.</span> {exportado.año}</span>
       <span class="valor"><b class="mono export">{toneladas(exportado.t)}</b> t</span>
       <span class="label"><span class="l2">Carga nacional</span><span class="c2">Nacional</span></span>
       <span class="valor"><b class="mono">{toneladas(nacional.t)}</b> t</span>
-    </div>
+    </button>
     <div class="celda doble opcional mar-celda" title={mar.detalle}>
       <span class="label mar">Barcos · exportado</span>
       <span class="valor"><b class="mono">{toneladas(mar.exp)}</b> t</span>
@@ -518,8 +540,12 @@
       <button
         class="celda doble electricidad capa-boton"
         class:abierto={tablero.capas.energia}
-        title={electricidad.detalle}
+        aria-label={electricidad.detalle}
         onclick={() => tablero.alternar('energia')}
+        onmouseenter={mostrarElec}
+        onmouseleave={() => (panelElec = null)}
+        onfocus={mostrarElec}
+        onblur={() => (panelElec = null)}
       >
         <span class="label energia"><span class="l2">Electricidad</span><span class="c2">Electr.</span></span>
         <span class="valor"><b class="mono" class:agotado={electricidad.margen < 6}>{electricidad.margen.toFixed(1)} %</b><span class="l2"> de margen</span></span>
@@ -558,6 +584,35 @@
   <div class="erario panel {nivel}" bind:this={barra}>
     {@render celdas()}
   </div>
+  {#if panelElec !== null && electricidad && !real}
+    <!-- Electricity, region by region: its margin at each peak and its level, tightest first. -->
+    <div class="elec panel" style:left="{panelElec}px" role="tooltip">
+      <p class="elec-titulo">Electricidad · margen de reserva</p>
+      <p class="elec-pais">
+        País: <b class="mono">{electricidad.margen.toFixed(1)} %</b> en el pico más apretado, con
+        <b class="mono">{Math.round(electricidad.demanda).toLocaleString('es-MX')}</b> MW de demanda
+      </p>
+      <table>
+        <thead>
+          <tr><th>Región</th><th>Tarde</th><th>Noche</th><th></th></tr>
+        </thead>
+        <tbody>
+          {#each electricidad.regiones as r (r.nombre)}
+            <tr class={r.nivel}>
+              <td>{r.nombre}</td>
+              <td class="mono">{r.tarde.toFixed(1)} %</td>
+              <td class="mono">{r.noche.toFixed(1)} %</td>
+              <td><span class="punto"></span>{r.texto}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+      <p class="elec-nota">
+        <b class="critica">Crítica</b>: debajo del mínimo para operar, sus polos no se llenan. <b class="justa">Justa</b>: debajo de la
+        reserva de planeación. Clic en la celda para ver la capa de energía.
+      </p>
+    </div>
+  {/if}
   {#if cajasAbiertas && !real}
     <!-- The four tills, under Presupuesto: infrastructure (rail and polos), the two state companies' and the ports'. -->
     <div class="cajas panel" bind:this={cajasEl}>
@@ -734,6 +789,105 @@
 
   .label.energia {
     color: #fde68a;
+  }
+
+  /* The electricity panel, under its cell. */
+  .elec {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    z-index: 2;
+    width: 21rem;
+    padding: 0.65rem 0.8rem 0.6rem;
+    font-size: 0.72rem;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .elec-titulo {
+    margin: 0 0 0.25rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fde68a;
+  }
+
+  .elec-pais {
+    margin: 0 0 0.5rem;
+  }
+
+  .elec-pais b {
+    color: var(--ink);
+  }
+
+  .elec table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .elec th {
+    padding: 0 0.3rem 0.25rem;
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: right;
+    color: var(--dim);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .elec th:first-child,
+  .elec td:first-child {
+    text-align: left;
+    padding-left: 0;
+  }
+
+  .elec td {
+    padding: 0.2rem 0.3rem;
+    text-align: right;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .elec td:last-child {
+    text-align: left;
+    padding-right: 0;
+    color: var(--muted);
+  }
+
+  .elec .punto {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 0.35rem;
+    border-radius: 50%;
+    background: #4ade80;
+  }
+
+  .elec tr.justo .punto {
+    background: #fbbf24;
+  }
+
+  .elec tr.critico .punto {
+    background: #f87171;
+  }
+
+  .elec tr.critico td:first-child,
+  .elec tr.critico td.mono {
+    color: #fca5a5;
+  }
+
+  .elec-nota {
+    margin: 0.5rem 0 0;
+    font-size: 0.64rem;
+    line-height: 1.35;
+  }
+
+  .elec-nota .critica {
+    color: #f87171;
+  }
+
+  .elec-nota .justa {
+    color: #fbbf24;
   }
 
   .electricidad .critica {
