@@ -153,7 +153,7 @@
         {obra.fase === 'por-construir'
           ? 'Por construir'
           : obra.detenida
-            ? 'Obra detenida: se acabó el presupuesto'
+            ? 'Construcción detenida: se acabó el presupuesto'
             : `En construcción · ${obra.plan?.cuadrillas ?? 0} cuadrilla${obra.plan?.cuadrillas === 1 ? '' : 's'}`}
       </p>
       {#if obra.fase === 'en-obra'}
@@ -220,7 +220,7 @@
     {:else if obra.fase === 'en-obra' && obra.plan}
       {@const faltanMeses = ((1 - obra.avance) * obra.plan.horas) / HORAS_POR_MES}
       <p class="status" class:detenida={obra.detenida} class:en-obra={!obra.detenida}>
-        {obra.detenida ? 'Obra detenida: se acabó el presupuesto' : `En construcción · ${obra.plan.cuadrillas} cuadrilla${obra.plan.cuadrillas > 1 ? 's' : ''}`}
+        {obra.detenida ? 'Construcción detenida: se acabó el presupuesto' : `En construcción · ${obra.plan.cuadrillas} cuadrilla${obra.plan.cuadrillas > 1 ? 's' : ''}`}
       </p>
       <div class="barra"><span style:width="{obra.avance * 100}%"></span></div>
       <dl>

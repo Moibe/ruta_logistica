@@ -85,7 +85,7 @@
     if (!v) return '';
     if (realidad) return real?.etapa === 'en-operacion' ? 'En operación' : real?.etapa === 'en-obra' ? 'En construcción' : 'Declarado, sin obra reportada';
     if (v.o.fase === 'por-construir') return 'Por construir: pon cuadrillas en sus frentes';
-    if (v.o.fase === 'en-obra') return v.o.detenida ? 'Obra detenida: se acabó el presupuesto' : `En construcción · ${Math.round(v.o.avance * 100)} % urbanizado`;
+    if (v.o.fase === 'en-obra') return v.o.detenida ? 'Construcción detenida: se acabó el presupuesto' : `En construcción · ${Math.round(v.o.avance * 100)} % urbanizado`;
     if (!sim.conectado(id)) return v.espuela ? 'Urbanizado · la estación llega con la red' : 'Urbanizado, sin tren: falta la espuela';
     return `Operando · ${Math.round(v.o.ocupacion * 100)} % ocupado`;
   });

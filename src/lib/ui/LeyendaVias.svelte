@@ -41,7 +41,7 @@
         <li><span class="raya anunciada"></span>Anunciada</li>
       {:else}
         <!-- A work the till can't pay for stops: its line turns red. -->
-        <li><span class="raya detenida"></span>Obra detenida</li>
+        <li><span class="raya detenida"></span>Construcción detenida</li>
       {/if}
       <li><span class="raya muerta"></span>Fuera de operación</li>
     </ul>

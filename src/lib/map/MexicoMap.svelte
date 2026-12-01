@@ -3284,7 +3284,7 @@
     }
     const o = sim.obras.get(id);
     if (!o || o.fase === 'por-construir') return 'por construir';
-    if (o.fase === 'en-obra') return o.detenida ? `obra detenida al ${Math.round(o.avance * 100)} %` : `en construcción, ${Math.round(o.avance * 100)} %`;
+    if (o.fase === 'en-obra') return o.detenida ? `construcción detenida al ${Math.round(o.avance * 100)} %` : `en construcción, ${Math.round(o.avance * 100)} %`;
     return sim.conectado(id) ? `operando, ${Math.round(o.ocupacion * 100)} % ocupado` : 'construido, sin tren';
   }
 

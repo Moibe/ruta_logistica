@@ -459,7 +459,7 @@
           {@const faltanMeses = ((1 - estado.avance) * estado.plan.horas) / HORAS_POR_MES}
           <p class="status" class:detenida={estado.detenida} class:en-obra={!estado.detenida}>
             {estado.detenida
-              ? 'Obra detenida: se acabó el dinero de Pemex'
+              ? 'Construcción detenida: se acabó el dinero de Pemex'
               : `En construcción · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
           </p>
           <div class="barra"><span style:width="{estado.avance * 100}%"></span></div>
@@ -544,7 +544,7 @@
         {@const faltanMeses = ((1 - estado.avance) * estado.plan.horas) / HORAS_POR_MES}
         <p class="status" class:detenida={estado.detenida} class:en-obra={!estado.detenida}>
           {estado.detenida
-            ? 'Obra detenida: se acabó el dinero de la CFE'
+            ? 'Construcción detenida: se acabó el dinero de la CFE'
             : `En construcción · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
         </p>
         <div class="barra"><span style:width="{estado.avance * 100}%"></span></div>
@@ -650,7 +650,7 @@
         {@const faltanMeses = ((1 - estado.avance) * estado.plan.horas) / HORAS_POR_MES}
         <p class="status" class:detenida={estado.detenida} class:en-obra={!estado.detenida}>
           {estado.detenida
-            ? 'Obra detenida: se acabó el dinero de la CFE'
+            ? 'Construcción detenida: se acabó el dinero de la CFE'
             : `En construcción · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
         </p>
         <div class="barra"><span style:width="{estado.avance * 100}%"></span></div>
@@ -719,7 +719,7 @@
         {@const faltanMeses = ((1 - estado.avance) * estado.plan.horas) / HORAS_POR_MES}
         <p class="status" class:detenida={estado.detenida} class:en-obra={!estado.detenida}>
           {estado.detenida
-            ? 'Obra detenida: se acabó el presupuesto'
+            ? 'Construcción detenida: se acabó el presupuesto'
             : `En construcción · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
         </p>
         <div class="barra"><span style:width="{estado.avance * 100}%"></span></div>
