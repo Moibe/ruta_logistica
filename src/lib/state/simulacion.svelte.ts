@@ -52,6 +52,7 @@ import {
   refinacionJuego,
   type Refinacion,
 } from '$lib/domain/petroleo';
+import { fertilizantesJuego, obraFert, OBRAS_FERT, presupuestarObraFert, type Fertilizantes } from '$lib/domain/fertilizantes';
 import { avanzar } from '$lib/domain/servicio';
 import {
   abastoJuego,
@@ -272,6 +273,10 @@ class Simulacion {
   cajaPemexMes = $state(0);
   /** Every Pemex work of the catalog, by id: phase, progress, payments. */
   obrasPemex = $state.raw<Map<string, ObraViaEstado>>(new Map(OBRAS_PEMEX.map((o) => [o.id, obraViaNueva(o.id)])));
+  /** Pemex Fertilizantes' works (ammonia and urea plants brought back), paid from Pemex's till too. */
+  obrasFert = $state.raw<Map<string, ObraViaEstado>>(new Map(OBRAS_FERT.map((o) => [o.id, obraViaNueva(o.id)])));
+  /** What Pemex Fertilizantes makes with its plants as they stand. Recomputed with the refineries. */
+  fertilizantes = $state.raw<Fertilizantes | null>(null);
   /**
    * The ports from inside (`puertosInterior.ts`): each port's works and
    * contracts. Their own till: the works' share of what the port
@@ -471,6 +476,7 @@ class Simulacion {
     obrasVia: Map<string, ObraViaEstado>;
     obrasEnergia: Map<string, ObraViaEstado>;
     obrasPemex: Map<string, ObraViaEstado>;
+    obrasFert: Map<string, ObraViaEstado>;
     puertos: Map<string, EstadoPuerto>;
     deerParkPropia: boolean;
     trenes: Tren[];
@@ -687,6 +693,7 @@ class Simulacion {
       obrasVia: this.obrasVia,
       obrasEnergia: this.obrasEnergia,
       obrasPemex: this.obrasPemex,
+      obrasFert: this.obrasFert,
       puertos: this.puertos,
       deerParkPropia: this.deerParkPropia,
       trenes: this.trenes,
@@ -706,7 +713,7 @@ class Simulacion {
     if (this.modo !== 'realidad') return;
     this.horas = Math.max(0, Math.min(horas, horasDeHoy()));
     const ids = [
-      ...[...OBRAS_VIA, ...OBRAS_ENERGIA, ...OBRAS_GAS, ...OBRAS_PEMEX].map((o) => o.id),
+      ...[...OBRAS_VIA, ...OBRAS_ENERGIA, ...OBRAS_GAS, ...OBRAS_PEMEX, ...OBRAS_FERT].map((o) => o.id),
       'deer-park-compra',
       ...POLOS.map((p) => clavePolo(p.id)),
     ];
@@ -724,6 +731,7 @@ class Simulacion {
     );
     // Pemex's works too; the map and the bar read the refineries' real runs from `petroleo.ts`.
     this.obrasPemex = new Map(OBRAS_PEMEX.map((o) => [o.id, { ...obraViaNueva(o.id), fase: fase(o.id), avance: real.get(o.id)!.avance ?? 0 }]));
+    this.obrasFert = new Map(OBRAS_FERT.map((o) => [o.id, { ...obraViaNueva(o.id), fase: fase(o.id), avance: real.get(o.id)!.avance ?? 0 }]));
     this.deerParkPropia = this.horas >= HORAS_COMPRA_DEER_PARK;
     // The ports' works by their real dates.
     this.puertos = new Map(PUERTOS_INTERIOR.map((id) => [id, puertoReal(id, this.horas)]));
@@ -758,6 +766,7 @@ class Simulacion {
     this.obrasVia = j.obrasVia;
     this.obrasEnergia = j.obrasEnergia;
     this.obrasPemex = j.obrasPemex;
+    this.obrasFert = j.obrasFert;
     this.puertos = j.puertos;
     this.deerParkPropia = j.deerParkPropia;
     this.trenes = j.trenes;
@@ -829,6 +838,7 @@ class Simulacion {
     for (const o of this.obrasVia.values()) n += personasEnObraVia(o);
     for (const o of this.obrasEnergia.values()) n += personasEnObraVia(o);
     for (const o of this.obrasPemex.values()) n += personasEnObraVia(o);
+    for (const o of this.obrasFert.values()) n += personasEnObraVia(o);
     for (const e of this.puertos.values()) for (const o of Object.values(e)) n += personasEnObraVia(o.publica);
     return n;
   }
@@ -983,6 +993,7 @@ class Simulacion {
     this.refinacion = refinacionJuego(pemex);
     this.abasto = abastoJuego(this.refinacion);
     this.combustoleo = combustoleoJuego(this.refinacion, pemex);
+    this.fertilizantes = fertilizantesJuego((id) => this.obrasFert.get(id)?.fase === 'en-servicio');
     // Offshore crude: in Realidad, the real one; in the game, each complex's as it's been supplied.
     const año = añoDe(this.horas);
     const porComplejo = new Map(
@@ -1022,6 +1033,23 @@ class Simulacion {
     estado.plan = plan;
     estado.fase = 'en-obra';
     this.obrasPemex = new Map(this.obrasPemex);
+    return true;
+  }
+
+  /** What fertilizer work `id` takes with `cuadrillas` crews. */
+  presupuestoObraFert(id: string, cuadrillas: number) {
+    const o = obraFert(id);
+    return o ? presupuestarObraFert(o, cuadrillas) : null;
+  }
+
+  /** Order a fertilizer plant brought back, paid from Pemex's till as it advances. */
+  construirObraFert(id: string, cuadrillas: number): boolean {
+    const estado = this.obrasFert.get(id);
+    const plan = this.presupuestoObraFert(id, cuadrillas);
+    if (!estado || !plan || estado.fase !== 'por-construir' || this.modo !== 'juego') return false;
+    estado.plan = plan;
+    estado.fase = 'en-obra';
+    this.obrasFert = new Map(this.obrasFert);
     return true;
   }
 
@@ -1081,11 +1109,16 @@ class Simulacion {
       if (o.fase !== 'en-obra') continue;
       if (avanzarObraVia(o, horas, cajaPemex, this.horas + horas)) pemexTerminadas = true;
     }
-    if (cajaPemex.mdp !== this.dineroPemex) this.dineroPemex = cajaPemex.mdp;
-    if (pemexTerminadas) {
-      this.obrasPemex = new Map(this.obrasPemex);
-      this.#actualizarEnergia(true);
+    // Then the fertilizer plants, from the same till (what's left after the refineries).
+    let fertTerminadas = false;
+    for (const o of this.obrasFert.values()) {
+      if (o.fase !== 'en-obra') continue;
+      if (avanzarObraVia(o, horas, cajaPemex, this.horas + horas)) fertTerminadas = true;
     }
+    if (cajaPemex.mdp !== this.dineroPemex) this.dineroPemex = cajaPemex.mdp;
+    if (pemexTerminadas) this.obrasPemex = new Map(this.obrasPemex);
+    if (fertTerminadas) this.obrasFert = new Map(this.obrasFert);
+    if (pemexTerminadas || fertTerminadas) this.#actualizarEnergia(true);
 
     // The ports' works, from the ports' own till.
     const cajaPuertos = { mdp: this.dineroPuertos };

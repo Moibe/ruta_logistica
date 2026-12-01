@@ -57,7 +57,11 @@ superior derecha, junto al presupuesto, abre esta misma página (`/enciclopedia`
 | [ATTRAPI, Anuario Estadístico Ferroviario 2025, tablas A9 a A13](https://www.gob.mx/cms/uploads/attachment/file/1100990/Anuario_2025.pdf) | Toneladas que salen del país por tren cada año (2017–2025), por frontera y por puerto; las que entran por tren por cada puerto (tabla A12); el tráfico interior (carga nacional); la gasolina, el diésel y el combustóleo por tren en 2025 (carga por producto, p. 72) | 2026 | Documento oficial público |
 | Pemex, Form 20-F ante la SEC de [2018](https://www.sec.gov/Archives/edgar/data/0000932782/000119312519129698/d632951d20f.htm), [2019](https://www.sec.gov/Archives/edgar/data/932782/000119312520136835/d850870d20f.htm) y [2020](https://www.sec.gov/Archives/edgar/data/932782/000119312521162651/d106092d20f.htm) | Crudo procesado por cada refinería de 2018 a 2020 y su estado en 2018; el inicio del Programa de Rehabilitación; la Olmeca autorizada; la coquizadora de Tula suspendida | 2019–2021 | Documento oficial público |
 | [ASF, auditoría 2021-0219, Programa de Rehabilitaciones del Sistema Nacional de Refinación](https://www.asf.gob.mx/Trans/Informes/IR2021c/Documentos/Auditorias/2021_0219_a.pdf) | Capacidad de diseño, utilizada en 2021 y óptima de cada refinería; lo que el programa requería, lo que se le dio y lo que cubrió | Cuenta Pública 2021 (enero de 2023) | Documento oficial público |
-| [Pemex, Informe Anual 2023](https://gaceta.diputados.gob.mx/PDF/65/2024/may/Pemex-20240514.pdf) (enviado al Congreso) | Proceso de 2022 y 2023; Tula, Salina Cruz y Minatitlán en 2023; Deer Park en 2022 y 2023; la producción que sustenta la Olmeca; lo que movió en 2023 por ducto, por tierra y por mar, y su flota | Mayo de 2024 | Documento oficial público |
+| [ASF, auditorías 2018-0469 «Desempeño de Pemex Fertilizantes»](https://www.asf.gob.mx/Trans/Informes/IR2018c/Documentos/Auditorias/2018_0469_a.pdf) y [2018-0470](https://www.asf.gob.mx/Trans/Informes/IR2018c/Documentos/Auditorias/2018_0470_a.pdf) | Las plantas de amoniaco de Cosoleacaque (480 mil toneladas al año cada una), lo que hizo cada una en 2018 y los paros por falta de gas desde septiembre; la urea de Pro-Agroindustria sin operar; lo que hizo Fertinal en 2018 y su capacidad; los prearranques de la planta VI en noviembre de 2019 | Cuenta Pública 2018 | Documento oficial público |
+| ASF, auditorías [2023-0243](https://www.asf.gob.mx/Trans/Informes/IR2023c/Documentos/Auditorias/2023_0243_a.pdf) y [2024-0248](https://informe.asf.gob.mx/Documentos/Auditorias/2024_0248_a.pdf) a Pemex Fertilizantes | El caso de negocio de los fertilizantes (357 millones de dólares para Cosoleacaque, 94 para Pro-Agroindustria, 302.3 para Fertinal), el amoniaco de 2021 a 2023, la Urea I a 1,500 toneladas diarias; en 2024, la VII de vuelta, la IV retomando trabajos y la V sin avance | Cuentas Públicas 2023 y 2024 | Documento oficial público |
+| Pemex, [presentación de resultados del 3 de mayo de 2024](https://www.gob.mx/cms/uploads/attachment/file/913864/CPM_Pemex_resultados_03may24.pdf) y comunicados en la BMV ([2024](https://www.bmv.com.mx/docs-pub/eventemi/eventemi_1374008_1.pdf), [2026](https://www.bmv.com.mx/docs-pub/eventemi/eventemi_1537350_1.pdf)) | La primera planta de urea y la de amoniaco, de vuelta en octubre de 2020; el arranque de la segunda de cada una anunciado para mayo de 2024; la producción de 2024 y 2025 | 2024 y 2026 | Comunicado oficial |
+| [Comisión Europea, BREF de las grandes industrias químicas inorgánicas](https://ca.prtr-es.miteco.gob.es/Data/images//LVIC-AAF-FINAL.pdf) (amoniaco, ácidos y fertilizantes; versión en español) | 567 kg de amoniaco por tonelada de urea | 2007 | Documento oficial público (Unión Europea) |
+| [Pemex, Informe Anual 2023](https://gaceta.diputados.gob.mx/PDF/65/2024/may/Pemex-20240514.pdf) (enviado al Congreso) | Proceso de 2022 y 2023; Tula, Salina Cruz y Minatitlán en 2023; los fertilizantes de 2018 a 2023 y el gas por tonelada de amoniaco; Deer Park en 2022 y 2023; la producción que sustenta la Olmeca; lo que movió en 2023 por ducto, por tierra y por mar, y su flota | Mayo de 2024 | Documento oficial público |
 | [Presidencia, presentación de resultados de Pemex](https://www.gob.mx/cms/uploads/attachment/file/913864/CPM_Pemex_resultados_03may24.pdf) | Combustibles producidos y déficit desde diciembre de 2018; transferencias del Gobierno Federal a Pemex 2019–abril de 2024; costo de la Olmeca y de las coquizadoras | 3 de mayo de 2024 | Documento oficial público |
 | Pemex, comunicados en la Bolsa Mexicana de Valores: [24/2019](https://www.bmv.com.mx/docs-pub/eventemi/eventemi_928185_1.pdf), [159/2021](https://www.bmv.com.mx/docs-pub/eventemi/eventemi_1102962_1.pdf), [6/2022](https://www.bmv.com.mx/docs-pub/eventemi/eventemi_1159261_1.pdf), [38/2022](https://www.bmv.com.mx/docs-pub/eventemi/eventemi_1202976_1.pdf), [9/2025](https://www.bmv.com.mx/docs-pub/eventemi/eventemi_1440766_1.pdf), [11/2025](https://www.bmv.com.mx/docs-pub/eventemi/eventemi_1444789_1.pdf), [37/2025](https://www.bmv.com.mx/docs-pub/eventemi/eventemi_1501814_1.pdf), [51/2026](https://www.bmv.com.mx/docs-pub/eventemi/eventemi_1560083_1.pdf) y [87/2026](https://www.bmv.com.mx/docs-pub/eventemi/eventemi_1602784_1.pdf) | Arranque de la Olmeca; compra de Deer Park; acuerdos de las coquizadoras; Plan de Trabajo 2025–2030; proceso de 2024; avance de las coquizadoras; Deer Park en 2026 | 2019–2026 | Comunicado oficial |
 | [Primer](https://gaceta.diputados.gob.mx/PDF/66/2025/sep/primer-informe-de-gobierno.pdf) y [Segundo Informe de Gobierno](https://gaceta.diputados.gob.mx/PDF/66/2026/sep/segundo-informe-de-gobierno.pdf) | Crudo procesado por cada refinería, mes por mes, de octubre de 2024 a junio de 2026 (SENER con datos de Pemex); en el anexo estadístico del segundo, la producción y la exportación de crudo y la gasolina, el diésel y la turbosina que Pemex produjo e importó cada año, el crudo de cada bloque de producción (Cantarell, Ku-Maloob-Zaap, Abkatún-Pol-Chuc, Litoral de Tabasco y los de tierra), y el combustóleo que Pemex hizo, importó y exportó cada año | Septiembre de 2025 y de 2026 | Documento oficial público |
@@ -4168,6 +4172,75 @@ Las obras de Pemex tienen su etapa real:
 - **La coquizadora de Tula:** en obra desde julio de 2022, en operación desde julio de 2025.
 - **La de Salina Cruz:** en obra, con 80.1 % de avance en junio de 2026.
 - **Deer Park:** de Pemex desde el 20 de enero de 2022.
+
+### Los fertilizantes
+
+El amoniaco se hace con gas natural; la urea, con amoniaco y el CO2 que sale al hacerlo. Pemex
+Fertilizantes tiene las dos cosas juntas en el sur de Veracruz, y los fosfatados en Michoacán. El
+botón *Fertilizantes* del tablero (en *Energía y petróleo*) dibuja sus cuatro sitios con una hoja:
+llena si produce, punteada si todas sus plantas están paradas.
+
+| Sitio | Qué hace | Cómo estaba en diciembre de 2018 |
+| --- | --- | --- |
+| Complejo Petroquímico Cosoleacaque (Veracruz) | Amoniaco: cuatro plantas (IV a VII) de 480 mil toneladas al año | Todas paradas: la V, la VI y la VII hicieron 151.1 mil toneladas hasta septiembre, cuando se quedaron sin gas; la IV, fuera desde mayo de 2002 |
+| Pro-Agroindustria, en Pajaritos (Coatzacoalcos) | Urea: dos plantas de 1,500 toneladas diarias | Paradas: rehabilitadas en 2018, sus pruebas se suspendieron en agosto por falta de CO2 |
+| Fertinal (Lázaro Cárdenas, Michoacán) | Fosfatados: DAP, MAP y superfosfato triple | Operando: 873.9 mil toneladas en 2018 (387.2 de DAP, 386.9 de MAP, 99.8 de superfosfato triple), de 1,261 mil de capacidad |
+| Mina de San Juan de la Costa (Baja California Sur) | La roca fosfórica de Fertinal | Operando |
+
+Fuentes: ASF, auditorías 2018-0469 y 2018-0470. Las ubicaciones de Pajaritos y San Juan de la
+Costa son de OpenStreetMap; la de Cosoleacaque, de Global Energy Monitor (leída en el resumen del
+buscador); Fertinal se pone junto al puerto de Lázaro Cárdenas (aproximada).
+
+**Las obras.** Cada planta de amoniaco y de urea se rehabilita en el catálogo de obras, en *Pemex ›
+Fertilizantes*, y se paga de la caja de Pemex (después de las de refinación):
+
+| Obra | Costo, 4 cuadrillas | Tiempo |
+| --- | --- | --- |
+| Cada planta de amoniaco | 89.3 millones de dólares: 1,637 millones de pesos | 21 meses |
+| Cada planta de urea | 47 millones de dólares: 862 millones de pesos | 21 meses |
+
+El caso de negocio de Pemex (2021–2022) dio 357 millones de dólares a Cosoleacaque y 94 a
+Pro-Agroindustria (ASF, auditoría 2023-0243): el juego los reparte por partes iguales entre sus
+plantas, a 18.33 pesos por dólar. El tiempo es el de la VI, la primera en volver: de inicios de
+2019 a octubre de 2020 (estimación del juego).
+
+**Lo que produce cada planta de vuelta** (estimación del juego sobre cifras oficiales):
+
+- **Amoniaco:** 242.9 mil toneladas al año, el 50.6 % de su capacidad: lo que hizo la VI sola de
+  2021 a 2023 (243.9, 277.8 y 206.4 mil). Usa 18.9 millones de pies cúbicos de gas al día: 31.13
+  GJ por tonelada (Pemex, 2022) y 1.094 GJ por mil pies cúbicos (EIA).
+- **Urea:** 204.8 mil toneladas al año, el 37.4 % de su capacidad: lo que hizo la Urea I sola en
+  2022 y 2023 (200 y 210 mil). Cada tonelada usa 0.567 de amoniaco (BREF). Sin amoniaco de
+  Cosoleacaque, la urea se para: con la VI y la Urea I quedan 126.8 mil toneladas de amoniaco
+  para vender; con las dos de urea, 10.7.
+- **Fosfatados:** Fertinal sigue a su ritmo de 2018, 873.9 mil toneladas al año.
+
+El panel de *Refinación* de la barra de arriba dice lo que produce cada sitio.
+
+**Lo que pasó de verdad** (modo Realidad):
+
+| Planta | Etapa real |
+| --- | --- |
+| Amoniaco VI | Prearranques el 25 y 28 de noviembre de 2019 (ASF); opera desde octubre de 2020 (Pemex) |
+| Urea I | Opera desde octubre de 2020, «después de 21 años sin operar» (Pemex) |
+| Amoniaco VII | Pemex anunció su arranque para mayo de 2024; la ASF confirma que reanudó tras seis años |
+| Amoniaco IV | Retomó sus trabajos en septiembre de 2024 (ASF): en obra |
+| Amoniaco V | Sin progresos a 2024 (ASF) |
+| Urea II | Fase II contratada en 2023 (ASF); Pemex anunció su arranque para mayo de 2024, pero la urea de 2025 (220 mil toneladas) es la de una sola planta: el juego la deja en obra |
+
+| Año | Amoniaco | Urea | Fosfatados | Fuente |
+| --- | ---: | ---: | ---: | --- |
+| 2018 | 151.1 | 0 | 873.9 | ASF |
+| 2019 | 0 | 0 | 784 | Pemex, Informe Anual 2023 |
+| 2020 | 136 | 28 | 730 | Pemex, Informe Anual 2023 |
+| 2021 | 243.9 | 117 | 480 | ASF (amoniaco); Pemex |
+| 2022 | 277.8 | 200 | 567 | ASF (amoniaco); Pemex |
+| 2023 | 206.4 | 210 | 625 | ASF (amoniaco); Pemex |
+| 2024 | | | | 807 en total, sin desglose (Pemex) |
+| 2025 | 165 | 220 | 590 | Pemex (el primero dice «nitrogenados») |
+
+Miles de toneladas. La gráfica del Informe Anual pone 0 de amoniaco y 781 de fosfatados en 2018;
+el juego usa la ASF. Los datos los genera `scripts/fertilizantes/gen-fertilizantes.mjs`.
 
 ### Los ductos
 

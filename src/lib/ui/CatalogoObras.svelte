@@ -2,7 +2,8 @@
   import { MAX_CUADRILLAS, HORAS_POR_MES, presupuestar } from '$lib/domain/obras';
   import { POLOS, PUERTOS } from '$lib/domain/sitios';
   import { faseObraPuerto, PUERTOS_INTERIOR, puertoInterior } from '$lib/domain/puertosInterior';
-  import { GRUPOS_OBRA, obraVia, OBRAS_VIA, TIPOS_OBRA, type ObraVia } from '$lib/domain/obrasVia';
+  import { GRUPOS_OBRA, obraVia, OBRAS_VIA, TIPOS_OBRA, type ObraVia, type ObraViaEstado, type PresupuestoObra } from '$lib/domain/obrasVia';
+  import { fuenteFert, OBRAS_FERT, obraFert, REGLAS_FERT, sitioFert, type ObraFert } from '$lib/domain/fertilizantes';
   import { CAPACIDAD } from '$lib/domain/red';
   import { mesesAlRitmoDelDinero } from '$lib/domain/presupuesto';
   import { aporte, CAJA_CFE_MES, gasDeRegion, mesesConCajaCfe, OBRAS_ENERGIA, obraEnergia, quemaGas, type ObraEnergia } from '$lib/domain/energia';
@@ -25,6 +26,8 @@
   import { sim } from '$lib/state/simulacion.svelte';
   import { tablero } from '$lib/state/tablero.svelte';
   import { horaDeJuego, km, mdp, meses, personas } from './formato';
+
+  type FuenteDato = { dato: string; fuente: string; url: string };
 
   /** A till's money, short for its header: "2.30 mil M", "271 M". */
   const dineroCorto = (n: number) =>
@@ -98,6 +101,7 @@
       ...[...sim.obras.values()].map((o) => (o.fase === 'operando' ? 'en-servicio' : o.fase)),
       ...[...sim.obrasEnergia.values()].map((o) => o.fase),
       ...[...sim.obrasPemex.values()].map((o) => o.fase),
+      ...[...sim.obrasFert.values()].map((o) => o.fase),
       // The ports' works the State pays: one born in service (all the operator's) doesn't count as done.
       ...[...sim.puertos.values()].flatMap((e) =>
         Object.values(e)
@@ -297,6 +301,48 @@
     confirmando = false;
   }
 
+  // ---- Pemex Fertilizantes' works -------------------------------------------------------------------
+
+  const obraF = $derived(tablero.obraSel ? obraFert(tablero.obraSel) : null);
+  const planFert = $derived(obraF ? sim.presupuestoObraFert(obraF.id, cuadrillas) : null);
+
+  const fichaFert = $derived.by(() => {
+    sim.horas;
+    sim.obrasFert;
+    const o = obraF;
+    const sitio = o ? sitioFert(o.planta) : null;
+    if (!o || !sitio) return null;
+    return { o, sitio, estado: sim.obrasFert.get(o.id) ?? null, ahora: sim.fertilizantes };
+  });
+
+  const filasFert = $derived.by(() => {
+    sim.horas;
+    sim.obrasFert;
+    return OBRAS_FERT.map((o) => ({ o, estado: sim.obrasFert.get(o.id), plan: sim.presupuestoObraFert(o.id, MAX_CUADRILLAS) }));
+  });
+
+  /** Thousand tonnes a year, short. */
+  const kt = (n: number) => `${Math.round(n).toLocaleString('es-MX')} mil t al año`;
+
+  /** What bringing a fertilizer plant back does, in one sentence. */
+  function efectoFert(o: ObraFert): string {
+    if (o.producto === 'amoniaco')
+      return `Al terminarla, la planta vuelve a operar: unos ${kt(REGLAS_FERT.amoniaco.ktPlanta)} de amoniaco, con gas natural. Parte va a la urea de Pro-Agroindustria; el resto se vende.`;
+    return `Al terminarla, la planta vuelve a operar: hasta ${kt(REGLAS_FERT.urea.ktPlanta)} de urea, el fertilizante que más importa el país, si Cosoleacaque le da el amoniaco (${REGLAS_FERT.urea.amoniacoPorUrea} t por tonelada) y su CO2.`;
+  }
+
+  /** A urea plant with no ammonia plant back or on its way: it would have nothing to work with. */
+  const ureaSinAmoniaco = $derived.by(() => {
+    sim.obrasFert;
+    return !OBRAS_FERT.some((x) => x.producto === 'amoniaco' && sim.obrasFert.get(x.id)?.fase !== 'por-construir');
+  });
+
+  function construirFert() {
+    if (!obraF) return;
+    sim.construirObraFert(obraF.id, cuadrillas);
+    confirmando = false;
+  }
+
   function comprarDeerPark() {
     if (sim.comprarDeerPark()) tablero.obraSel = 'deer-park-mejora';
     confirmandoCompra = false;
@@ -456,6 +502,69 @@
   {#if r.situacion2018}<p class="nota"><b>En 2018:</b> {r.situacion2018}</p>{/if}
 {/snippet}
 
+{#snippet etapasObraPemex(o: { costo: FuenteDato; tiempo: FuenteDato }, estado: ObraViaEstado | null | undefined, plan: PresupuestoObra | null, verbo: string)}
+  {#if estado?.fase === 'por-construir' && plan}
+          <div class="cuadrillas" role="radiogroup" aria-label="Cuadrillas">
+            <span class="label">Cuadrillas</span>
+            {#each Array.from({ length: MAX_CUADRILLAS }, (_, i) => i + 1) as n (n)}
+              <button class="ctl" class:is-active={cuadrillas === n} role="radio" aria-checked={cuadrillas === n} onclick={() => (cuadrillas = n)}>
+                {n}
+              </button>
+            {/each}
+          </div>
+          <dl>
+            <div><dt>Costo (caja de Pemex)</dt><dd class="mono">{mdp(plan.costoMdp)}</dd></div>
+            <div><dt>Duración</dt><dd class="mono">{meses(plan.meses)}</dd></div>
+            <div><dt>Empleos en construcción</dt><dd class="mono">{personas(plan.personasEnObra)}</dd></div>
+          </dl>
+          <p class="nota">
+            {cuadrillas === MAX_CUADRILLAS
+              ? 'Cuatro cuadrillas: el ritmo y el costo del gobierno.'
+              : 'Menos cuadrillas que el gobierno: más barata y más lenta.'}
+          </p>
+          {#if alRitmoPemex(plan) > plan.meses * 1.02}
+            <p class="aviso">
+              Ese ritmo cuesta {mdp(plan.costoMdp / plan.meses)} al mes y a Pemex le llegan {mdp(sim.cajaPemexMes)}: con lo que tiene
+              ({mdp(sim.dineroPemex)}), tardaría unos {Number.isFinite(alRitmoPemex(plan)) ? meses(alRitmoPemex(plan)) : 'sin fin'}, si no
+              hay otras obras de Pemex.
+            </p>
+          {/if}
+          <details class="fuentes">
+            <summary>De dónde salen las cifras</summary>
+            <p><b>Costo:</b> {o.costo.dato} <a href={o.costo.url} target="_blank" rel="noopener noreferrer">{o.costo.fuente}</a></p>
+            <p>
+              <b>Tiempo:</b>
+              {o.tiempo.dato}
+              {#if o.tiempo.url}<a href={o.tiempo.url} target="_blank" rel="noopener noreferrer">{o.tiempo.fuente}</a>{/if}
+            </p>
+          </details>
+          <div class="acciones">
+            <button class="ctl construir" onclick={() => (confirmando = true)} disabled={sim.estado !== 'lista'}>
+              {verbo} · {mdp(plan.costoMdp)}
+            </button>
+          </div>
+        {:else if estado?.fase === 'en-obra' && estado.plan}
+          {@const faltanMeses = ((1 - estado.avance) * estado.plan.horas) / HORAS_POR_MES}
+          <p class="status" class:detenida={estado.detenida} class:en-obra={!estado.detenida}>
+            {estado.detenida
+              ? 'Construcción detenida: se acabó el dinero de Pemex'
+              : `En construcción · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
+          </p>
+          <div class="barra"><span style:width="{estado.avance * 100}%"></span></div>
+          <dl>
+            <div><dt>Avance</dt><dd class="mono">{(estado.avance * 100).toFixed(1)} %</dd></div>
+            <div><dt>Termina en</dt><dd class="mono">{meses(faltanMeses)}</dd></div>
+            <div><dt>Pagado</dt><dd class="mono">{mdp(estado.pagadoMdp)} de {mdp(estado.plan.costoMdp)}</dd></div>
+            <div><dt>Trabajando en la obra</dt><dd class="mono">{personas(estado.detenida ? 0 : estado.plan.personasEnObra)}</dd></div>
+          </dl>
+        {:else if estado?.fase === 'en-servicio'}
+          <p class="status en-servicio">Terminada el {horaDeJuego(estado.enServicioDesde ?? 0)}</p>
+          <dl>
+            <div><dt>Costó</dt><dd class="mono">{mdp(estado.pagadoMdp)}</dd></div>
+          </dl>
+        {/if}
+{/snippet}
+
 {#if tablero.catalogo}
   <section class="catalogo panel">
     {#if fichaPemex}
@@ -526,66 +635,56 @@
           <div class="acciones">
             <button class="ctl construir" onclick={() => (tablero.obraSel = COMPRA)}>Comprar Deer Park →</button>
           </div>
-        {:else if estado?.fase === 'por-construir' && planPemex}
-          <div class="cuadrillas" role="radiogroup" aria-label="Cuadrillas">
-            <span class="label">Cuadrillas</span>
-            {#each Array.from({ length: MAX_CUADRILLAS }, (_, i) => i + 1) as n (n)}
-              <button class="ctl" class:is-active={cuadrillas === n} role="radio" aria-checked={cuadrillas === n} onclick={() => (cuadrillas = n)}>
-                {n}
-              </button>
+        {:else}
+          {@render etapasObraPemex(o, estado, planPemex, o.tipo === 'rehabilitar' || o.tipo === 'mejora' ? 'Rehabilitar' : 'Construir')}
+        {/if}
+      {/if}
+    {:else if fichaFert}
+      {@const { o, sitio, estado, ahora } = fichaFert}
+      <header>
+        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Obras del Estado</button>
+        <button class="close" onclick={() => tablero.cerrarCatalogo()} aria-label="Cerrar">×</button>
+      </header>
+      <h2>{o.nombre}</h2>
+      <p class="label pemex">Pemex Fertilizantes · {sitio.nombre}</p>
+      <p class="nota">{sitio.que}</p>
+      {#if sim.modo === 'juego' && ahora}
+        <dl>
+          {#if o.producto === 'amoniaco'}
+            <div><dt>Amoniaco hoy</dt><dd class="mono">{ahora.amoniaco > 0 ? kt(ahora.amoniaco) : 'parada'}</dd></div>
+            <div><dt>Gas que usa</dt><dd class="mono">{ahora.gasMMpcd.toLocaleString('es-MX', { maximumFractionDigits: 1 })} MMpcd</dd></div>
+          {:else}
+            <div><dt>Urea hoy</dt><dd class="mono">{ahora.urea > 0 ? kt(ahora.urea) : 'parada'}</dd></div>
+            <div><dt>Amoniaco de Cosoleacaque</dt><dd class="mono">{ahora.amoniaco > 0 ? kt(ahora.amoniaco) : 'ninguno'}</dd></div>
+          {/if}
+        </dl>
+        <p class="efecto">{efectoFert(o)}</p>
+        {#if o.producto === 'urea' && ureaSinAmoniaco && estado?.fase === 'por-construir'}
+          <p class="aviso">Ninguna planta de amoniaco opera ni se rehabilita: sin el amoniaco y el CO2 de Cosoleacaque, la urea no tendrá con qué.</p>
+        {/if}
+      {/if}
+      <p class="real"><span class="label">En 2018</span> {o.real}</p>
+      {#if sim.modo === 'realidad'}
+        {@render fichaRealidad(o.id)}
+      {:else}
+        {@render etapasObraPemex(o, estado, planFert, 'Rehabilitar')}
+        <details class="fuentes">
+          <summary>Lo que produce, de dónde sale</summary>
+          <p>
+            {REGLAS_FERT[o.producto].dato}
+            {#each REGLAS_FERT[o.producto].fuentes as k (k)}
+              <a href={fuenteFert(k).url} target="_blank" rel="noopener noreferrer">{fuenteFert(k).fuente}</a>.
             {/each}
-          </div>
-          <dl>
-            <div><dt>Costo (caja de Pemex)</dt><dd class="mono">{mdp(planPemex.costoMdp)}</dd></div>
-            <div><dt>Duración</dt><dd class="mono">{meses(planPemex.meses)}</dd></div>
-            <div><dt>Empleos en construcción</dt><dd class="mono">{personas(planPemex.personasEnObra)}</dd></div>
-          </dl>
-          <p class="nota">
-            {cuadrillas === MAX_CUADRILLAS
-              ? 'Cuatro cuadrillas: el ritmo y el costo del gobierno.'
-              : 'Menos cuadrillas que el gobierno: más barata y más lenta.'}
           </p>
-          {#if alRitmoPemex(planPemex) > planPemex.meses * 1.02}
-            <p class="aviso">
-              Ese ritmo cuesta {mdp(planPemex.costoMdp / planPemex.meses)} al mes y a Pemex le llegan {mdp(sim.cajaPemexMes)}: con lo que tiene
-              ({mdp(sim.dineroPemex)}), tardaría unos {Number.isFinite(alRitmoPemex(planPemex)) ? meses(alRitmoPemex(planPemex)) : 'sin fin'}, si no
-              hay otras obras de Pemex.
+          {#if o.producto === 'amoniaco'}
+            <p>
+              {REGLAS_FERT.gas.dato}
+              {#each REGLAS_FERT.gas.fuentes as k (k)}
+                <a href={fuenteFert(k).url} target="_blank" rel="noopener noreferrer">{fuenteFert(k).fuente}</a>.
+              {/each}
             </p>
           {/if}
-          <details class="fuentes">
-            <summary>De dónde salen las cifras</summary>
-            <p><b>Costo:</b> {o.costo.dato} <a href={o.costo.url} target="_blank" rel="noopener noreferrer">{o.costo.fuente}</a></p>
-            <p>
-              <b>Tiempo:</b>
-              {o.tiempo.dato}
-              {#if o.tiempo.url}<a href={o.tiempo.url} target="_blank" rel="noopener noreferrer">{o.tiempo.fuente}</a>{/if}
-            </p>
-          </details>
-          <div class="acciones">
-            <button class="ctl construir" onclick={() => (confirmando = true)} disabled={sim.estado !== 'lista'}>
-              {o.tipo === 'rehabilitar' || o.tipo === 'mejora' ? 'Rehabilitar' : 'Construir'} · {mdp(planPemex.costoMdp)}
-            </button>
-          </div>
-        {:else if estado?.fase === 'en-obra' && estado.plan}
-          {@const faltanMeses = ((1 - estado.avance) * estado.plan.horas) / HORAS_POR_MES}
-          <p class="status" class:detenida={estado.detenida} class:en-obra={!estado.detenida}>
-            {estado.detenida
-              ? 'Construcción detenida: se acabó el dinero de Pemex'
-              : `En construcción · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
-          </p>
-          <div class="barra"><span style:width="{estado.avance * 100}%"></span></div>
-          <dl>
-            <div><dt>Avance</dt><dd class="mono">{(estado.avance * 100).toFixed(1)} %</dd></div>
-            <div><dt>Termina en</dt><dd class="mono">{meses(faltanMeses)}</dd></div>
-            <div><dt>Pagado</dt><dd class="mono">{mdp(estado.pagadoMdp)} de {mdp(estado.plan.costoMdp)}</dd></div>
-            <div><dt>Trabajando en la obra</dt><dd class="mono">{personas(estado.detenida ? 0 : estado.plan.personasEnObra)}</dd></div>
-          </dl>
-        {:else if estado?.fase === 'en-servicio'}
-          <p class="status en-servicio">Terminada el {horaDeJuego(estado.enServicioDesde ?? 0)}</p>
-          <dl>
-            <div><dt>Costó</dt><dd class="mono">{mdp(estado.pagadoMdp)}</dd></div>
-          </dl>
-        {/if}
+        </details>
       {/if}
     {:else if fichaGas}
       {@const { o, estado, config, gas, con, posibles } = fichaGas}
@@ -979,8 +1078,11 @@
           {/each}
         </ul>
         {/if}
-        {@render rubro('r-pemex', 'Pemex', filasPemex, sim.dineroPemex, 'pemex')}
+        {@render rubro('r-pemex', 'Pemex', [...filasPemex, ...filasFert], sim.dineroPemex, 'pemex')}
         {#if abiertos.includes('r-pemex')}
+        <div class="rubro-cuerpo">
+        {@render cabeza('pemex-refinacion', 'Refinación', filasPemex, 'pemex')}
+        {#if abiertos.includes('pemex-refinacion')}
         <p class="texto">
           {#if sim.modo === 'realidad'}
             Las obras de Pemex desde 2018, en su etapa real: la rehabilitación de las seis refinerías, la Olmeca, las coquizadoras y la compra de Deer
@@ -1028,6 +1130,41 @@
             </li>
           {/each}
         </ul>
+        {/if}
+        {@render cabeza('pemex-fert', 'Fertilizantes', filasFert, 'pemex')}
+        {#if abiertos.includes('pemex-fert')}
+        <p class="texto">
+          {#if sim.modo === 'realidad'}
+            Las plantas de amoniaco de Cosoleacaque y de urea de Pro-Agroindustria, en su etapa real.
+          {:else}
+            En 2018 todas las plantas de amoniaco y de urea estaban paradas; solo Fertinal hacía fosfatados. Rehabilitarlas se paga con la caja de
+            Pemex: el amoniaco sale del gas, y la urea, del amoniaco.
+          {/if}
+        </p>
+        <ul>
+          {#each filasFert as { o, estado, plan } (o.id)}
+            <li>
+              <button class="obra" onclick={() => (tablero.obraSel = o.id)} {...previa(o.id)}>
+                <span class="nombre">{o.nombre}</span>
+                <span class="datos mono">
+                  {#if sim.modo === 'realidad'}
+                    {@render etapaReal(o.id)}
+                  {:else if estado?.fase === 'en-obra'}
+                    <span class="fase en-obra" class:detenida={estado.detenida}>
+                      {estado.detenida ? 'detenida' : 'en construcción'} {(estado.avance * 100).toFixed(0)} %
+                    </span>
+                  {:else if estado?.fase === 'en-servicio'}
+                    <span class="fase en-servicio">opera</span>
+                  {:else if plan}
+                    {mdp(plan.costoMdp)}
+                  {/if}
+                </span>
+              </button>
+            </li>
+          {/each}
+        </ul>
+        {/if}
+        </div>
         {/if}
         {@render rubro('r-puertos', 'Puertos', filasPuertos, sim.dineroPuertos, 'puertos')}
         {#if abiertos.includes('r-puertos')}
@@ -1146,6 +1283,35 @@
           <button class="ctl construir" onclick={construirPemex}>
             {obraP.tipo === 'rehabilitar' || obraP.tipo === 'mejora' ? 'Rehabilitar' : 'Construir'}
           </button>
+        </div>
+      </div>
+    </div>
+  {:else if confirmando && planFert && obraF}
+    <div class="fondo-modal" role="presentation" onclick={() => (confirmando = false)}>
+      <div
+        class="modal panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-fert"
+        tabindex="-1"
+        onclick={(e) => e.stopPropagation()}
+        onkeydown={(e) => e.stopPropagation()}
+      >
+        <p class="label">Rehabilitar · Pemex Fertilizantes</p>
+        <h2 id="titulo-fert">{obraF.nombre}</h2>
+        <p>
+          Con {planFert.cuadrillas} cuadrilla{planFert.cuadrillas > 1 ? 's' : ''}: <b>{mdp(planFert.costoMdp)}</b> de la caja de Pemex en
+          <b>{meses(planFert.meses)}</b>, con {personas(planFert.personasEnObra)} personas trabajando. Se paga conforme avanza.
+        </p>
+        {#if alRitmoPemex(planFert) > planFert.meses * 1.02}
+          <p class="aviso">
+            Con el dinero de Pemex no alcanza a ese ritmo: la obra irá al paso de lo que le llega cada mes (unos
+            {Number.isFinite(alRitmoPemex(planFert)) ? meses(alRitmoPemex(planFert)) : 'sin fin'}).
+          </p>
+        {/if}
+        <div class="acciones">
+          <button class="ctl" onclick={() => (confirmando = false)}>Cancelar</button>
+          <button class="ctl construir" onclick={construirFert}>Rehabilitar</button>
         </div>
       </div>
     </div>

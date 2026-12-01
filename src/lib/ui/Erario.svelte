@@ -283,6 +283,21 @@
         { k: 'Se exporta (no lo refina el país)', v: `${mil(sim.crudoExportado)} mil b/d` },
       ],
     });
+    // Pemex Fertilizantes: what its plants make with the ones brought back.
+    const fe = sim.fertilizantes;
+    if (fe) {
+      const t = (n: number) => (n > 0 ? `${mil(n)} mil t` : 'parada');
+      secciones.push({
+        titulo: 'Fertilizantes · al año',
+        filas: [
+          { k: 'Amoniaco (Cosoleacaque)', v: t(fe.amoniaco) },
+          ...(fe.gasMMpcd > 0 ? [{ k: 'con gas', v: `${fe.gasMMpcd.toLocaleString('es-MX', { maximumFractionDigits: 1 })} MMpcd`, sub: true }] : []),
+          { k: 'Urea (Pro-Agroindustria)', v: t(fe.urea) },
+          ...(fe.ureaPosible > fe.urea + 0.5 ? [{ k: 'Le falta amoniaco', v: `podría ${mil(fe.ureaPosible)} mil t`, clase: 'alerta' }] : []),
+          { k: 'Fosfatados (Fertinal)', v: t(fe.fosfatados) },
+        ],
+      });
+    }
     return secciones;
   });
 

@@ -94,7 +94,8 @@
   import { grupoDueño, tablero } from '$lib/state/tablero.svelte';
   import { duracion, estadoUnidad, km as fmtKm } from '$lib/ui/formato';
   import { loadMexico, type EstadoProps, type IslaProps, type MexicoGeometry } from './mexico';
-  import { COLOR_DUEÑO, COLOR_USO, INDUSTRIA, MINERIA, AEROPUERTO, COMBUSTIBLE, COMBUSTOLEO, CRUDO, GAS, PLATAFORMA, POLO, PUNTOS_AVION, REFINERIA } from './simbolos';
+  import { COLOR_DUEÑO, COLOR_USO, INDUSTRIA, MINERIA, AEROPUERTO, COMBUSTIBLE, COMBUSTOLEO, CRUDO, FERTILIZANTE, GAS, HOJA_SVG, PLATAFORMA, POLO, PUNTOS_AVION, REFINERIA } from './simbolos';
+  import { fertilizantesReales, OBRAS_DE_SITIO, obraFert, SITIOS_FERT, sitioFert, type SitioFert } from '$lib/domain/fertilizantes';
   import { kmEnHoras, type Petrolero } from '$lib/domain/petroleros';
   import { CENTRALES_CO, CENTRAL_CO_DE_PLANTA, COMBUSTOLEO as DATOS_CO, ENTREGAS_CO, factorCentral, factorDemandaCo, mbdCentralCo, porDuctoCo, realCombustoleo } from '$lib/domain/combustoleo';
   import { abastoDiario, BASES_ABASTO, CAYO_ARCAS, COMPLEJOS, produccionComplejo, type Complejo } from '$lib/domain/plataformas';
@@ -195,6 +196,23 @@
     if (sim.modo === 'realidad') return procesoReal(r, sim.horas)?.mbd ?? null;
     return sim.refinacion?.porRefineria.get(r.id)?.proceso ?? r.proceso2018;
   }
+  /** What a fertilizer site makes, kt a year: the game's, or the real one that year in Realidad (null when unpublished; the mine has none). */
+  function fertKt(x: SitioFert): number | null {
+    if (x.producto === 'roca') return null;
+    if (sim.modo === 'realidad') return fertilizantesReales(añoDe(sim.horas))?.kt?.[x.producto] ?? null;
+    return sim.fertilizantes?.[x.producto] ?? null;
+  }
+  /** A fertilizer site works: Fertinal and its mine always; Cosoleacaque and Pro-Agro with one of their plants back. */
+  function fertOpera(x: SitioFert): boolean {
+    if (x.producto === 'fosfatados' || x.producto === 'roca') return true;
+    return (OBRAS_DE_SITIO.get(x.id) ?? []).some((o) => sim.obrasFert.get(o.id)?.fase === 'en-servicio');
+  }
+  const NOMBRE_FERT = { amoniaco: 'amoniaco', urea: 'urea', fosfatados: 'fosfatados', roca: 'roca fosfórica' } as const;
+  /** The catalog card a fertilizer site opens on: its first plant not yet back, else its first. */
+  const fichaDeFert = (x: SitioFert) => {
+    const obras = OBRAS_DE_SITIO.get(x.id) ?? [];
+    return (obras.find((o) => sim.obrasFert.get(o.id)?.fase !== 'en-servicio') ?? obras[0])?.id ?? null;
+  };
   /** The catalog card a refinery opens on: Deer Park's purchase until it's Pemex's, else its first work. */
   const fichaDeRefineria = (r: Refineria) =>
     r.extranjera ? (sim.modo === 'juego' && sim.deerParkPropia ? 'deer-park-mejora' : 'deer-park-compra') : obraPrincipal(r.id);
@@ -503,6 +521,7 @@
     | { kind: 'via'; base: number }
     | { kind: 'planta'; indice: number }
     | { kind: 'refineria'; refineria: Refineria }
+    | { kind: 'fertilizante'; sitio: SitioFert }
     | { kind: 'industria'; industria: Industria }
     | { kind: 'mina'; mina: Mina }
     | { kind: 'terminal'; terminal: Terminal }
@@ -642,6 +661,7 @@
   let poloPts: [number, number][] = [];
   let plantaPts: [number, number][] = [];
   let refineriaPts: [number, number][] = [];
+  let fertPts: [number, number][] = [];
   let industriaPts: [number, number][] = [];
   let minaPts: [number, number][] = [];
   let terminalPts: [number, number][] = [];
@@ -722,6 +742,7 @@
     poloPts = POLOS.map((p) => projection!(p.lonLat) ?? [NaN, NaN]);
     plantaPts = LONLAT_PLANTAS.map((p) => projection!(p) ?? [NaN, NaN]);
     refineriaPts = REFINERIAS.map((r) => projection!(r.lonLat) ?? [NaN, NaN]);
+    fertPts = SITIOS_FERT.map((x) => projection!(x.lonLat) ?? [NaN, NaN]);
     industriaPts = INDUSTRIAS.map((r) => projection!(r.lonLat) ?? [NaN, NaN]);
     minaPts = MINAS.map((r) => projection!(r.lonLat) ?? [NaN, NaN]);
     terminalPts = TERMINALES.map((t) => projection!(t.lonLat) ?? [NaN, NaN]);
@@ -953,6 +974,13 @@
       const polo = POLOS.find((x) => `polo:${x.id}` === id);
       const q = polo ? projection(polo.lonLat) : null;
       return polo && q ? { p: [q[0], q[1]], nombre: polo.nombre } : null;
+    }
+    // A fertilizer plant, at its site.
+    const fert = obraFert(id);
+    if (fert) {
+      const sitio = sitioFert(fert.planta);
+      const q = sitio ? projection(sitio.lonLat) : null;
+      return sitio && q ? { p: [q[0], q[1]], nombre: `${fert.nombre} · ${sitio.corto}` } : null;
     }
     const planta = obraEnergia(id);
     const ref = planta ? null : refineriaPorId(id === 'deer-park-compra' ? 'deer-park' : (obraPemex(id)?.refineria ?? ''));
@@ -2141,6 +2169,53 @@
       });
     }
 
+    // Pemex Fertilizantes: a leaf, sized by what it makes; hollow and dashed
+    // while all its plants are stopped. Not a stop (yet): it fades back while
+    // laying out a route.
+    if (layers.fertilizantes) {
+      const hoja = new Path2D(HOJA_SVG);
+      SITIOS_FERT.forEach((f, i) => {
+        const x = sx(fertPts[i]);
+        const y = sy(fertPts[i]);
+        if (!onScreen(x, y)) return;
+        const hot = hovered?.kind === 'fertilizante' && hovered.sitio.id === f.id;
+        const opera = fertOpera(f);
+        const kt = fertKt(f);
+        const s = (f.producto === 'roca' ? 4.4 : 3.6 + Math.sqrt(opera ? Math.max(kt ?? 120, 60) : 250) * 0.17) * (hot ? 1.15 : 1);
+        ctx.save();
+        ctx.globalAlpha = tablero.trazando ? 0.3 : 1;
+        ctx.translate(x, y);
+        ctx.scale(s, s);
+        if (opera) {
+          ctx.fillStyle = hot ? '#effbe9' : FERTILIZANTE;
+          ctx.fill(hoja);
+          ctx.strokeStyle = 'rgba(3, 9, 18, 0.9)';
+          ctx.lineWidth = 0.9 / s;
+          ctx.stroke(hoja);
+        } else {
+          ctx.fillStyle = 'rgba(154, 212, 154, 0.14)';
+          ctx.fill(hoja);
+          ctx.setLineDash([2 / s, 1.6 / s]);
+          ctx.strokeStyle = hot ? '#effbe9' : FERTILIZANTE;
+          ctx.lineWidth = 1.2 / s;
+          ctx.stroke(hoja);
+        }
+        ctx.restore();
+        const R = s + 1.5;
+        taken.push([x - R, y - R, x + R, y + R]);
+        if (tablero.trazando) return;
+        labels.push({
+          text: f.corto,
+          spots: spotsAround(x, y, R),
+          size: 10,
+          font: '600 10px Inter, "Segoe UI", system-ui, sans-serif',
+          color: hot ? '#ffffff' : 'rgba(200, 236, 200, 0.92)',
+          priority: (hot ? 1e9 : 0) + 3.4e7 + (kt ?? 0),
+          halo: true,
+        });
+      });
+    }
+
     // Exits for exports: a small amber square at the corner of the site,
     // the customs office a train can leave the country through.
     for (const clave of SALIDAS) {
@@ -3134,6 +3209,15 @@
         }
       });
     }
+    if (layers.fertilizantes && !tablero.trazando) {
+      SITIOS_FERT.forEach((f, i) => {
+        const d = Math.hypot(transform.applyX(fertPts[i][0]) - mx, transform.applyY(fertPts[i][1]) - my);
+        if (d < 9 && d < bestD) {
+          best = { kind: 'fertilizante', sitio: f };
+          bestD = d;
+        }
+      });
+    }
     // Laying out a supply vessel, a complex is a stop; otherwise it only shows its card.
     if (layers.plataformas && (!tablero.trazando || (tablero.tipoNuevo === 'barco' && tablero.claseBarco === 'abastecedor'))) {
       COMPLEJOS.forEach((c, i) => {
@@ -3273,6 +3357,8 @@
                   ? `planta:${t.indice}`
                 : t.kind === 'refineria'
                   ? `refineria:${t.refineria.id}`
+                : t.kind === 'fertilizante'
+                  ? `fertilizante:${t.sitio.id}`
                 : t.kind === 'complejo'
                   ? `plataforma:${t.complejo.id}`
                 : t.kind === 'cayo-arcas'
@@ -3378,6 +3464,15 @@
       if (o) {
         tablero.abrirCatalogo();
         tablero.obraSel = o.id;
+      }
+      return;
+    }
+    // A fertilizer plant opens the card of its first plant still to bring back; Fertinal and the mine only show theirs on hover.
+    if (target.kind === 'fertilizante') {
+      const id = fichaDeFert(target.sitio);
+      if (id) {
+        tablero.abrirCatalogo();
+        tablero.obraSel = id;
       }
       return;
     }
@@ -3583,6 +3678,14 @@
         const p = projection(ref.lonLat);
         if (p) flyTo(p[0], p[1], Math.max(transform.k, 4));
       }
+      // A fertilizer work: its plant, with the fertilizers layer on.
+      const fert = obraFert(id);
+      const sitio = fert ? sitioFert(fert.planta) : null;
+      if (sitio && projection) {
+        layers.fertilizantes = true;
+        const p = projection(sitio.lonLat);
+        if (p) flyTo(p[0], p[1], Math.max(transform.k, 4));
+      }
       // A gas work: the pipeline it widens, with the pipelines layer on.
       const og = OBRAS_GAS.find((o) => o.id === id);
       const dp = og ? ductoPaths.find((x) => x.d.id === og.ducto) : null;
@@ -3639,6 +3742,10 @@
     sim.refinacion;
     sim.deerParkPropia;
     sim.obrasPemex;
+    // The fertilizer plants: as their works end, and with the year in Realidad.
+    layers.fertilizantes;
+    sim.obrasFert;
+    sim.fertilizantes;
     ensucia();
   });
 
@@ -4243,6 +4350,62 @@
         {/each}
       {/if}
       {#if !tablero.trazando}<span class="tip-sub">Clic: abrir su ficha</span>{/if}
+    {:else if hovered.kind === 'fertilizante'}
+      {@const f = hovered.sitio}
+      {@const obras = OBRAS_DE_SITIO.get(f.id) ?? []}
+      {@const _reloj = sim.horas}
+      <span class="label tip-kind" style:color={FERTILIZANTE}>Pemex Fertilizantes · {NOMBRE_FERT[f.producto]}</span>
+      <strong>{f.nombre}</strong>
+      <span class="tip-sub">{f.municipio} · {f.que}</span>
+      {#if sim.modo === 'realidad'}
+        {@const r = fertilizantesReales(añoDe(sim.horas))}
+        {#if f.producto !== 'roca' && r}
+          <span class="tip-rail">
+            {r.kt
+              ? `Produjo ${fmtMil(r.kt[f.producto])} mil toneladas de ${NOMBRE_FERT[f.producto]} en ${r.año}`
+              : `Pemex produjo ${fmtMil(r.total)} mil toneladas de fertilizantes en ${r.año}; no publicó cuánto de cada uno`}
+          </span>
+        {/if}
+      {:else if sim.fertilizantes}
+        {@const fe = sim.fertilizantes}
+        {#if f.producto === 'amoniaco'}
+          {#if fe.amoniaco > 0}
+            <span class="tip-rail">Produce {fmtMil(fe.amoniaco)} mil toneladas de amoniaco al año, con {fe.gasMMpcd.toLocaleString('es-MX', { maximumFractionDigits: 1 })} millones de pies cúbicos de gas al día</span>
+            <span class="tip-sub">{fmtMil(fe.amoniaco - fe.amoniacoLibre)} mil van a la urea de Pro-Agroindustria; el resto se vende</span>
+          {:else}
+            <span class="tip-rail alerta-tip">Parada: ninguna de sus plantas de amoniaco opera</span>
+          {/if}
+        {:else if f.producto === 'urea'}
+          {#if fe.urea > 0}
+            <span class="tip-rail">Produce {fmtMil(fe.urea)} mil toneladas de urea al año</span>
+          {/if}
+          {#if fe.ureaPosible > fe.urea + 0.5}
+            <span class="tip-rail alerta-tip">
+              {fe.urea > 0 ? `Le falta amoniaco: podría hacer ${fmtMil(fe.ureaPosible)} mil` : 'Parada: no le llega amoniaco ni CO2 de Cosoleacaque'}
+            </span>
+          {:else if fe.ureaPosible === 0}
+            <span class="tip-rail alerta-tip">Parada: ninguna de sus plantas de urea opera</span>
+          {/if}
+        {:else if f.producto === 'fosfatados'}
+          <span class="tip-rail">Produce {fmtMil(fe.fosfatados)} mil toneladas de fosfatados al año (DAP, MAP y superfosfato triple)</span>
+        {/if}
+      {/if}
+      {#each obras as o (o.id)}
+        {@const est = sim.obrasFert.get(o.id)}
+        <span class="tip-sub">
+          {o.corto}:
+          {sim.modo === 'realidad'
+            ? est?.fase === 'en-servicio'
+              ? 'opera'
+              : TEXTO_ETAPA[sim.real.get(o.id)?.etapa ?? 'sin-datos']
+            : est?.fase === 'en-servicio'
+              ? 'opera'
+              : est?.fase === 'en-obra'
+                ? `${est.detenida ? 'rehabilitación detenida' : 'en rehabilitación'} ${(est.avance * 100).toFixed(0)} %`
+                : 'parada, por rehabilitar'}
+        </span>
+      {/each}
+      {#if obras.length && !tablero.trazando}<span class="tip-sub">Clic: abrir su ficha</span>{/if}
     {:else if hovered.kind === 'complejo'}
       {@const c = hovered.complejo}
       {@const _reloj = sim.horas}

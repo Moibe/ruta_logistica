@@ -22,6 +22,11 @@ export const COMBUSTIBLE = '#f5b971';
 export const COMBUSTOLEO = '#d4a373';
 /** Offshore complexes: a salmon orange, between crude's brown and the fuel's amber. */
 export const PLATAFORMA = '#f0a27a';
+/** Fertilizers: a sage green, a leaf instead of the gas pipelines' line (its gas makes the ammonia). */
+export const FERTILIZANTE = '#9ad49a';
+
+/** A leaf, tip up and to the right, in a unit box. */
+export const HOJA_SVG = 'M-0.85 0.85 C-0.95 -0.3 -0.2 -0.95 0.95 -0.95 C0.95 0.2 0.3 0.95 -0.85 0.85 Z';
 
 /** A plane seen from above, nose up, in a unit box: right half, mirrored for the left. */
 const MEDIO_AVION: [number, number][] = [

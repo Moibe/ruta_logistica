@@ -3,7 +3,7 @@
   import { Plegable } from '$lib/state/plegable.svelte';
   import { sim } from '$lib/state/simulacion.svelte';
   import { tablero, type Capa } from '$lib/state/tablero.svelte';
-  import { AEROPUERTO, AVION_SVG, COMBUSTIBLE, GAS, GOTA_SVG, INDUSTRIA, MINERIA, PLATAFORMA, POLO, REFINERIA } from '$lib/map/simbolos';
+  import { AEROPUERTO, AVION_SVG, COMBUSTIBLE, FERTILIZANTE, GAS, GOTA_SVG, HOJA_SVG, INDUSTRIA, MINERIA, PLATAFORMA, POLO, REFINERIA } from '$lib/map/simbolos';
 
   /**
    * The board's layers, in a bar along the bottom edge from the views pill to
@@ -39,6 +39,7 @@
       capas: [
         { capa: 'energia', nombre: 'Energía' },
         { capa: 'refinerias', nombre: 'Refinerías' },
+        { capa: 'fertilizantes', nombre: 'Fertilizantes' },
         { capa: 'plataformas', nombre: 'Plataformas' },
         { capa: 'ductos', nombre: 'Ductos' },
         { capa: 'combustibles', nombre: 'Combustibles' },
@@ -125,6 +126,10 @@
   {:else if capa === 'refinerias'}
     <svg class="sw" width="10" height="13" viewBox="-1 -1.3 2 2.6" aria-hidden="true">
       <path d={GOTA_SVG} fill={REFINERIA} />
+    </svg>
+  {:else if capa === 'fertilizantes'}
+    <svg class="sw" width="12" height="12" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true">
+      <path d={HOJA_SVG} fill={FERTILIZANTE} />
     </svg>
   {:else if capa === 'plataformas'}
     <svg class="sw" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">

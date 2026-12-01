@@ -275,6 +275,7 @@ Todo es local en `static/data/` y `src/lib/domain/`: sin tiles, sin proveedor, s
 | `src/lib/domain/datos/petroleo-real.json` | Etapa real de cada obra de Pemex (rehabilitaciones, Olmeca, coquizadoras, compra de Deer Park) |
 | `src/lib/domain/datos/plataformas.json` | **Plataformas**: los 4 complejos de Pemex en la Sonda de Campeche con su crudo por año (Segundo Informe), Cayo Arcas, el abasto que llevan los barcos (SEMAR), la carga de un barco abastecedor y las reglas del abasto. También lo lee `npm run datos` para las rutas marítimas |
 | `src/lib/domain/datos/combustibles.json` | **Combustibles**: consumo por estado (CNE, SENER), las 78 terminales de Pemex con su medio de suministro y las zonas de ductos (SENER, mapa de 2018), petróleo por puerto (SEMAR), barriles por tonelada (EIA), capacidad del buque tanque, y las series reales de crudo producido y exportado y de combustibles hechos e importados (Segundo Informe de Gobierno). Lo genera `scripts/combustibles/gen-combustibles.mjs` |
+| `src/lib/domain/datos/fertilizantes.json` | **Fertilizantes**: los sitios de Pemex Fertilizantes (Cosoleacaque, Pro-Agroindustria, Fertinal y su mina), las obras para rehabilitar sus plantas de amoniaco y urea con costo y tiempo, lo que produce cada una, el gas que usan, su etapa real y la producción real por año (ASF, Pemex). Lo genera `scripts/fertilizantes/gen-fertilizantes.mjs` |
 | `src/lib/domain/datos/combustoleo.json` | **Combustóleo**: rendimiento de cada refinería (ASF 2020-0430), lo que quemó cada empresa de generación de la CFE en 2018 (Informe Anual) y las 15 centrales que lo queman con sus MW, su combustible (PRODESEN) y cómo les llega, las reglas del juego y la serie real de producción, importación y exportación (Segundo Informe de Gobierno). Lo genera `scripts/combustibles/gen-combustoleo.mjs` |
 | `src/lib/domain/datos/exportaciones.json` | **Exportaciones**: valor por estado y año (INEGI), toneladas que salen por tren por año y por salida y tráfico interior (ATTRAPI), carga por tren (SNIF), campo e industria por estado sin petróleo (INEGI, PIBE) |
 | `src/lib/domain/datos/interiores.json` | **Polos por dentro**: los frentes de obra de cada polo con vista y su parte del costo, la espuela, la energía, los lotes vendidos y las vocaciones, con sus fuentes. Lo genera `scripts/polos/gen-interior.mjs` |
@@ -473,6 +474,15 @@ por tonelada-km a bordo (ARTF 2018), cuesta 1,186 pesos por km (razón de operac
 los ingresos y trenes-km de 2018) y paga 112 por km en vía privada (`kmPrivados`); todo a la caja del
 Estado (`sim.dinero`). Cuentas en `cuentaTrenes(año)` y `Tren.cobrado`/`gastado`. Detalle en la
 [enciclopedia](docs/enciclopedia.md#lo-que-cobran-y-cuestan-tus-trenes).
+
+**Los fertilizantes** (`domain/fertilizantes.ts`, `datos/fertilizantes.json`): en diciembre de
+2018 las cuatro plantas de amoniaco de Cosoleacaque y las dos de urea de Pro-Agroindustria están
+paradas; Fertinal hace 873.9 mil toneladas al año de fosfatados. Sus obras están en
+`sim.obrasFert` y se pagan de la caja de Pemex (`construirObraFert`); `sim.fertilizantes`
+(`fertilizantesJuego`) se recalcula con las refinerías: 242.9 mil toneladas de amoniaco por planta
+de vuelta, 204.8 de urea por planta mientras haya amoniaco (0.567 t por tonelada), y el gas que
+usan. En Realidad, sus fechas reales vienen en el mismo JSON (`realidad`). Detalle en la
+[enciclopedia](docs/enciclopedia.md#los-fertilizantes).
 
 **El combustóleo** (`domain/combustoleo.ts`, `datos/combustoleo.json`, generado por
 `scripts/combustibles/gen-combustoleo.mjs`), como el carbón de Nava:

@@ -31,6 +31,7 @@ export type Capa =
   | 'mineria'
   | 'energia'
   | 'refinerias'
+  | 'fertilizantes'
   | 'plataformas'
   | 'ductos'
   | 'combustibles';
@@ -61,6 +62,7 @@ class Tablero {
     mineria: false,
     energia: false,
     refinerias: false,
+    fertilizantes: false,
     plataformas: false,
     ductos: false,
     combustibles: false,
