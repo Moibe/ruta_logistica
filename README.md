@@ -141,6 +141,9 @@ saltar al siguiente libre.
   Nominatim (a menos de 15 km del centro del polígono) y los escribe en `datos/islas.json`;
   `map/mexico.ts` los casa con los polígonos por su centro (`islas`). 48 tienen nombre; las barras
   de laguna sin nombre en OSM siguen diciendo solo el estado. Detalle en la enciclopedia, «Islas».
+  Como casi todas son un punto en el mapa, basta con pasar el cursor a unos 14 px de una (en
+  pantalla, a cualquier zoom; gana la más cercana: `islaCercana`), y el clic acerca a la isla, no a
+  todo su estado.
 - **Tres capas de pintado**, porque ahora hay cosas que se mueven:
   - **capa**: geografía y vías, en un lienzo fuera de pantalla 256 px más grande que la vista
     por cada lado. Mientras el zoom no cambie y la cámara no se salga del margen (arrastrar,

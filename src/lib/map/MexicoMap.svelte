@@ -2739,7 +2739,29 @@
           if (s.estado === e.props.clave && hitCtx.isPointInPath(s.zona, px, py)) return { kind: 'estado', estado: e.props, region: s.region, isla };
       return { kind: 'estado', estado: e.props, isla };
     }
-    return null;
+    // Over the sea, an island near the pointer: they're too small to aim at, so a few screen
+    // pixels around them count (the nearest one wins).
+    return islaCercana(px, py);
+  }
+
+  /** Screen pixels around an island that still count as on it. */
+  const MARGEN_ISLA_PX = 14;
+
+  function islaCercana(px: number, py: number): Target | null {
+    if (!baked) return null;
+    const margen = MARGEN_ISLA_PX / transform.k;
+    let mejor: (typeof baked.islas)[number] | null = null;
+    let mejorD = Infinity;
+    for (const i of baked.islas) {
+      const [[x0, y0], [x1, y1]] = i.bounds;
+      const d = Math.hypot(Math.max(x0 - px, 0, px - x1), Math.max(y0 - py, 0, py - y1));
+      if (d <= margen && d < mejorD) {
+        mejor = i;
+        mejorD = d;
+      }
+    }
+    const e = mejor && baked.estados.find((x) => x.props.clave === mejor.props.estado);
+    return mejor && e ? { kind: 'estado', estado: e.props, isla: mejor.props } : null;
   }
 
   const claveDe = (t: Target | null): string | null =>
@@ -2880,6 +2902,17 @@
     // A rail line, a power plant or a fuel terminal only shows its card on hover.
     if (target.kind === 'via' || target.kind === 'planta' || target.kind === 'terminal' || target.kind === 'cayo-arcas' || target.kind === 'petrolero') return;
     if (target.kind === 'estado') {
+      // On (or near) an island, the camera goes to the island, not to its whole estado.
+      const isla = target.isla && baked?.islas.find((x) => x.props === target.isla);
+      if (isla) {
+        const [[x0, y0], [x1, y1]] = isla.bounds;
+        // A tiny island is framed with some sea around it.
+        const lado = Math.max(x1 - x0, y1 - y0, 6);
+        const cx = (x0 + x1) / 2;
+        const cy = (y0 + y1) / 2;
+        flyToBounds([[cx - lado, cy - lado], [cx + lado, cy + lado]]);
+        return;
+      }
       const e = baked?.estados.find((x) => x.props.clave === target.estado.clave);
       if (e) flyToBounds(e.bounds);
       return;

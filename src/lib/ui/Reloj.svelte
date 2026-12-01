@@ -131,7 +131,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.6rem;
+    gap: 0.35rem;
   }
 
   .tiempo {
@@ -148,9 +148,9 @@
 
   /* The unit after the time, so it reads as the hour of day. */
   .hrs {
-    margin-left: 0.3rem;
+    margin-left: 0.2rem;
     font-family: inherit;
-    font-size: 0.62rem;
+    font-size: 0.58rem;
     letter-spacing: 0.06em;
     color: var(--muted);
   }
@@ -161,13 +161,13 @@
 
   .velocidades {
     display: flex;
-    gap: 0.2rem;
+    gap: 0.15rem;
   }
 
   .velocidades .ctl {
     padding: 0.25rem 0.4rem;
     font-size: 0.68rem;
-    min-width: 1.9rem;
+    min-width: 1.8rem;
     justify-content: center;
   }
 
