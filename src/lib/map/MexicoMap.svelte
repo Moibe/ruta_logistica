@@ -972,7 +972,9 @@
     !!fly ||
     (sim.corriendo && (sim.trenes.length > 0 || sim.barcos.length > 0 || [...sim.obras.values()].some((o) => o.fase !== 'por-construir'))) ||
     tablero.trazando ||
-    sim.siguiendo;
+    sim.siguiendo ||
+    // A stopped work keeps blinking, even with the clock paused.
+    hayDetenidas();
 
   function requestDraw() {
     if (frame) return;
@@ -998,7 +1000,8 @@
     ctx.drawImage(fondo, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     pintarPrevia(ctx, now);
-    pintarObras(ctx);
+    pintarDetenidas(ctx, now);
+    pintarObras(ctx, now);
     pintarUnidades(ctx, now);
   }
 
@@ -1257,7 +1260,7 @@
         ctx.save();
         if (est.fase === 'en-obra') {
           ctx.setLineDash([4 / k, 3 / k]);
-          ctx.strokeStyle = est.detenida ? 'rgba(248, 113, 113, 0.8)' : 'rgba(244, 241, 222, 0.85)';
+          ctx.strokeStyle = 'rgba(244, 241, 222, 0.85)';
           ctx.lineWidth = 2.2 / k;
         } else {
           ctx.strokeStyle = GAS;
@@ -1306,7 +1309,8 @@
         if (!op) continue;
         ctx.save();
         ctx.setLineDash([4 / k, 3 / k]);
-        ctx.strokeStyle = o.detenida ? 'rgba(248, 113, 113, 0.75)' : 'rgba(244, 241, 222, 0.85)';
+        // A stopped one blinks red over this, every frame (`pintarDetenidas`).
+        ctx.strokeStyle = 'rgba(244, 241, 222, 0.85)';
         ctx.lineWidth = 1.6 / k;
         ctx.stroke(op.path);
         ctx.restore();
@@ -2477,7 +2481,62 @@
    * operating, one that fills with occupancy. A built polo no train reaches
    * gets a dashed grey ring: nobody moves in there yet.
    */
-  function pintarObras(ctx: CanvasRenderingContext2D) {
+  /** 0 to 1 and back about once a second: the beat stopped works blink to. */
+  const pulso = (now: number) => 0.5 + 0.5 * Math.sin((now / 1000) * Math.PI * 2 * 1.1);
+
+  /** Whether some work of the player's is stopped (its till ran dry) and on a layer that's showing. */
+  function hayDetenidas(): boolean {
+    if (sim.modo !== 'juego') return false;
+    if (layers.vias && [...sim.obrasVia.values()].some((o) => o.fase === 'en-obra' && o.detenida)) return true;
+    if (layers.polos && [...sim.obras.values()].some((o) => o.fase === 'en-obra' && o.detenida)) return true;
+    return layers.ductos && OBRAS_GAS.some((o) => {
+      const e = sim.obrasEnergia.get(o.id);
+      return e?.fase === 'en-obra' && e.detenida;
+    });
+  }
+
+  /**
+   * A work stopped for lack of money is a call to action: its line blinks in a strong red, with a
+   * glow, every frame (the rail works, and the State's gas pipeline when the pipelines show).
+   */
+  function pintarDetenidas(ctx: CanvasRenderingContext2D, now: number) {
+    if (sim.modo !== 'juego') return;
+    const caminos: Path2D[] = [];
+    if (layers.vias)
+      for (const [id, o] of sim.obrasVia) {
+        if (o.fase !== 'en-obra' || !o.detenida) continue;
+        const op = obraPaths.get(id);
+        if (op) caminos.push(op.path);
+      }
+    if (layers.ductos)
+      for (const { d, path } of ductoPaths) {
+        const o = OBRA_DEL_DUCTO.get(d.id);
+        const e = o ? sim.obrasEnergia.get(o.id) : null;
+        if (e?.fase === 'en-obra' && e.detenida) caminos.push(path);
+      }
+    if (!caminos.length) return;
+    const t = pulso(now);
+    const k = transform.k;
+    ctx.save();
+    ctx.translate(transform.x, transform.y);
+    ctx.scale(k, k);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (const p of caminos) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = `rgba(255, 50, 50, ${0.12 + 0.3 * t})`;
+      ctx.lineWidth = 9 / k;
+      ctx.stroke(p);
+      ctx.restore();
+      ctx.strokeStyle = `rgba(255, 59, 59, ${0.55 + 0.45 * t})`;
+      ctx.lineWidth = 2.6 / k;
+      ctx.stroke(p);
+    }
+    ctx.restore();
+  }
+
+  function pintarObras(ctx: CanvasRenderingContext2D, now: number) {
     // In Realidad there's no published progress or occupancy to ring.
     if (!layers.polos || !projection || sim.modo === 'realidad') return;
     POLOS.forEach((p, i) => {
@@ -2499,7 +2558,10 @@
       ctx.stroke();
       ctx.setLineDash([]);
       if (parte > 0) {
-        ctx.strokeStyle = o.fase === 'en-obra' && o.detenida ? '#ff8a8a' : o.fase === 'en-obra' ? POLO : POLO_CLARO;
+        const detenida = o.fase === 'en-obra' && o.detenida;
+        // A stopped polo blinks red, like a stopped line.
+        ctx.strokeStyle = detenida ? `rgba(255, 59, 59, ${0.55 + 0.45 * pulso(now)})` : o.fase === 'en-obra' ? POLO : POLO_CLARO;
+        if (detenida) ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + parte * Math.PI * 2);
         ctx.stroke();

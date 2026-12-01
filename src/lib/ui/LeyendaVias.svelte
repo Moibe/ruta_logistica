@@ -200,9 +200,27 @@
     background: rgba(255, 209, 102, 0.36);
   }
 
+  /* A stopped work is a call to action: strong red, blinking, as on the map. */
   .raya.detenida {
-    height: 0;
-    border-top: 2px dashed rgba(248, 113, 113, 0.75);
+    height: 3px;
+    background: #ff3b3b;
+    box-shadow: 0 0 6px rgba(255, 50, 50, 0.8);
+    animation: parpadeo 0.9s ease-in-out infinite alternate;
+  }
+
+  @keyframes parpadeo {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .raya.detenida {
+      animation: none;
+    }
   }
 
   .raya.anunciada {
