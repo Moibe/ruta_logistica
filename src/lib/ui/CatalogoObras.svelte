@@ -877,7 +877,7 @@
           {#each filasPemex as { o, estado, plan } (o.id)}
             {#if o.id === 'deer-park-mejora'}
               <li>
-                <button class="obra" onclick={() => (tablero.obraSel = COMPRA)}>
+                <button class="obra" onclick={() => (tablero.obraSel = COMPRA)} {...previa(COMPRA)}>
                   <span class="nombre">Comprar la parte de Shell en Deer Park</span>
                   <span class="datos mono">
                     {#if sim.modo === 'realidad'}

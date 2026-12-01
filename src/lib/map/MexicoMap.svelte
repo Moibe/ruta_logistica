@@ -922,7 +922,12 @@
     if (!id) return;
     const espera = setTimeout(() => {
       const og = OBRAS_GAS.find((o) => o.id === id);
-      const b = obraPaths.get(id)?.bounds ?? (og ? ductoPaths.find((x) => x.d.id === og.ducto)?.bounds : undefined);
+      const punto = obraPuntual(id);
+      // A place gets a box of some 60 km around it, so the camera frames it with its surroundings.
+      const b: [[number, number], [number, number]] | undefined =
+        obraPaths.get(id)?.bounds ??
+        (og ? ductoPaths.find((x) => x.d.id === og.ducto)?.bounds : undefined) ??
+        (punto ? [[punto.p[0] - 8, punto.p[1] - 8], [punto.p[0] + 8, punto.p[1] + 8]] : undefined);
       if (!b) return;
       const panel = document.querySelector('.catalogo')?.getBoundingClientRect();
       const libreDer = (panel && panel.width ? panel.left : width) - 16;
@@ -933,6 +938,17 @@
     }, 350);
     return () => clearTimeout(espera);
   });
+
+  /** A work that is a place, not a line (a CFE plant, a Pemex work at its refinery): where it is and its name. */
+  function obraPuntual(id: string): { p: [number, number]; nombre: string } | null {
+    if (!projection) return null;
+    const planta = obraEnergia(id);
+    const ref = planta ? null : refineriaPorId(id === 'deer-park-compra' ? 'deer-park' : (obraPemex(id)?.refineria ?? ''));
+    const lonLat = planta?.lonLat ?? ref?.lonLat;
+    const p = lonLat ? projection(lonLat) : null;
+    if (!p) return null;
+    return { p: [p[0], p[1]], nombre: planta ? planta.nombre : id === 'deer-park-compra' ? 'Deer Park' : (obraPemex(id)?.nombre ?? ref!.nombre) };
+  }
 
   /** Fit `bounds` in the screen's band from `izq` to `der` (px): the camera centres it there, not mid-screen. */
   function flyToBoundsEn([[x0, y0], [x1, y1]]: [[number, number], [number, number]], izq: number, der: number) {
@@ -1499,6 +1515,38 @@
     const caminoHover = idHover
       ? (obraPaths.get(idHover)?.path ?? (ogHover ? ductoPaths.find((x) => x.d.id === ogHover.ducto)?.path : undefined))
       : undefined;
+    const puntoHover = idHover && !caminoHover ? obraPuntual(idHover) : null;
+    if (puntoHover) {
+      const x = transform.applyX(puntoHover.p[0]);
+      const y = transform.applyY(puntoHover.p[1]);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const halo = ctx.createRadialGradient(x, y, 0, x, y, 26);
+      halo.addColorStop(0, 'rgba(255, 209, 102, 0.45)');
+      halo.addColorStop(1, 'rgba(255, 209, 102, 0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(x - 26, y - 26, 52, 52);
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 236, 170, 0.98)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 11, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 236, 170, 0.98)';
+      ctx.beginPath();
+      ctx.arc(x, y, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = '600 11px Inter, "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(3, 9, 18, 0.9)';
+      ctx.lineWidth = 3;
+      ctx.strokeText(puntoHover.nombre, x + 16, y + 4);
+      ctx.fillStyle = '#fff3c4';
+      ctx.fillText(puntoHover.nombre, x + 16, y + 4);
+      ctx.restore();
+    }
     if (caminoHover) {
       ctx.save();
       ctx.translate(transform.x, transform.y);
