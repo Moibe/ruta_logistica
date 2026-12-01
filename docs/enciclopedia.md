@@ -5424,6 +5424,10 @@ los otros dos aún no se capturan.
   su capa encendida, y su lista aparece debajo de las capas. En una columna los botones llevan
   siempre su nombre. Las leyendas quedaron abajo, junto a esa columna, sobre el Pacífico: abajo a la
   derecha, como se había propuesto, tapaban la península.
+- **Todas las capas empiezan apagadas.** *(30 nov 2026.)* Lo pidió el usuario: el tablero abre con
+  el país solo, con su costa y su frontera, y el jugador enciende lo que quiere ver. Como trenes y
+  barcos también son capas, sus listas (con su *＋ Nuevo*) aparecen al encender la suya; mientras
+  tanto la flota sigue corriendo.
 - **Los poliductos que faltaban, dibujados por el juego.** *(22 nov 2026.)* El mapa de la SENER de
   2018 trae en tablas cada ducto con su origen, su destino, su longitud y su capacidad, pero no su
   trazo. El juego los une por las terminales y los pueblos de en medio y los marca como aproximados.

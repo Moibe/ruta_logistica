@@ -70,7 +70,8 @@ saltar al siguiente libre.
 - Capas: estados (con hover y clic para acercar), frontera terrestre punteada, costa como
   línea de luz, vías férreas (primarias más intensas y gruesas que secundarias; con
   durmientes a partir de 4×; estaciones sobre la vía a partir de 3.5×), puertos (rombo con halo; los cuatro principales más grandes), ciudades (anillo + punto
-  para capitales), polos (hexágono punteado). Cada capa se apaga desde la barra **Capas**
+  para capitales), polos (hexágono punteado). Todas empiezan apagadas: el tablero abre con el país
+  solo (costa y frontera) y cada capa se enciende y se apaga desde la barra **Capas**
   (`ui/Capas.svelte`), a todo lo largo del borde de abajo, en tres
   grupos: movimiento (trenes y barcos, solo en el juego), territorio, y energía y petróleo. La barra
   dice lo más que cabe: grupos y nombres, solo nombres, grupos e íconos, o solo íconos (el nombre

@@ -34,22 +34,23 @@ export type Capa =
 class Tablero {
   /**
    * Which layers are on. Trains and ships are layers too: off, they leave the
-   * map and the roster. The fleet starts on: it's the game's opening.
+   * map and the roster. All start off (the user's choice): the board opens on
+   * the bare country and the player turns on what they want to see.
    */
   capas = $state<Record<Capa, boolean>>({
-    trenes: true,
-    barcos: true,
-    estados: true,
-    vias: true,
-    puertos: true,
-    aeropuertos: true,
-    ciudades: true,
-    polos: true,
-    industrias: true,
-    mineria: true,
+    trenes: false,
+    barcos: false,
+    estados: false,
+    vias: false,
+    puertos: false,
+    aeropuertos: false,
+    ciudades: false,
+    polos: false,
+    industrias: false,
+    mineria: false,
     energia: false,
-    refinerias: true,
-    plataformas: true,
+    refinerias: false,
+    plataformas: false,
     ductos: false,
     combustibles: false,
   });
