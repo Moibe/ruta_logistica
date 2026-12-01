@@ -316,7 +316,7 @@
    */
   const PANEL_IZQ = 290;
   const PANELES_DESDE = 900;
-  /** The board's figures under the Erario bar show from this width (the `.stats` media query). */
+  /** The board's figures above the layers bar show from this width (the `.stats` media query). */
   const CIFRAS_DESDE = 1100;
   /** A train is never drawn shorter than this, or it would be a dot at country scale. */
   const TREN_MIN_PX = 18;
@@ -508,6 +508,8 @@
 
   let host = $state.raw<HTMLDivElement>();
   let canvas = $state.raw<HTMLCanvasElement>();
+  /** The board's figures, measured when painting so labels keep clear of them. */
+  let statsEl = $state.raw<HTMLDivElement>();
   let transform = $state.raw<ZoomTransform>(zoomIdentity);
   let hovered = $state.raw<Target | null>(null);
   let pointer = $state({ x: 0, y: 0 });
@@ -588,7 +590,7 @@
   function rectMapa() {
     return {
       x0: (width >= PANELES_DESDE ? 280 : 0) + 16,
-      y0: (width >= CIFRAS_DESDE ? 112 : 76) + 16,
+      y0: 76 + 16,
       x1: width - 16,
       y1: height - 54 - 16,
     };
@@ -693,11 +695,12 @@
     if (!width || !height) return;
     projection = makeProjection();
     proyeccionLista++;
-    // Room for the Erario bar on top (and the board's figures under it, which
-    // sit over Tijuana when they show), the layers bar below, and the clock and
-    // rosters on the left when they're showing.
+    // Room for the Erario bar on top, the layers bar below, and the clock and
+    // rosters on the left when they're showing. The board's figures sit above
+    // the layers bar, right of the rosters: over the Pacific, which the frame
+    // leaves open in that corner, so they take nothing from it.
     const izq = width >= PANELES_DESDE ? PANEL_IZQ : 28;
-    const arriba = width >= CIFRAS_DESDE ? 134 : 88;
+    const arriba = 88;
     projection.fitExtent(
       [
         [izq, arriba],
@@ -1554,12 +1557,14 @@
       ctx.restore();
     }
 
-    // The panels over the board go first: the left column (clock and rosters), the bars along the
-    // top (Erario, the board's figures) and the layers bar along the bottom. A label under them
+    // The panels over the board go first: the left column (clock and rosters), the Erario bar along
+    // the top, the layers bar along the bottom and the board's figures above it. A label under them
     // would be hidden, so a site at the edge gets its name on another side (Tijuana's to the right).
     const taken: Box[] = [];
     if (width >= PANELES_DESDE) taken.push([0, 0, 280, height]);
-    taken.push([0, 0, width, width >= CIFRAS_DESDE ? 112 : 76], [0, height - 54, width, height]);
+    taken.push([0, 0, width, 76], [0, height - 54, width, height]);
+    const cifras = statsEl?.getBoundingClientRect();
+    if (cifras && cifras.width > 0) taken.push([cifras.left - 4, cifras.top - 4, cifras.right + 4, cifras.bottom]);
     const labels: Label[] = [];
 
     if (layers.ciudades) {
@@ -4029,7 +4034,7 @@
   </div>
 {/if}
 
-<div class="stats panel">
+<div class="stats panel" bind:this={statsEl}>
   <span class="label">México</span>
   {#if status === 'cargando'}
     <span class="mono dim">cargando geografía…</span>
@@ -4179,17 +4184,19 @@
     color: #bfeaff;
   }
 
-  /* Just under the Erario bar, flush with its left edge (the user's choice). The bottom edge stays free. */
+  /* Right above the layers bar, just right of the left column, over the Pacific (the user's choice;
+     it was under the Erario bar, on top of Tijuana). The legends go above it. */
   .stats {
     position: fixed;
-    top: calc(1rem + var(--libro) + 0.5rem);
+    bottom: calc(1rem + var(--vistas-alto) + 0.5rem);
     left: calc(1rem + 260px + 0.5rem);
+    height: var(--cifras-alto);
     white-space: nowrap;
     z-index: 30;
     display: flex;
     align-items: center;
     gap: 0.9rem;
-    padding: 0.55rem 0.85rem;
+    padding: 0 0.85rem;
     font-size: 0.74rem;
     color: var(--muted);
   }
@@ -4234,11 +4241,11 @@
 
   /* Bottom left, just right of the left column (clock, layers, fleet), over
      the Pacific: on the right it would cover the peninsula, the region that
-     runs short first. */
+     runs short first. Above the board's figures, which sit on the layers bar. */
   .vias {
     position: fixed;
-    left: calc(1rem + 260px + 0.75rem);
-    bottom: 4.4rem;
+    left: calc(1rem + 260px + 0.5rem);
+    bottom: calc(1rem + var(--vistas-alto) + 0.5rem + var(--cifras-alto) + 0.5rem);
     z-index: 30;
     width: 13.5rem;
     padding: 0.55rem 0.65rem 0.6rem;
@@ -4404,9 +4411,14 @@
     }
   }
 
+  /* Without the figures, the legends sit right on the layers bar. */
   @media (max-width: 1100px) {
     .stats {
       display: none;
+    }
+
+    .vias {
+      bottom: calc(1rem + var(--vistas-alto) + 0.5rem);
     }
   }
 

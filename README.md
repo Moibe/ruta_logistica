@@ -89,10 +89,9 @@ saltar al siguiente libre.
   arma en el servidor), y también el orden de la columna: cada panel se arrastra por su cabecera
   (no por su lista) y se suelta encima de otro; una línea marca dónde caerá
   (`state/columna.svelte.ts`, `orden` en `localStorage`; un panel nuevo se suma al final). Las cifras del tablero (puertos, ciudades, polos, km de vía, trenes y
-  barcos) van bajo la barra del Erario, a ras de su borde izquierdo; como ahí cae Tijuana, el
-  mapa empieza 134 px abajo en vez de 88 cuando se ven (desde 1,100 px). Las
-  leyendas quedan abajo, a la derecha de esa columna, sobre el Pacífico, encima de la barra de
-  capas. La pastilla de vistas (`ui/ViewNav.svelte`, el ojo bajo la
+  barcos) van justo encima de la barra de capas, a la derecha de esa columna, sobre el Pacífico
+  (desde 1,100 px; su alto es `--cifras-alto`); el mapa ya no les deja lugar arriba y empieza a
+  88 px. Las leyendas quedan encima de ellas, en la misma esquina. La pastilla de vistas (`ui/ViewNav.svelte`, el ojo bajo la
   greca y una flecha, un cuadrado como el librito) va arriba a la derecha, junto al librito, y
   abre su lista hacia abajo; el nombre de la vista actual es su `title`. A su izquierda, el zoom
   y *Reencuadrar*, del alto del librito y de ancho `--herramientas`, donde termina la barra del

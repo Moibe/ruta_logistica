@@ -23,6 +23,8 @@
   --herramientas: 9.5rem;
   /* The height of the layers bar (Capas) along the whole bottom edge. */
   --vistas-alto: 2.35rem;
+  /* The height of the board's figures (MexicoMap's .stats), right above the layers bar. */
+  --cifras-alto: 2.1rem;
   --line: rgba(126, 190, 255, 0.14);
   --glass: rgba(10, 24, 42, 0.62);
   --glass-strong: rgba(8, 20, 36, 0.86);
