@@ -203,6 +203,12 @@
     return `M${l},0L${l - B},${-m}L${-l},${-m}L${-l},${m}L${l - B},${m}Z`;
   };
   const grados = (r: number) => (-r * 180) / Math.PI;
+  /** Where a ship's name goes: just above its hull as it lies (metres up from its centre). */
+  const sobreCasco = (tipo: TipoBuque, rumbo: number, mpp: number) => {
+    const L = Math.max(BUQUES[tipo].largo, 16 * mpp);
+    const B = Math.max(BUQUES[tipo].manga, 5 * mpp);
+    return (Math.abs(Math.sin(rumbo)) * L + Math.abs(Math.cos(rumbo)) * B) / 2 + 5 * mpp;
+  };
 
   /** The port's ships now: the real traffic, and the player's own at their berth (or at anchor). */
   const buques = $derived.by(() => {
@@ -227,7 +233,7 @@
     return { vistos, propios, cerrado: horasCerrado(geo.id, e, h) > 0 };
   });
 
-  function tipBuque(b: { tipo: TipoBuque; fase: string; zarpa: number; atraca: number }) {
+  function tipBuque(b: { nombre: string; tipo: TipoBuque; fase: string; zarpa: number; atraca: number }) {
     const h = sim.horas;
     const horas = (n: number) => `${Math.max(1, Math.round(n))} h`;
     const linea =
@@ -242,7 +248,7 @@
             : b.fase === 'atracado'
             ? `En el muelle · zarpa en ${horas(b.zarpa - h)}`
             : 'Saliendo del puerto';
-    return ver(BUQUES[b.tipo].nombre, linea, 'El tráfico del puerto: su comercio real (SEMAR) entre lo que lleva cada barco');
+    return ver(b.nombre, `${BUQUES[b.tipo].nombre} · ${linea}`, 'El tráfico del puerto: su comercio real (SEMAR) entre lo que lleva cada barco');
   }
 </script>
 
@@ -407,6 +413,9 @@
         onpointerenter={tipBuque(b)}
         onpointerleave={salir}
       />
+      {#if cerca}
+        <text x={b.punto[0]} y={-b.punto[1] - sobreCasco(b.tipo, b.rumbo, fs)} font-size={9 * fs} text-anchor="middle" class="rotulo barco">{b.nombre}</text>
+      {/if}
     {/each}
     {#each buques.propios as b (b.id)}
       <path
@@ -419,7 +428,7 @@
         onpointerleave={salir}
       />
       {#if cerca}
-        <text x={b.punto[0]} y={-b.punto[1] - 30} font-size={10 * fs} text-anchor="middle" class="rotulo">{b.nombre}</text>
+        <text x={b.punto[0]} y={-b.punto[1] - sobreCasco(b.tipo, b.rumbo, fs)} font-size={10 * fs} text-anchor="middle" class="rotulo">{b.nombre}</text>
       {/if}
     {/each}
 

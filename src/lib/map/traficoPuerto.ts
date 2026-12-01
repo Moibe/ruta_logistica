@@ -412,6 +412,7 @@ export function escalasAño(id: string, e: EstadoPuerto | undefined, horas: numb
 export type Visita = {
   id: string;
   tipo: TipoBuque;
+  nombre: string;
   /** Game hours: it reaches the anchorage, it starts in, it moors, it casts off, it's out. */
   llega: number;
   entra: number;
@@ -422,12 +423,56 @@ export type Visita = {
   fondeo: number;
 };
 
-export type BuqueVisto = { id: string; tipo: TipoBuque; punto: Pt; rumbo: number; fase: 'fondeado' | 'entrando' | 'atracado' | 'saliendo' | 'monoboya'; zarpa: number; atraca: number };
+export type BuqueVisto = { id: string; nombre: string; tipo: TipoBuque; punto: Pt; rumbo: number; fase: 'fondeado' | 'entrando' | 'atracado' | 'saliendo' | 'monoboya'; zarpa: number; atraca: number };
 
 /** Where crude is loaded offshore, at single-point moorings: the big tankers never come in. */
 const MONOBOYA = new Set(['dos-bocas', 'salina-cruz']);
 
 const DIA = 24;
+
+/**
+ * Ships' names, made up in the style of each kind (no shipping line's): two
+ * words, and now and then a numeral; the supply vessels, Gulf coast places, as
+ * Mexican offshore boats are often named.
+ */
+const NOMBRES: Record<TipoBuque, string[][]> = {
+  contenedores: [
+    ['Pacific', 'Atlantic', 'Ocean', 'Northern', 'Southern', 'Golden', 'Silver', 'Blue', 'Grand', 'Eastern', 'Coral', 'Jade', 'Polar', 'Royal', 'Bright'],
+    ['Horizon', 'Pearl', 'Voyager', 'Harmony', 'Express', 'Trader', 'Navigator', 'Fortune', 'Glory', 'Promise', 'Unity', 'Venture', 'Dawn', 'Crown', 'Meridian'],
+  ],
+  granel: [
+    ['Cape', 'Iron', 'Stone', 'Sea', 'Great', 'Delta', 'Coastal', 'Baltic', 'Andes', 'Sierra', 'Pampa', 'Granite'],
+    ['Pioneer', 'Duke', 'Ranger', 'Endeavour', 'Titan', 'Mariner', 'Breeze', 'Hope', 'Victory', 'Falcon', 'Eagle', 'Harvest'],
+  ],
+  general: [
+    ['Global', 'Trans', 'Island', 'Caribbean', 'Gulf', 'Tropic', 'Aurora', 'Cobalt', 'Atlas', 'Nova'],
+    ['Link', 'Star', 'Wave', 'Bridge', 'Liberty', 'Quest', 'Arrow', 'Carrier', 'Runner', 'Way'],
+  ],
+  tanque: [
+    ['Aegean', 'Ionian', 'Nordic', 'Caribe', 'Sunrise', 'Clipper', 'Laguna', 'Orion', 'Mistral', 'Sirocco'],
+    ['Spirit', 'Prospect', 'Leader', 'Pride', 'Grace', 'Energy', 'Wind', 'Current', 'Tide', 'Swift'],
+  ],
+  petrolero: [
+    ['Olympic', 'Universal', 'Crystal', 'Majestic', 'Imperial', 'Atlantic', 'Meridian', 'Boreal'],
+    ['Legend', 'Monarch', 'Sovereign', 'Emperor', 'Destiny', 'Colossus', 'Fortitude', 'Valor'],
+  ],
+  abastecedor: [
+    ['Isla Aguada', 'Isla Arena', 'Cabo Catoche', 'Punta Xen', 'Sabancuy', 'Champotón', 'Chiltepec', 'Frontera', 'Punta Allen', 'Celestún', 'Laguna Azul', 'Chenkán', 'Tupilco', 'Sánchez Magallanes'],
+  ],
+  crucero: [
+    ['Pacific', 'Ocean', 'Coral', 'Azure', 'Golden', 'Silver', 'Grand', 'Southern'],
+    ['Serenade', 'Splendor', 'Jewel', 'Odyssey', 'Melody', 'Sonata', 'Paradise', 'Reverie'],
+  ],
+};
+const NUMERALES = ['II', 'III', 'IV', 'V', 'VII', 'IX'];
+
+/** A visit's ship's name, the same every time for the same visit. */
+export function nombreBuque(tipo: TipoBuque, id: string): string {
+  const r = aleatorio(semillaDe(`nombre:${id}`));
+  const partes = NOMBRES[tipo].map((l) => l[Math.floor(r() * l.length)]);
+  const n = r();
+  return n < 0.3 ? `${partes.join(' ')} ${NUMERALES[Math.floor(r() * NUMERALES.length)]}` : partes.join(' ');
+}
 
 /** A small deterministic generator: the same port and day always bring the same ships. */
 function aleatorio(semilla: number) {
@@ -514,7 +559,8 @@ export class TraficoPuerto {
         // Out at the buoy: it loads there, and waits out the weather there.
         let zarpa = l.t + BUQUES.petrolero.horas;
         for (let k = 0; k < 5 && cerrado(zarpa) > 0; k++) zarpa += cerrado(zarpa);
-        this.visitas.push({ id: `${this.id}-${d}-${l.tipo}-${l.n}`, tipo: l.tipo, llega: l.t, entra: l.t, atraca: l.t, zarpa, sale: zarpa, atraque: -1, fondeo: Math.floor(azar() * 1e6) });
+        const vid = `${this.id}-${d}-${l.tipo}-${l.n}`;
+        this.visitas.push({ id: vid, nombre: nombreBuque(l.tipo, vid), tipo: l.tipo, llega: l.t, entra: l.t, atraca: l.t, zarpa, sale: zarpa, atraque: -1, fondeo: Math.floor(azar() * 1e6) });
         continue;
       }
       // The best berth free when it arrives (they're in order), else the one that frees first.
@@ -531,14 +577,15 @@ export class TraficoPuerto {
       for (let k = 0; k < 5 && cerrado(zarpa) > 0; k++) zarpa += cerrado(zarpa);
       const sale = zarpa + viaje;
       this.#libre[b] = zarpa + AMARRE;
-      this.visitas.push({ id: `${this.id}-${d}-${l.tipo}-${l.n}`, tipo: l.tipo, llega: l.t, entra, atraca, zarpa, sale, atraque: b, fondeo: Math.floor(azar() * 1e6) });
+      const vid = `${this.id}-${d}-${l.tipo}-${l.n}`;
+      this.visitas.push({ id: vid, nombre: nombreBuque(l.tipo, vid), tipo: l.tipo, llega: l.t, entra, atraca, zarpa, sale, atraque: b, fondeo: Math.floor(azar() * 1e6) });
     }
     this.#hasta = t0 + DIA;
   }
 
   /** Where a ship is at game hour `h`: at anchor, on its way in, at its berth, or on its way out. */
   #donde(v: Visita, h: number): BuqueVisto | null {
-    const base = { id: v.id, tipo: v.tipo, zarpa: v.zarpa, atraca: v.atraca };
+    const base = { id: v.id, nombre: v.nombre, tipo: v.tipo, zarpa: v.zarpa, atraca: v.atraca };
     if (v.atraque < 0) {
       // The buoys: the anchorage's farthest points.
       const f = this.rada.fondeo;
