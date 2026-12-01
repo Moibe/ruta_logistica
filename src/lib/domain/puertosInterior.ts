@@ -262,7 +262,25 @@ export function agregadoAhora(puerto: string, e: EstadoPuerto | undefined, ahora
  * tonnes, shared between exports and imports as the port's own trade of that
  * kind is (half and half where it has none), and its rail cargo with it.
  */
-export function comercioCon(clave: string, e: EstadoPuerto | undefined, ahora: number): ComercioPuerto | null {
+export function comercioCon(clave: string, e: EstadoPuerto | undefined, ahora: number, cesion?: Partial<Record<TipoCarga, number>>): ComercioPuerto | null {
+  const c = obrasEn(clave, e, ahora);
+  return c && cesion ? conCesiones(c, cesion) : c;
+}
+
+/** The port's trade with what its stopped terminals take away (`factoresCesion`): each kind times what's left of it. */
+function conCesiones(c: ComercioPuerto, f: Partial<Record<TipoCarga, number>>): ComercioPuerto {
+  if (TIPOS_CARGA.every((t) => (f[t] ?? 1) === 1)) return c;
+  const exp = { ...c.exp };
+  const imp = { ...c.imp };
+  for (const t of TIPOS_CARGA) {
+    exp[t] *= f[t] ?? 1;
+    imp[t] *= f[t] ?? 1;
+  }
+  const k = f[c.deTren] ?? 1;
+  return { ...c, exp, imp, trenExp: c.trenExp * k, trenImp: c.trenImp * k };
+}
+
+function obrasEn(clave: string, e: EstadoPuerto | undefined, ahora: number): ComercioPuerto | null {
   const c = comercioDe(clave);
   if (!c || !e) return c;
   const mas = agregadoAhora(clave.slice('puerto:'.length), e, ahora);
@@ -392,10 +410,11 @@ export const INGRESO_POR_TONELADA = (() => {
  * income (its real income, plus what its works' added tonnes bring at the
  * country's average per tonne), and its contracts.
  */
-export function aportePuerto(puerto: string, e: EstadoPuerto | undefined, horas: number): { ingresos: number; contratos: number } {
+export function aportePuerto(puerto: string, e: EstadoPuerto | undefined, horas: number, ajuste = 0): { ingresos: number; contratos: number } {
   const mas = agregadoAhora(puerto, e, horas);
   const añadido = TIPOS_CARGA.reduce((s, t) => s + mas[t], 0) * INGRESO_POR_TONELADA + crucerosExtra(puerto, e, horas);
-  const ingresos = (ingresoPuerto(puerto, horas) + añadido) * D.reglas.parteInversion;
+  // `ajuste`: what its terminals' contracts change (`ajusteCesiones`).
+  const ingresos = Math.max(0, ingresoPuerto(puerto, horas) + añadido + ajuste) * D.reglas.parteInversion;
   const contratos = (puertoInterior(puerto)?.obras ?? []).reduce((s, o) => s + pagoContrato(o, e?.[o.id], horas), 0);
   return { ingresos, contratos };
 }
@@ -493,10 +512,10 @@ export function beneficiosObra(puerto: string, o: ObraPuerto): Beneficio[] {
 }
 
 /** What reaches the ports' till in a month, millions of pesos. */
-export function cajaPuertosMes(puertos: ReadonlyMap<string, EstadoPuerto>, horas: number): number {
+export function cajaPuertosMes(puertos: ReadonlyMap<string, EstadoPuerto>, horas: number, ajuste: (id: string) => number = () => 0): number {
   let total = 0;
   for (const id of PUERTOS_INTERIOR) {
-    const a = aportePuerto(id, puertos.get(id), horas);
+    const a = aportePuerto(id, puertos.get(id), horas, ajuste(id));
     total += a.ingresos + a.contratos;
   }
   return total / 12;

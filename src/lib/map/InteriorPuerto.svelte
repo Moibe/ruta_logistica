@@ -208,7 +208,7 @@
   const buques = $derived.by(() => {
     const h = sim.horas;
     const e = sim.puertos.get(geo.id);
-    const vistos = trafico ? trafico.ver(h, e) : [];
+    const vistos = trafico ? trafico.ver(h, e, sim.factoresCesion(geo.id)) : [];
     const propios: { id: string; nombre: string; color: string; tipo: TipoBuque; punto: Pt; rumbo: number; fondeado: boolean }[] = [];
     if (trafico && sim.modo === 'juego') {
       const ocupados = new Set(vistos.filter((v) => v.fase === 'atracado').map((v) => `${v.punto[0]},${v.punto[1]}`));

@@ -1,0 +1,186 @@
+{
+  "corte": "2026-12-01",
+  "nota": "Los contratos de cesión parcial de derechos de las terminales que ya operaban al empezar la partida (diciembre de 2018), con la fecha en que vencía cada uno entonces. Un contrato que la realidad prorrogó entre 2019 y 2021 empieza sin prorrogar: la decisión es del jugador; en Realidad pasa lo que pasó (`real`). Los contratos firmados después de 2018 no están: esas terminales son obras del jugador. Mantenido a mano.",
+  "fuentes": {
+    "pmdp-veracruz": { "fuente": "ASIPONA Veracruz, Programa Maestro de Desarrollo Portuario 2022–2027 (sello del 4 de marzo de 2025, págs. 9–10): cesionarios, objeto, registro, vigencia y superficie", "url": "https://www.puertodeveracruz.com.mx/wp-content/uploads/2026/11/PMDP%202022-2027%20Aut_27%20oct%202026.pdf" },
+    "pmdp-lazaro": { "fuente": "API Lázaro Cárdenas, Programa Maestro de Desarrollo Portuario 2015–2020 (págs. 6–7), copia del Archivo de Internet: cesionarios, registro, vigencia y superficie", "url": "http://web.archive.org/web/20160508213241/http://www.puertolazarocardenas.com.mx/Docs%20pdf/marcolegal/pmdp%202015_2020.pdf" },
+    "pmdp-altamira": { "fuente": "ASIPONA Altamira, Programa Maestro de Desarrollo Portuario 2026–2031 (págs. 34–37): cesionarios, registro y vencimiento", "url": "https://puertoaltamira.com.mx/upl/sec/PMDP_2026-2031_v.f.pdf" },
+    "asf-altamira-2021": { "fuente": "ASF, auditoría 2021-0001 a la ASIPONA Altamira (págs. 8–10): 24 cesionarios pagaron 699.4 mdp en 2021, 52.8 % de sus ingresos, y lo que pagó cada uno de los ocho revisados", "url": "https://www.asf.gob.mx/Trans/Informes/IR2021c/Documentos/Auditorias/2021_0001_a.pdf" },
+    "pmdp-tampico": { "fuente": "ASIPONA Tampico, Programa Maestro de Desarrollo Portuario (págs. 11–12) y lista de cesionarios vigentes a julio de 2026", "url": "https://puertodetampico.com.mx/wp-content/uploads/2025/05/Cesionarios_Vigentes_Julio_2026.pdf" },
+    "sipot-tuxpan": { "fuente": "ASIPONA Tuxpan, contratos de cesión y sus convenios en versión pública (SIPOT; las cuotas vienen testadas)", "url": "https://sipot.puertotuxpan.com.mx/GC/2024/CESIONARIOS/" },
+    "pmdp-progreso": { "fuente": "ASIPONA Progreso, Programa Maestro de Desarrollo Portuario 2020–2025 (tabla 4, pág. 13): cesionarios y vigencias", "url": "https://www.puertosyucatan.com/qs/files/2025/PMDP%202020-2025%20AUTORIZADO%20SEP%2025%20web.pdf" },
+    "dof-concesion-ensenada": { "fuente": "DOF, prórroga de la concesión de la ASIPONA Ensenada hasta el 1 de julio de 2094 (firmada el 3 de agosto de 2026)", "url": "https://sidof.segob.gob.mx/notas/docFuente/5797803" },
+    "dof-concesion-manzanillo": { "fuente": "DOF, 1 de octubre de 2026: prórroga de la concesión de la ASIPONA Manzanillo del 2 de febrero de 2044 al 1 de febrero de 2094 (firmada el 14 de septiembre de 2026)", "url": "https://sidof.segob.gob.mx/notas/docFuente/5800044" },
+    "dof-concesion-lazaro": { "fuente": "DOF, 27 de enero de 2026, índice (pág. 60): prórroga de la concesión de la ASIPONA Lázaro Cárdenas (el plazo no se leyó)", "url": "https://www.diputados.gob.mx/LeyesBiblio/dof/2026/ene/DOF_27ene26.pdf" },
+    "cp-cesiones": { "fuente": "SHCP, Cuenta Pública 2024, notas a los estados financieros de cada ASIPONA: lo que cobraron por cesiones (Manzanillo 1,876.7 de 3,331.6 mdp; Lázaro Cárdenas 1,578.8 de 2,289.7; Veracruz 1,607.6 de 3,011.4; Tampico 219.9 de 422.2)", "url": "https://www.cuentapublica.hacienda.gob.mx/es/CP/TomoVII-2024" }
+  },
+  "reglas": {
+    "avisoMeses": 18,
+    "avisoDato": "El aviso llega 18 meses antes de que venza: lo que tarda un concurso (15 meses, Lázaro Cárdenas 2011–2012) y un margen.",
+    "plazoConcurso": 20,
+    "plazoConcursoDato": "Un contrato nuevo por concurso dura 20 años, como los de las terminales que se licitaron desde 2023 (Puerto Chiapas, Salina Cruz: 20 años más 20).",
+    "plazoDato": "Una prórroga dura lo que duró el contrato (Ley de Puertos), y nunca pasa de lo que le queda a la concesión del puerto.",
+    "pierde": 0.5,
+    "transicionMeses": 6,
+    "transicionCapacidad": 0.5,
+    "transicionDato": "Si el concurso lo gana otro operador, la terminal trabaja a la mitad seis meses mientras cambia de manos. La probabilidad (la mitad de las veces) y la transición son estimación del juego.",
+    "parteDefecto": 0.55,
+    "parteDefectoDato": "Donde no se publicó cuánto cobra el puerto por sus cesiones, el juego usa 55 %: el promedio de Veracruz, Manzanillo, Lázaro Cárdenas, Altamira, Tampico y Progreso (de 47 a 69 %). Estimación del juego.",
+    "concesionProrroga": 50,
+    "concesionDato": "Las administraciones portuarias recibieron su concesión en 1994 a 50 años: por eso casi ningún contrato podía pasar de 2044. En 2026 la SEMAR prorrogó 50 años las de Ensenada y Manzanillo, y publicó la de Lázaro Cárdenas."
+  },
+  "puertos": {
+    "veracruz": {
+      "parte": { "v": 0.534, "dato": "En 2024 las cesiones dieron 1,607.6 de los 3,011.4 mdp de la ASIPONA (Cuenta Pública).", "fuentes": ["cp-cesiones"] },
+      "completa": true,
+      "concesion": null,
+      "concesionDato": "Su concesión ya pasa de 2044: tiene contratos vigentes hasta 2046 (PMDP). El juego no le pone tope.",
+      "contratos": [
+        { "id": "icave", "cesionario": "ICAVE (Hutchison)", "objeto": "Terminal de contenedores", "tipo": "contenedores", "registro": "APIVER01-006/95", "vence": "2039-06-25", "plazo": 20, "ha": 41.41, "fuentes": ["pmdp-veracruz", "asf-veracruz-2014"] },
+        { "id": "tmv", "cesionario": "Terminal Marítima de Veracruz", "objeto": "Granel agrícola", "tipo": "granel", "registro": "APIVER01-005/95", "vence": "2044-05-03", "plazo": 20, "ha": 1.13, "fuentes": ["pmdp-veracruz"] },
+        { "id": "ric", "cesionario": "Reparación Integral de Contenedores", "objeto": "Usos múltiples", "tipo": "general", "registro": "APIVER01-009/95", "vence": "2039-08-05", "plazo": 29, "ha": 1.82, "fuentes": ["pmdp-veracruz"] },
+        { "id": "cargill", "cesionario": "Cargill de México", "objeto": "Granel agrícola", "tipo": "granel", "registro": "APIVER01-011/95", "vence": "2031-10-15", "plazo": 20, "ha": 3.72, "fuentes": ["pmdp-veracruz"] },
+        { "id": "tce", "cesionario": "Terminales de Cargas Especializadas", "objeto": "Granel agrícola", "tipo": "granel", "registro": "APIVER01-013/96", "vence": "2036-01-30", "plazo": 20, "ha": 4.0, "fuentes": ["pmdp-veracruz"] },
+        { "id": "ssa-autos", "cesionario": "SSA México", "objeto": "Autos", "tipo": "general", "registro": "APIVER01-014/96 y 020/98", "vence": "2037-05-28", "plazo": 20, "ha": 8.64, "fuentes": ["pmdp-veracruz"] },
+        { "id": "cice", "cesionario": "Corporación Integral de Comercio Exterior", "objeto": "Usos múltiples", "tipo": "general", "registro": "APIVER01-018/98", "vence": "2038-01-02", "plazo": 20, "ha": 11.4, "fuentes": ["pmdp-veracruz"] },
+        { "id": "ssa-tum", "cesionario": "SSA México", "objeto": "Usos múltiples", "tipo": "general", "registro": "APIVER01-019/98", "vence": "2021-01-01", "plazo": 24, "ha": 10.89, "real": { "fecha": "2021-01-02", "hasta": "2044-12-31", "dato": "Prorrogado: su vigencia actual corre del 2 de enero de 2021 al 31 de diciembre de 2044 (019/98.M6.P1)." }, "fuentes": ["pmdp-veracruz"] },
+        { "id": "cif", "cesionario": "CIF Almacenajes", "objeto": "Contenedores y carga general", "tipo": "general", "registro": "APIVER01-021/99", "vence": "2046-10-16", "plazo": 30, "ha": 1.42, "fuentes": ["pmdp-veracruz"] },
+        { "id": "colmex", "cesionario": "Almacenadora Colmex", "objeto": "Usos múltiples", "tipo": "general", "registro": "APIVER01-023/99", "vence": "2019-07-18", "plazo": 20, "ha": 3.74, "real": { "fecha": "2019-07-19", "hasta": "2039-07-18", "dato": "Prorrogado: su vigencia actual corre del 19 de julio de 2019 al 18 de julio de 2039 (023/99.M3.P1)." }, "fuentes": ["pmdp-veracruz"] },
+        { "id": "pemex", "del": "pemex", "cesionario": "Pemex Logística", "objeto": "Terminal de petróleo y derivados", "tipo": "petroleo", "registro": "APIVER01-024/99", "vence": "2019-10-07", "plazo": 20, "ha": 11.95, "real": { "fecha": "2019-10-08", "hasta": "2039-10-07", "dato": "Prorrogado 20 años, como los de Pemex en Lázaro Cárdenas, Tuxpan, Tampico y Progreso (024/99.M3.P1)." }, "fuentes": ["pmdp-veracruz"] },
+        { "id": "cpv", "cesionario": "Corporación Portuaria de Veracruz", "objeto": "Usos múltiples", "tipo": "general", "registro": "APIVER01-025/99", "vence": "2038-01-09", "plazo": 20, "ha": 4.99, "fuentes": ["pmdp-veracruz"] },
+        { "id": "smave", "cesionario": "Servicios Maniobras y Almacenamientos de Veracruz", "objeto": "Contenedores y acero", "tipo": "general", "registro": "APIVER01-030/05", "vence": "2021-09-19", "plazo": 15, "ha": 2.79, "real": { "fecha": "2021-09-20", "hasta": "2036-09-19", "dato": "Prorrogado: su vigencia actual corre del 20 de septiembre de 2021 al 19 de septiembre de 2036 (030/05.M3.P1)." }, "fuentes": ["pmdp-veracruz"] },
+        { "id": "sepsa", "cesionario": "Servicios Especiales Portuarios", "objeto": "Granel mineral", "tipo": "granel", "registro": "APIVER01-031/05", "vence": "2020-06-23", "plazo": 15, "ha": 5.67, "real": { "fecha": "2020-06-24", "hasta": "2035-06-23", "dato": "Prorrogado: su vigencia actual corre del 24 de junio de 2020 al 23 de junio de 2035 (031/05.M4.P1)." }, "fuentes": ["pmdp-veracruz"] },
+        { "id": "excellence", "cesionario": "Excellence Sea & Land", "objeto": "Fluidos", "tipo": "fluidos", "registro": "APIVER01-036/11", "vence": "2020-01-18", "plazo": 20, "ha": 3.13, "real": { "fecha": "2020-01-19", "hasta": "2040-01-18", "dato": "Prorrogado: su vigencia actual corre del 19 de enero de 2020 al 18 de enero de 2040 (036/11.M2.P1)." }, "fuentes": ["pmdp-veracruz"] },
+        { "id": "vopak", "cesionario": "Vopak México", "objeto": "Fluidos y químicos", "tipo": "fluidos", "registro": "APIVER01-037/16", "vence": "2031-11-15", "plazo": 15, "ha": 6.86, "fuentes": ["pmdp-veracruz"] },
+        { "id": "esj", "cesionario": "ESJ Renovable III (IEnova)", "objeto": "Petrolíferos", "tipo": "fluidos", "registro": "APIVER01-038/17", "vence": "2038-06-10", "plazo": 20, "ha": 14.79, "fuentes": ["pmdp-veracruz"] },
+        { "id": "petra", "cesionario": "Puertos Especializados Transnacionales Petra", "objeto": "Granel agrícola, Bahía Norte", "tipo": "granel", "registro": "APIVER01-039/17", "vence": "2038-11-21", "plazo": 20, "ha": 10.27, "fuentes": ["pmdp-veracruz"] },
+        { "id": "opever", "cesionario": "OPEVER", "objeto": "Granel mineral, Bahía Norte", "tipo": "granel", "registro": "APIVER01-040/17", "vence": "2038-11-28", "plazo": 20, "ha": 10.15, "fuentes": ["pmdp-veracruz"] }
+      ]
+    },
+    "lazaro-cardenas": {
+      "parte": { "v": 0.69, "dato": "En 2024 las cesiones dieron 1,578.8 de los 2,289.7 mdp de la ASIPONA (Cuenta Pública).", "fuentes": ["cp-cesiones"] },
+      "total": 21,
+      "concesion": { "vence": "2044-12-31", "aprox": true, "real": { "fecha": "2026-01-27", "hasta": "2094-12-31", "aprox": true, "dato": "El DOF del 27 de enero de 2026 publicó la prórroga de su concesión; el plazo no se leyó: el juego le da 50 años." }, "fuentes": ["dof-concesion-lazaro"] },
+      "contratos": [
+        { "id": "pibsa", "cesionario": "Promotora Inmobiliaria del Balsas", "objeto": "Terminal de usos múltiples II", "tipo": "general", "registro": "APILAC01-001/95", "vence": "2027-02-11", "plazo": 15, "ha": 3.2, "fuentes": ["pmdp-lazaro"] },
+        { "id": "arcelor", "cesionario": "ArcelorMittal Portuarios", "objeto": "Terminal de usos múltiples I (mineral y acero)", "tipo": "granel", "registro": "APILAC01-002/95", "vence": "2025-08-25", "plazo": 15, "ha": 4.0, "fuentes": ["pmdp-lazaro"] },
+        { "id": "fertinal", "cesionario": "Grupo Fertinal", "objeto": "Fertilizantes", "tipo": "granel", "registro": "APILAC01-004/96", "vence": "2023-10-14", "plazo": 20, "ha": 3.38, "fuentes": ["pmdp-lazaro"] },
+        { "id": "cfe", "del": "cfe", "cesionario": "CFE", "objeto": "Carbón y cenizas (central de Petacalco)", "tipo": "granel", "registro": "APILAC01-005/97", "vence": "2030-04-08", "plazo": 33, "ha": 115.47, "fuentes": ["pmdp-lazaro"] },
+        { "id": "ipg", "cesionario": "Infraestructura Portuaria del Golfo", "objeto": "Granel agrícola", "tipo": "granel", "registro": "APILAC01-007/99", "vence": "2035-01-01", "plazo": 20, "ha": 12.72, "fuentes": ["pmdp-lazaro"] },
+        { "id": "pemex", "del": "pemex", "cesionario": "Pemex Logística", "objeto": "Terminal de petróleo y derivados", "tipo": "petroleo", "registro": "APILAC01-010/99", "vence": "2019-10-08", "plazo": 20, "ha": 7.98, "pago": { "mdp": 43.4, "año": 2021 }, "real": { "fecha": "2019-10-08", "hasta": "2039-10-07", "dato": "Prorrogado al 7 de octubre de 2039 (ASF 2021-0003)." }, "fuentes": ["pmdp-lazaro", "asf-lazaro-2021"] },
+        { "id": "aak", "cesionario": "AAK México", "objeto": "Aceites vegetales", "tipo": "fluidos", "registro": "APILAC01-012/00", "vence": "2020-12-13", "plazo": 20, "ha": 5.19, "fuentes": ["pmdp-lazaro"] },
+        { "id": "balsas-013", "cesionario": "Corporación del Balsas", "objeto": "Metales y minerales", "tipo": "granel", "registro": "APILAC01-013/01", "vence": "2034-07-15", "plazo": 20, "ha": 6.17, "pago": { "mdp": 33.3, "año": 2018 }, "pagoDato": "Pagó 41.5 mdp en 2018 junto con el 014/02; el juego lo reparte por superficie.", "fuentes": ["pmdp-lazaro", "asf-lazaro-2021"] },
+        { "id": "balsas-014", "cesionario": "Corporación del Balsas", "objeto": "Metales y minerales", "tipo": "granel", "registro": "APILAC01-014/02", "vence": "2020-06-14", "plazo": 18, "ha": 1.53, "pago": { "mdp": 8.2, "año": 2018 }, "fuentes": ["pmdp-lazaro", "asf-lazaro-2021"] },
+        { "id": "lct", "cesionario": "LC Terminal Portuaria de Contenedores (Hutchison)", "objeto": "Primera terminal de contenedores", "tipo": "contenedores", "registro": "APILAC01-015/03", "vence": "2033-04-16", "plazo": 30, "pago": { "mdp": 287.6, "año": 2021 }, "fuentes": ["pmdp-lazaro", "asf-lazaro-2021"] },
+        { "id": "tpp", "cesionario": "Terminales Portuarias del Pacífico", "objeto": "Granel mineral y acero", "tipo": "granel", "registro": "APILAC01-020/07", "vence": "2031-12-21", "plazo": 25, "ha": 20.2, "fuentes": ["pmdp-lazaro"] },
+        { "id": "apm", "cesionario": "APM Terminals (Maersk)", "objeto": "Segunda terminal de contenedores", "tipo": "contenedores", "registro": "APILAC01-021/12", "vence": "2042-05-31", "plazo": 30, "ha": 102, "pago": { "mdp": 821.2, "año": 2021 }, "fuentes": ["pmdp-lazaro", "asf-lazaro-2021"] },
+        { "id": "lcmt", "cesionario": "LC Multipurpose Terminal (Hutchison)", "objeto": "Terminal de usos múltiples III", "tipo": "general", "registro": "APILAC01-022/13", "vence": "2033-01-11", "plazo": 20, "ha": 19.56, "pago": { "mdp": 69.5, "año": 2018 }, "fuentes": ["pmdp-lazaro", "asf-lazaro-2021"] }
+      ]
+    },
+    "altamira": {
+      "parte": { "v": 0.528, "dato": "En 2021 sus 24 cesionarios pagaron 699.4 mdp, 52.8 % de sus ingresos (ASF).", "fuentes": ["asf-altamira-2021"] },
+      "total": 24,
+      "concesion": { "vence": "2044-06-30", "aprox": true, "fuentes": ["pmdp-altamira"] },
+      "contratos": [
+        { "id": "atp", "cesionario": "Altamira Terminal Portuaria", "objeto": "Usos múltiples y contenedores", "tipo": "contenedores", "registro": "APIALT01-004/95", "vence": "2044-06-30", "plazo": 20, "ha": 47, "pago": { "mdp": 253.2, "año": 2021 }, "fuentes": ["pmdp-altamira", "asf-altamira-2021"] },
+        { "id": "ipm", "cesionario": "Infraestructura Portuaria Mexicana", "objeto": "Usos múltiples y contenedores", "tipo": "contenedores", "registro": "APIALT01-006/96", "vence": "2044-06-30", "plazo": 20, "pago": { "mdp": 236.8, "año": 2021 }, "fuentes": ["pmdp-altamira", "asf-altamira-2021"] },
+        { "id": "tma", "cesionario": "Terminal Marítima de Altamira", "objeto": "Graneles", "tipo": "granel", "registro": "APIALT01-007/96", "vence": "2025-08-31", "aprox": true, "plazo": 11, "real": { "fecha": "2025-08-31", "hasta": "2036-08-31", "dato": "Prorrogado en 2025 hasta el 31 de agosto de 2036 (007/96.M4.P1); la fecha en que vencía antes no se publicó." }, "fuentes": ["pmdp-altamira"] },
+        { "id": "cooper", "cesionario": "Cooper T. Smith de México", "objeto": "Minerales y carga general", "tipo": "granel", "registro": "APIALT01-002/95", "vence": "2035-05-21", "plazo": 20, "pago": { "mdp": 29.2, "año": 2021 }, "fuentes": ["pmdp-altamira", "asf-altamira-2021"] },
+        { "id": "amports", "cesionario": "Amports de México", "objeto": "Autos", "tipo": "general", "registro": "APIALT01-030/18", "vence": "2038-05-06", "plazo": 20, "pago": { "mdp": 23.3, "año": 2021 }, "fuentes": ["pmdp-altamira", "asf-altamira-2021"] },
+        { "id": "vopak", "cesionario": "Vopak", "objeto": "Químicos", "tipo": "fluidos", "registro": "APIALT01-010/00", "vence": "2033-08-31", "plazo": 20, "fuentes": ["pmdp-altamira"] },
+        { "id": "tpa", "cesionario": "Terminal Petroquímica Altamira", "objeto": "Fluidos", "tipo": "fluidos", "registro": "APIALT01-009/99", "vence": "2034-06-30", "plazo": 20, "fuentes": ["pmdp-altamira"] },
+        { "id": "otm", "cesionario": "Operadora de Terminales Marítimas", "objeto": "Químicos y graneles", "tipo": "fluidos", "registro": "APIALT01-001/95", "vence": "2044-06-29", "plazo": 20, "fuentes": ["pmdp-altamira"] },
+        { "id": "huasteca", "cesionario": "Huasteca Fuel Terminal", "objeto": "Petrolíferos", "tipo": "fluidos", "registro": "APIALT01-029/18", "vence": "2038-02-20", "plazo": 20, "fuentes": ["pmdp-altamira"] },
+        { "id": "lng", "cesionario": "Terminal de LNG de Altamira", "objeto": "Gas natural licuado", "tipo": "fluidos", "registro": "APIALT01-016/05", "vence": "2044-03-12", "plazo": 20, "pago": { "mdp": 51.8, "año": 2021 }, "fuentes": ["pmdp-altamira", "asf-altamira-2021"] },
+        { "id": "ineos", "cesionario": "Ineos Styrolution", "objeto": "Químicos", "tipo": "fluidos", "registro": "APIALT01-008/96", "vence": "2025-09-19", "aprox": true, "plazo": 19, "real": { "fecha": "2025-09-19", "hasta": "2044-06-30", "dato": "Prorrogado el 19 de septiembre de 2025 hasta el 30 de junio de 2044 (008/96, P1); la fecha en que vencía antes no se publicó." }, "fuentes": ["pmdp-altamira"] },
+        { "id": "negromex", "cesionario": "Industrias Negromex", "objeto": "Petroquímicos", "tipo": "fluidos", "registro": "APIALT01-024/11", "vence": "2031-06-16", "plazo": 20, "fuentes": ["pmdp-altamira"] },
+        { "id": "ipa", "cesionario": "Inmobiliaria Portuaria de Altamira", "objeto": "Carga general", "tipo": "general", "registro": "APIALT01-019/06", "vence": "2025-06-30", "aprox": true, "plazo": 19, "real": { "fecha": "2025-06-30", "hasta": "2044-01-09", "aprox": true, "dato": "Prorrogado en 2025 hasta el 9 de enero de 2044 (019/06, P1); la fecha no se publicó." }, "fuentes": ["pmdp-altamira"] },
+        { "id": "container-care", "cesionario": "Container Care", "objeto": "Depósito de contenedores", "tipo": "otro", "registro": "APIALT01-011/00", "vence": "2024-10-31", "aprox": true, "plazo": 10, "real": { "fecha": "2024-10-31", "hasta": "2034-06-29", "dato": "Prorrogado el 31 de octubre de 2024 hasta el 29 de junio de 2034 (011/00, P2)." }, "fuentes": ["pmdp-altamira"] }
+      ]
+    },
+    "tampico": {
+      "parte": { "v": 0.52, "dato": "En 2024 las cesiones dieron 219.9 de los 422.2 mdp de la ASIPONA (Cuenta Pública).", "fuentes": ["cp-cesiones"] },
+      "completa": true,
+      "concesion": { "vence": "2044-12-31", "aprox": true, "fuentes": [] },
+      "contratos": [
+        { "id": "pemex", "del": "pemex", "cesionario": "Pemex Logística", "objeto": "Terminal Madero: petróleo y derivados", "tipo": "petroleo", "registro": "APITAM01-089/99", "vence": "2019-10-07", "plazo": 20, "real": { "fecha": "2019-10-08", "hasta": "2039-10-07", "dato": "Prorrogado hasta el 7 de octubre de 2039 (089/99.M1.P1)." }, "fuentes": ["pmdp-tampico"] },
+        { "id": "cemex", "cesionario": "Cemex", "objeto": "Cemento", "tipo": "granel", "registro": "APITAM01-004/96", "vence": "2039-08-29", "plazo": 20, "fuentes": ["pmdp-tampico"] },
+        { "id": "cig", "cesionario": "Comercializadora Internacional de Granos", "objeto": "Graneles y carga general", "tipo": "granel", "registro": "APITAM01-137/07", "vence": "2036-12-01", "plazo": 20, "fuentes": ["pmdp-tampico"] },
+        { "id": "proteinas", "cesionario": "Proteínas de Tamaulipas", "objeto": "Fertilizantes y granos", "tipo": "granel", "registro": "APITAM01-134/06", "vence": "2030-12-15", "plazo": 20, "fuentes": ["pmdp-tampico"] },
+        { "id": "isao", "cesionario": "Insumos y Servicios Agrícolas de Occidente", "objeto": "Minerales", "tipo": "granel", "registro": "APITAM01-146/09", "vence": "2029-04-14", "plazo": 20, "fuentes": ["pmdp-tampico"] }
+      ]
+    },
+    "tuxpan": {
+      "completa": true,
+      "concesion": { "vence": "2044-12-31", "aprox": true, "fuentes": [] },
+      "contratos": [
+        { "id": "tpt", "cesionario": "Tuxpan Port Terminal", "objeto": "Terminal de contenedores", "tipo": "contenedores", "registro": "APITUX01-071/12", "vence": "2031-07-18", "plazo": 20, "ha": 5.1, "real": { "fecha": "2023-01-24", "hasta": "2044-07-23", "dato": "Prorrogado el 24 de enero de 2023 hasta el 23 de julio de 2044 (M4.P1)." }, "fuentes": ["sipot-tuxpan"] },
+        { "id": "ctt", "cesionario": "Compañía Terminal de Tuxpan", "objeto": "Graneles y fluidos", "tipo": "granel", "registro": "APITUX01-013/98", "vence": "2037-12-31", "plazo": 20, "fuentes": ["sipot-tuxpan"] },
+        { "id": "gitsa", "cesionario": "Granelera Internacional de Tuxpam", "objeto": "Granel agrícola", "tipo": "granel", "registro": "APITUX01-011/98", "vence": "2037-12-31", "plazo": 20, "fuentes": ["sipot-tuxpan"] },
+        { "id": "tpdt", "cesionario": "Terminal Portuaria de Tuxpan", "objeto": "Granel agrícola", "tipo": "granel", "registro": "APITUX01-047/07", "vence": "2027-03-31", "plazo": 17, "fuentes": ["sipot-tuxpan"] },
+        { "id": "transunisa", "cesionario": "Terminales Marítimas Transunisa", "objeto": "Carga general y fluidos", "tipo": "general", "registro": "APITUX01-015/99", "vence": "2035-10-31", "aprox": true, "plazo": 20, "fuentes": ["sipot-tuxpan"] },
+        { "id": "pemex", "del": "pemex", "cesionario": "Pemex Logística", "objeto": "Terminal de petróleo y derivados", "tipo": "petroleo", "registro": "APITUX01-017/99", "vence": "2019-10-07", "plazo": 20, "real": { "fecha": "2019-10-07", "hasta": "2039-10-07", "dato": "Prorrogado hasta el 7 de octubre de 2039 (M2, del 7 de octubre de 2019)." }, "fuentes": ["sipot-tuxpan"] },
+        { "id": "andino", "cesionario": "Andino Terminales", "objeto": "Petroquímicos y petrolíferos", "tipo": "fluidos", "registro": "APITUX01-019/00", "vence": "2022-07-04", "plazo": 20, "real": { "fecha": "2020-04-13", "hasta": "2042-07-04", "dato": "Prorrogado el 13 de abril de 2020 hasta el 4 de julio de 2042." }, "fuentes": ["sipot-tuxpan"] },
+        { "id": "fr", "cesionario": "FR Terminales", "objeto": "Químicos", "tipo": "fluidos", "registro": "APITUX01-026/01", "vence": "2041-06-30", "aprox": true, "plazo": 20, "fuentes": ["sipot-tuxpan"] },
+        { "id": "termigas", "cesionario": "Termigas", "objeto": "Gas LP", "tipo": "fluidos", "registro": "APITUX01-065/10", "vence": "2030-09-30", "plazo": 14, "fuentes": ["sipot-tuxpan"] }
+      ]
+    },
+    "progreso": {
+      "parte": { "v": 0.47, "dato": "En 2023 sus 94 contratos pagaron 196.2 mdp (ASF), 47 % de sus ingresos de ese año.", "fuentes": ["asf-progreso-2023"] },
+      "total": 94,
+      "concesion": { "vence": "2044-12-31", "aprox": true, "fuentes": [] },
+      "contratos": [
+        { "id": "tcy", "cesionario": "Terminal de Contenedores de Yucatán (APM Terminals)", "objeto": "Terminal de contenedores", "tipo": "contenedores", "registro": "APIPRO01-018/05", "vence": "2025-06-30", "plazo": 8, "ha": 13.8, "pago": { "mdp": 61.2, "año": 2023 }, "real": { "fecha": "2025-06-30", "hasta": "2033-04-15", "dato": "Prorrogado hasta el 15 de abril de 2033 (ASF); la fecha de la prórroga no se publicó." }, "fuentes": ["pmdp-progreso", "asf-progreso-2023"] },
+        { "id": "pemex", "del": "pemex", "cesionario": "Pemex Logística", "objeto": "Terminal de hidrocarburos", "tipo": "petroleo", "registro": "APIPRO01-005/99", "vence": "2019-05-01", "plazo": 20, "pago": { "mdp": 81.3, "año": 2023 }, "real": { "fecha": "2019-05-02", "hasta": "2039-05-01", "dato": "Prorrogado hasta el 1 de mayo de 2039 (005/99, P1)." }, "fuentes": ["pmdp-progreso", "asf-progreso-2023"] },
+        { "id": "multisur", "cesionario": "Multisur", "objeto": "Granel agrícola", "tipo": "granel", "registro": "APIPRO01-002/96", "vence": "2030-06-23", "plazo": 20, "pago": { "mdp": 21.6, "año": 2023 }, "fuentes": ["pmdp-progreso", "asf-progreso-2023"] },
+        { "id": "hidrosur", "cesionario": "Hidrocarburos del Sureste", "objeto": "Fluidos", "tipo": "fluidos", "registro": "APIPRO01-071/15", "vence": "2035-05-30", "plazo": 20, "pago": { "mdp": 11.8, "año": 2023 }, "fuentes": ["pmdp-progreso", "asf-progreso-2023"] },
+        { "id": "ssa-cruceros", "cesionario": "SSA México", "objeto": "Terminal de cruceros", "tipo": "otro", "registro": "APIPRO01-006/01", "vence": "2020-11-07", "plazo": 20, "pago": { "mdp": 5.3, "año": 2023 }, "real": { "fecha": "2020-11-07", "hasta": "2040-11-07", "dato": "Prorrogado: su vigencia actual corre del 7 de noviembre de 2020 al 7 de noviembre de 2040." }, "fuentes": ["pmdp-progreso", "asf-progreso-2023"] },
+        { "id": "diques", "cesionario": "Diques Peninsulares", "objeto": "Astillero", "tipo": "otro", "registro": "APIPRO01-074/15", "vence": "2031-03-14", "plazo": 15, "fuentes": ["pmdp-progreso"] }
+      ]
+    },
+    "manzanillo": {
+      "parte": { "v": 0.563, "dato": "En 2024 las cesiones dieron 1,876.7 de los 3,331.6 mdp de la ASIPONA (Cuenta Pública).", "fuentes": ["cp-cesiones"] },
+      "completa": true,
+      "concesion": { "vence": "2044-02-01", "real": { "fecha": "2026-09-14", "hasta": "2094-02-01", "dato": "La SEMAR prorrogó su concesión del 2 de febrero de 2044 al 1 de febrero de 2094 (firmada el 14 de septiembre de 2026; DOF del 1 de octubre)." }, "fuentes": ["dof-concesion-manzanillo"] },
+      "nota": "Su Programa Maestro no está en línea: de sus 12 contratos se conoce lo que pagó cada uno en 2021 (ASF), pero casi ninguna fecha de vencimiento.",
+      "contratos": [
+        { "id": "tec2", "cesionario": "Contecon Manzanillo (ICTSI)", "objeto": "Segunda terminal de contenedores", "tipo": "contenedores", "registro": "APIMAN01-028/10", "vence": "2044-02-01", "aprox": true, "plazo": 34, "ha": 72.42, "pago": { "mdp": 747.4, "año": 2021 }, "fuentes": ["asf-manzanillo-2021"] },
+        { "id": "tec1", "cesionario": "SSA México", "objeto": "Primera terminal de contenedores", "tipo": "contenedores", "registro": "APIMAN01-001/95", "vence": null, "plazo": 20, "pago": { "mdp": 446.3, "año": 2021 }, "fuentes": ["asf-manzanillo-2021"] },
+        { "id": "timsa", "cesionario": "Terminal Internacional de Manzanillo (Hutchison)", "objeto": "Usos múltiples", "tipo": "general", "registro": "APIMAN01-020/07", "vence": null, "plazo": 20, "pago": { "mdp": 56.8, "año": 2021 }, "fuentes": ["asf-manzanillo-2021"] },
+        { "id": "008-96", "cesionario": "Sin identificar", "objeto": "Usos múltiples", "tipo": "general", "registro": "APIMAN01-008/96", "vence": null, "plazo": 20, "pago": { "mdp": 60.9, "año": 2021 }, "fuentes": ["asf-manzanillo-2021"] },
+        { "id": "tum-granel", "cesionario": "Terminal de Servicios Hazesa", "objeto": "Granel mineral", "tipo": "granel", "registro": "APIMAN01-029/13", "vence": null, "plazo": 20, "pago": { "mdp": 56.5, "año": 2021 }, "fuentes": ["asf-manzanillo-2021"] },
+        { "id": "la-junta", "cesionario": "Comercializadora La Junta", "objeto": "Granel agrícola y aceites", "tipo": "granel", "registro": "APIMAN01-007/96", "vence": null, "plazo": 20, "pago": { "mdp": 11.3, "año": 2021 }, "fuentes": ["asf-manzanillo-2021"] },
+        { "id": "pemex", "del": "pemex", "cesionario": "Pemex Logística", "objeto": "Terminal de petróleo y derivados", "tipo": "petroleo", "registro": "APIMAN01-014/99", "vence": null, "plazo": 20, "pago": { "mdp": 10.2, "año": 2021 }, "fuentes": ["asf-manzanillo-2021"] },
+        { "id": "cemento", "cesionario": "Sin identificar", "objeto": "Cemento y materias primas", "tipo": "granel", "registro": "APIMAN01-005/95", "vence": null, "plazo": 20, "pago": { "mdp": 8.2, "año": 2021 }, "fuentes": ["asf-manzanillo-2021"] },
+        { "id": "ctm", "cesionario": "Compañía Terminal de Manzanillo", "objeto": "Autos y carga general", "tipo": "general", "registro": "APIMAN01-031/17", "vence": "2037-12-31", "aprox": true, "plazo": 20, "ha": 50.3, "pago": { "mdp": 3.6, "año": 2021 }, "fuentes": ["asf-manzanillo-2021"] },
+        { "id": "fluidos", "cesionario": "Sin identificar", "objeto": "Fluidos (gasolina, diésel, combustóleo)", "tipo": "fluidos", "registro": "APIMAN01-035/18", "vence": null, "plazo": 20, "pago": { "mdp": 7.5, "año": 2021 }, "fuentes": ["asf-manzanillo-2021"] },
+        { "id": "refrigerados", "cesionario": "Sin identificar", "objeto": "Refrigerados", "tipo": "general", "registro": "APIMAN01-004/95", "vence": null, "plazo": 20, "pago": { "mdp": 7.3, "año": 2021 }, "fuentes": ["asf-manzanillo-2021"] },
+        { "id": "granel-agricola", "cesionario": "Sin identificar", "objeto": "Granel agrícola", "tipo": "granel", "registro": "APIMAN01-016/99", "vence": null, "plazo": 20, "pago": { "mdp": 2.1, "año": 2021 }, "fuentes": ["asf-manzanillo-2021"] }
+      ]
+    },
+    "ensenada": {
+      "concesion": { "vence": "2044-12-31", "aprox": true, "real": { "fecha": "2026-08-03", "hasta": "2094-07-01", "dato": "La SEMAR prorrogó su concesión hasta el 1 de julio de 2094 (firmada el 3 de agosto de 2026)." }, "fuentes": ["dof-concesion-ensenada"] },
+      "contratos": [
+        { "id": "eit", "cesionario": "Ensenada International Terminal (Hutchison)", "objeto": "Terminal de contenedores y usos múltiples", "tipo": "contenedores", "registro": "APIENS01-015/97", "vence": "2037-06-18", "aprox": true, "plazo": 20, "ha": 17.3, "dato": "Firmado el 18 de junio de 1997 a 20 años y prorrogado 20 más en febrero de 2017 (Cuenta Pública 2020).", "fuentes": ["cuenta-publica"] }
+      ]
+    },
+    "mazatlan": {
+      "concesion": { "vence": "2044-12-31", "aprox": true, "fuentes": [] },
+      "contratos": [
+        { "id": "tmaz", "cesionario": "Terminal Marítima Mazatlán (Hapag-Lloyd)", "objeto": "Terminal de usos múltiples", "tipo": "general", "registro": "", "vence": "2032-03-26", "aprox": true, "plazo": 13, "dato": "Firmado el 26 de marzo de 2012 a 20 años, con 13 más posibles (plazo leído en prensa).", "fuentes": [] }
+      ]
+    },
+    "topolobampo": {
+      "concesion": { "vence": "2044-12-31", "aprox": true, "fuentes": [] },
+      "contratos": [
+        { "id": "ienova", "cesionario": "IEnova Petrolíferos IV (Sempra)", "objeto": "Petrolíferos", "tipo": "fluidos", "registro": "", "vence": "2038-07-31", "aprox": true, "plazo": 20, "dato": "Firmado en julio de 2018 a 20 años, con 701 mdp de cuota inicial (Cuenta Pública 2018).", "fuentes": ["cuenta-publica"] }
+      ]
+    },
+    "coatzacoalcos": {
+      "concesion": { "vence": "2044-12-31", "aprox": true, "fuentes": [] },
+      "contratos": [
+        { "id": "smart-pass", "cesionario": "Smart Pass (Grupo Logra)", "objeto": "Fluidos", "tipo": "fluidos", "registro": "APICOA01-039/17", "vence": "2031-08-31", "aprox": true, "plazo": 14, "dato": "14 años desde 2017; cuota fija de 10 pesos por m² al mes.", "fuentes": [] }
+      ]
+    }
+  }
+}

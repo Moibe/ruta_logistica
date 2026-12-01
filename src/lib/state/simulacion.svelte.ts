@@ -183,6 +183,18 @@ import {
   type EstadoPuerto,
   type ModoContrato,
 } from '$lib/domain/puertosInterior';
+import {
+  ajusteCesiones,
+  avanzarCesiones,
+  cesionesNuevas,
+  cesionesReales,
+  factoresCesion,
+  licitar,
+  prorrogar,
+  prorrogarConcesion,
+  PUERTOS_CESIONES,
+  type EstadoCesiones,
+} from '$lib/domain/cesiones';
 
 const SITIOS_POR_CLAVE = new Map(SITIOS.map((s) => [s.clave, s]));
 
@@ -290,6 +302,11 @@ class Simulacion {
    * administrations take in, and what the contracts pay.
    */
   puertos = $state.raw<Map<string, EstadoPuerto>>(new Map(PUERTOS_INTERIOR.map((id) => [id, puertoNuevo(id)])));
+  /**
+   * The contracts of the terminals already working (`cesiones.ts`): when each
+   * runs out and what was decided, and each administration's concession.
+   */
+  cesiones = $state.raw<Map<string, EstadoCesiones>>(new Map(PUERTOS_CESIONES.map((id) => [id, cesionesNuevas(id)])));
   dineroPuertos = $state(0);
   /** What reached the ports' till this month. */
   cajaPuertosMes = $state(0);
@@ -489,6 +506,7 @@ class Simulacion {
     obrasPemex: Map<string, ObraViaEstado>;
     obrasFert: Map<string, ObraViaEstado>;
     puertos: Map<string, EstadoPuerto>;
+    cesiones: Map<string, EstadoCesiones>;
     deerParkPropia: boolean;
     iberdrolaEstatal: boolean;
     trenes: Tren[];
@@ -741,6 +759,7 @@ class Simulacion {
       obrasPemex: this.obrasPemex,
       obrasFert: this.obrasFert,
       puertos: this.puertos,
+      cesiones: this.cesiones,
       deerParkPropia: this.deerParkPropia,
       iberdrolaEstatal: this.iberdrolaEstatal,
       trenes: this.trenes,
@@ -784,6 +803,7 @@ class Simulacion {
     this.iberdrolaEstatal = this.horas >= HORAS_COMPRA_IBERDROLA;
     // The ports' works by their real dates.
     this.puertos = new Map(PUERTOS_INTERIOR.map((id) => [id, puertoReal(id, this.horas)]));
+    this.cesiones = new Map(PUERTOS_CESIONES.map((id) => [id, cesionesReales(id, this.horas)]));
     // The polos too: built or not. How full they are isn't published, so they stay at 0 % (no demand, no jobs counted).
     // One built by fronts shows them at the real progress; a rail spur to it hasn't been reported.
     this.obras = new Map(
@@ -817,6 +837,7 @@ class Simulacion {
     this.obrasPemex = j.obrasPemex;
     this.obrasFert = j.obrasFert;
     this.puertos = j.puertos;
+    this.cesiones = j.cesiones;
     this.deerParkPropia = j.deerParkPropia;
     this.iberdrolaEstatal = j.iberdrolaEstatal;
     this.trenes = j.trenes;
@@ -938,7 +959,7 @@ class Simulacion {
     let pemexMes = 0;
     let cajaPuertos = this.dineroPuertos;
     // The ports' month, at today's trade and contracts.
-    const puertosMes = cajaPuertosMes(this.puertos, this.horas);
+    const puertosMes = cajaPuertosMes(this.puertos, this.horas, (id) => ajusteCesiones(id, this.cesiones.get(id), this.horas));
     // What the works' extra customs revenue brings Infraestructura (its share of the federal budget).
     const aduanasMes = aduanasInfraestructuraMes(this.puertos, this.horas, añoDe(this.horas));
     let ultima: Mensualidad | null = null;
@@ -1187,6 +1208,10 @@ class Simulacion {
     for (const [id, e] of this.puertos) if (avanzarPuerto(id, e, horas, cajaPuertos, this.horas)) puertosCambian = true;
     if (cajaPuertos.mdp !== this.dineroPuertos) this.dineroPuertos = cajaPuertos.mdp;
     if (puertosCambian) this.puertos = new Map(this.puertos);
+    // The tenders for the terminals' contracts, signed when their 15 months are up.
+    let cesionesCambian = false;
+    for (const e of this.cesiones.values()) if (avanzarCesiones(e, this.horas)) cesionesCambian = true;
+    if (cesionesCambian) this.cesiones = new Map(this.cesiones);
 
     if (terminadas) this.#reconstruirRed();
     this.#actualizarEnergia();
@@ -1196,7 +1221,47 @@ class Simulacion {
 
   /** A port's trade with what its works add (`comercioCon`). */
   #comercio(clave: string) {
-    return comercioCon(clave, this.puertos.get(clave.slice('puerto:'.length)), this.horas);
+    const id = clave.slice('puerto:'.length);
+    return comercioCon(clave, this.puertos.get(id), this.horas, this.factoresCesion(id));
+  }
+
+  /** What's left of a port's capacity by kind, with its stopped terminals (`factoresCesion`). */
+  factoresCesion(id: string) {
+    return factoresCesion(id, this.cesiones.get(id), this.horas);
+  }
+
+  /** Pemex's terminal in the port works (or the port has none in the contracts). */
+  #pemexAbre(clave: string) {
+    return !clave.startsWith('puerto:') || this.factoresCesion(clave.slice('puerto:'.length)).petroleo > 0;
+  }
+
+  /** A port's fuel imports this hour's room: none with Pemex's terminal stopped. */
+  #topeImportacion(clave: string) {
+    return this.#pemexAbre(clave) ? topeImportacion(clave) : 0;
+  }
+
+  /** Prorrogate a terminal's contract about to run out. */
+  prorrogarCesion(puerto: string, id: string): boolean {
+    const e = this.cesiones.get(puerto);
+    if (!e || this.modo !== 'juego' || !prorrogar(puerto, id, e, this.horas)) return false;
+    this.cesiones = new Map(this.cesiones);
+    return true;
+  }
+
+  /** Call a tender for a terminal's contract about to run out, or run out. */
+  licitarCesion(puerto: string, id: string): boolean {
+    const e = this.cesiones.get(puerto);
+    if (!e || this.modo !== 'juego' || !licitar(puerto, id, e, this.horas)) return false;
+    this.cesiones = new Map(this.cesiones);
+    return true;
+  }
+
+  /** Prorrogate a port administration's concession, 50 years. */
+  prorrogarConcesion(puerto: string): boolean {
+    const e = this.cesiones.get(puerto);
+    if (!e || this.modo !== 'juego' || !prorrogarConcesion(e)) return false;
+    this.cesiones = new Map(this.cesiones);
+    return true;
   }
 
   /** What the State's part of a port work takes with `cuadrillas` crews. */
@@ -1740,6 +1805,8 @@ class Simulacion {
         continue;
       }
       if (b.clase === 'tanque') {
+        // With Pemex's terminal stopped there's nowhere to load or unload petroleum.
+        if (!this.#pemexAbre(destino)) continue;
         this.#entregarCrudo(b, destino);
         this.#descargarCombustible(b, destino, pierna);
         this.#descargarCombustoleo(b, destino);
@@ -1940,7 +2007,7 @@ class Simulacion {
     }
     // A zone's imports come through its ports, up to their room this hour (a hub keeps
     // what its coast needs coastwise), and by land past that.
-    const libre = (p: string) => barrilesEn(Math.max(0, topeImportacion(p) - (a.porConcentrador.get(p) ?? 0)), horas);
+    const libre = (p: string) => barrilesEn(Math.max(0, this.#topeImportacion(p) - (a.porConcentrador.get(p) ?? 0)), horas);
     for (const [z, b] of porZona) {
       const puertas = PUERTAS_ZONA.get(z) ?? [];
       const cabe = puertas.reduce((s, p) => s + libre(p), 0);
@@ -1956,7 +2023,7 @@ class Simulacion {
       let directo = 0;
       for (const [p, f] of PUERTA_MAR.get(estado) ?? []) {
         const total = pide.get(p) ?? 0;
-        const x = total > 0 ? b * f * Math.min(1, barrilesEn(topeImportacion(p), horas) / total) : 0;
+        const x = total > 0 ? b * f * Math.min(1, barrilesEn(this.#topeImportacion(p), horas) / total) : 0;
         directo += x;
         entra(p, x);
       }

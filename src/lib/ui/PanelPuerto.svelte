@@ -25,6 +25,20 @@
     type ModoContrato,
     type ObraPuerto,
   } from '$lib/domain/puertosInterior';
+  import {
+    capacidadCesion,
+    cesionesDe,
+    faseCesion,
+    fuenteCesion,
+    hastaConcurso,
+    hastaProrroga,
+    pagoCesion,
+    parada,
+    PREMIO_CONCURSO,
+    REGLAS_CESIONES,
+    type Cesion,
+    type FaseCesion,
+  } from '$lib/domain/cesiones';
   import { PUERTOS } from '$lib/domain/sitios';
   import { sim } from '$lib/state/simulacion.svelte';
   import { mdp, meses, personas } from './formato';
@@ -32,8 +46,10 @@
   /**
    * Inside a port, on the right, in three tabs. **Obras**: its real
    * enlargements, each built with crews and paid from the ports' till.
-   * **Contratos**: the terminals waiting for an operator, by tender or awarded
-   * directly, and what the port's real contracts pay. **Aduana**: its customs
+   * **Contratos**: the terminals already working, whose contracts run out and
+   * are prorrogated, tendered or let go (`cesiones.ts`); the terminals waiting
+   * for an operator, by tender or awarded directly; and the port
+   * administration's concession. **Aduana**: its customs
    * house's real revenue and what its works add. In Realidad it shows how each
    * work really stood, with nothing to play.
    */
@@ -95,6 +111,77 @@
   });
 
   const conTerminal = $derived(vista.obras.filter((x) => x.o.terminal));
+
+  // ---- the terminals already working: their contracts ----
+  const ces = $derived(cesionesDe(id));
+  const ORDEN: Record<FaseCesion, number> = { vencido: 0, 'por-vencer': 1, 'en-concurso': 2, transicion: 3, vigente: 4, 'sin-fecha': 5 };
+  const vistaCes = $derived.by(() => {
+    sim.horas;
+    const e = sim.cesiones.get(id);
+    if (!ces || !e) return null;
+    const ahora = sim.horas;
+    const lista = ces.contratos.map((c) => {
+      const s = e.contratos[c.id];
+      return { c, s, fase: faseCesion(s, ahora), parada: parada(s, ahora), pago: pagoCesion(id, c.id, s, ahora), capacidad: capacidadCesion(id, c.id), hasta: hastaProrroga(c, s, e) };
+    });
+    lista.sort((a, b) => ORDEN[a.fase] - ORDEN[b.fase] || (a.s.vence ?? Infinity) - (b.s.vence ?? Infinity));
+    return { e, lista, pendientes: lista.filter((x) => x.fase === 'por-vencer' || x.fase === 'vencido').length };
+  });
+  /** A contract's decision, or the concession's, waiting for a yes. */
+  let confirmarCes = $state<{ c: Cesion; accion: 'prorrogar' | 'licitar' } | { concesion: true } | null>(null);
+  const DEL_TIPO: Record<string, string> = { contenedores: 'de los contenedores', granel: 'del granel', general: 'de la carga general' };
+  const SU_TIPO: Record<string, string> = { contenedores: 'sus contenedores', granel: 'su granel', general: 'su carga general' };
+
+  /** What a contract's card says it does for the port: its share of a kind, or its fuel. */
+  function hace(c: Cesion, capacidad: number): string {
+    if (c.del === 'pemex' && c.tipo === 'petroleo') return 'Por aquí entra el combustible que el puerto importa y aquí cargan y descargan los buques tanque.';
+    if (capacidad > 0) return `Mueve ${pct(capacidad)} ${DEL_TIPO[c.tipo]} del puerto (estimación del juego).`;
+    return '';
+  }
+
+  /** What stopping it costs, in a sentence. */
+  function pierde(c: Cesion, capacidad: number): string {
+    if (c.del === 'pemex' && c.tipo === 'petroleo') return 'el puerto deja de importar combustible y los buques tanque ya no cargan ni descargan aquí';
+    if (capacidad > 0) return `el puerto pierde ${pct(capacidad)} de ${SU_TIPO[c.tipo]}`;
+    return 'la terminal deja de pagar';
+  }
+
+  function textoFase(x: NonNullable<typeof vistaCes>['lista'][number]): string {
+    const s = x.s;
+    const f = (h: number) => fechaLarga(h);
+    switch (x.fase) {
+      case 'sin-fecha':
+        return 'Su vencimiento no se ha publicado';
+      case 'vigente':
+        return `Vence el ${f(s.vence!)}${x.c.aprox && !s.ultimo ? ' (fecha aproximada)' : ''}`;
+      case 'por-vencer':
+        return `Vence el ${f(s.vence!)}: decide antes`;
+      case 'vencido':
+        return `Venció el ${f(s.vence!)}: la terminal está parada`;
+      case 'en-concurso':
+        return `En concurso: se firma el ${f(s.concurso!.firma)}${x.parada ? '; mientras, la terminal está parada' : ''}`;
+      case 'transicion':
+        return `Cambia de operador: trabaja a la mitad hasta el ${f(s.transicion!.hasta)}`;
+    }
+  }
+
+  function textoUltimo(x: NonNullable<typeof vistaCes>['lista'][number]): string {
+    const u = x.s.ultimo;
+    if (!u) return '';
+    if (u.que === 'prorroga') return `Prorrogado el ${fechaLarga(u.en)}.`;
+    if (u.que === 'concurso') return `Licitado: el ${fechaLarga(u.en)} se firmó con ${u.dato === 'otro' ? 'otro operador' : 'el mismo operador'}, que paga más.`;
+    if (u.que === 'real') return u.dato ?? '';
+    return 'En la realidad siguió operando; su prórroga no se publicó.';
+  }
+
+  function aceptarCes() {
+    const c = confirmarCes;
+    if (!c) return;
+    if ('concesion' in c) sim.prorrogarConcesion(id);
+    else if (c.accion === 'prorrogar') sim.prorrogarCesion(id, c.c.id);
+    else sim.licitarCesion(id, c.c.id);
+    confirmarCes = null;
+  }
   const deAduana = $derived(vista.obras.filter((x) => x.o.aduana || x.o.recaudacion));
 
   // Picking a zone on the map opens its tab. Only the pick: a tab clicked by hand stays (the work open or not).
@@ -120,16 +207,24 @@
   }
 
   function onKey(e: KeyboardEvent) {
-    if (confirmar && e.key === 'Escape') {
+    if ((confirmar || confirmarCes) && e.key === 'Escape') {
       e.stopPropagation();
       confirmar = null;
+      confirmarCes = null;
     }
   }
 
   const mt = (t: number) => (t >= 1e6 ? `${(t / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 1 })} millones de t` : `${personas(t / 1000)} mil t`);
   const pct = (x: number) => `${Math.round(x * 100)} %`;
   const fuentesDe = (ks: string[]) => ks.map((k) => fuentePuerto(k)).filter((f) => f && f.url);
-  const fuentes = $derived(fuentesDe([...new Set([...datos.obras.flatMap((o) => o.fuentes), ...(datos.contratosFuentes ?? []), ...REGLAS_PUERTOS.fuentes, 'anam'])]));
+  const fuentes = $derived(
+    [
+      ...fuentesDe([...new Set([...datos.obras.flatMap((o) => o.fuentes), ...(datos.contratosFuentes ?? []), ...REGLAS_PUERTOS.fuentes, 'anam'])]),
+      ...[...new Set([...(ces?.contratos.flatMap((c) => c.fuentes) ?? []), ...(ces?.concesion?.fuentes ?? []), ...(ces?.parte?.fuentes ?? [])])]
+        .map((k) => fuenteCesion(k))
+        .filter((f) => f && f.url),
+    ].filter((f, i, a) => a.findIndex((g) => g!.url === f!.url) === i)
+  );
   const plan = $derived(confirmar && !confirmar.modo ? presupuestoObraPuerto(confirmar.obra, cuadrillas[confirmar.obra.id] ?? MAX_CUADRILLAS) : null);
   const oferta = $derived(confirmar?.modo ? ofertas(confirmar.obra).find((x) => x.modo === confirmar!.modo) : null);
 </script>
@@ -157,7 +252,9 @@
 
   <div class="pestañas" role="tablist">
     <button role="tab" class:activa={pestaña === 'obras'} aria-selected={pestaña === 'obras'} onclick={() => (pestaña = 'obras')}>Obras</button>
-    <button role="tab" class:activa={pestaña === 'contratos'} aria-selected={pestaña === 'contratos'} onclick={() => (pestaña = 'contratos')}>Contratos</button>
+    <button role="tab" class:activa={pestaña === 'contratos'} aria-selected={pestaña === 'contratos'} onclick={() => (pestaña = 'contratos')}>
+      Contratos{#if !realidad && vistaCes?.pendientes}<span class="pendientes mono" title="Contratos que esperan tu decisión">{vistaCes.pendientes}</span>{/if}
+    </button>
     <button role="tab" class:activa={pestaña === 'aduana'} aria-selected={pestaña === 'aduana'} onclick={() => (pestaña = 'aduana')}>Aduana</button>
   </div>
 
@@ -245,6 +342,82 @@
       oficiales; con menos sale más barato y más lento. {REGLAS_PUERTOS.añosLlenadoDato}
     </p>
   {:else if pestaña === 'contratos'}
+    {#if vistaCes && ces}
+      <p class="label seccion">Terminales en operación</p>
+      {#if ces.nota}<p class="nota">{ces.nota}</p>{/if}
+      <ol class="lista">
+        {#each vistaCes.lista as x (x.c.id)}
+          <li class="cesion" class:hecha={x.fase === 'vigente' || x.fase === 'sin-fecha'} class:alerta={x.fase === 'por-vencer'} class:caida={x.parada || x.fase === 'vencido'}>
+            <div class="cabeza">
+              <span class="nombre">{x.c.cesionario}</span>
+              <span class="costo mono" title={x.c.pago ? 'Lo que paga al año' : 'Lo que paga al año (estimación del juego)'}>{x.pago > 0 ? `${x.c.pago ? '' : '≈ '}${mdp(x.pago)}` : '—'}</span>
+            </div>
+            <p class="estado" class:parada={x.parada}>{textoFase(x)}</p>
+            {#if x.fase === 'vigente' || x.fase === 'sin-fecha'}
+              <p class="detalle">{x.c.objeto}{x.c.del ? ` · del Estado (${x.c.del === 'pemex' ? 'Pemex' : 'CFE'})` : ''}.</p>
+            {:else}
+              <p class="detalle">
+                {x.c.objeto}{x.c.registro ? ` · ${x.c.registro}` : ''}{x.c.del ? ` · del Estado (${x.c.del === 'pemex' ? 'Pemex' : 'CFE'})` : ''}. {hace(x.c, x.capacidad)}
+                {x.c.pago ? `Pagó ${mdp(x.c.pago.mdp)} en ${x.c.pago.año}.` : 'Lo que paga es estimación del juego: su parte de lo que el puerto cobra por cesiones.'}
+                {x.c.dato ?? ''}
+              </p>
+            {/if}
+            {#if x.s.ultimo}<p class="detalle tenue">{textoUltimo(x)}</p>{/if}
+            {#if !realidad && (x.fase === 'por-vencer' || x.fase === 'vencido')}
+              {#if x.fase === 'por-vencer'}
+                <div class="oferta">
+                  <p class="titulo">Prorrogar</p>
+                  <p class="detalle">
+                    {#if x.hasta !== null}
+                      Al mismo operador y la misma tarifa, hasta el {fechaLarga(x.hasta)}. Se firma hoy y la terminal sigue sin pausa.
+                    {:else}
+                      No se puede: la concesión del puerto vence antes. Prorroga primero la concesión (abajo).
+                    {/if}
+                  </p>
+                  <button class="ctl accion" disabled={x.hasta === null || sim.estado !== 'lista'} onclick={() => (confirmarCes = { c: x.c, accion: 'prorrogar' })}>Prorrogar</button>
+                </div>
+              {/if}
+              <div class="oferta">
+                <p class="titulo">Volver a licitar</p>
+                <p class="detalle">
+                  Concurso de {REGLAS_PUERTOS.contrato.mesesConcurso} meses: se firma el {fechaLarga(sim.horas + REGLAS_PUERTOS.contrato.mesesConcurso * HORAS_POR_MES)}.
+                  El ganador paga {PREMIO_CONCURSO.toLocaleString('es-MX', { maximumFractionDigits: 1 })} veces lo de hoy, hasta el
+                  {fechaLarga(hastaConcurso(vistaCes.e, Math.max(x.s.vence ?? sim.horas, sim.horas + REGLAS_PUERTOS.contrato.mesesConcurso * HORAS_POR_MES)))}.
+                  La mitad de las veces gana otro operador y la terminal trabaja a la mitad {REGLAS_CESIONES.transicionMeses} meses.
+                  {x.s.vence !== null && sim.horas + REGLAS_PUERTOS.contrato.mesesConcurso * HORAS_POR_MES > x.s.vence
+                    ? `Se firma después de que vence: mientras, ${pierde(x.c, x.capacidad)}.`
+                    : ''}
+                </p>
+                <button class="ctl accion" disabled={sim.estado !== 'lista'} onclick={() => (confirmarCes = { c: x.c, accion: 'licitar' })}>Convocar el concurso</button>
+              </div>
+              {#if x.fase === 'por-vencer'}
+                <p class="detalle tenue">Si no decides, al vencer la terminal se para: {pierde(x.c, x.capacidad)}.</p>
+              {/if}
+            {/if}
+          </li>
+        {/each}
+      </ol>
+      {#if vistaCes.e.concesion !== null}
+        <div class="concesion">
+          <p class="detalle">
+            <b>La concesión de la {datos.administra}</b> vence el {fechaLarga(vistaCes.e.concesion)}{ces.concesion?.aprox && !vistaCes.e.concesionProrrogada ? ' (fecha aproximada)' : ''}:
+            ningún contrato puede pasar de ahí.
+            {#if realidad && ces.concesion?.real && vistaCes.e.concesionProrrogada}{ces.concesion.real.dato}{/if}
+          </p>
+          {#if !realidad && !vistaCes.e.concesionProrrogada}
+            <button class="ctl accion" disabled={sim.estado !== 'lista'} onclick={() => (confirmarCes = { concesion: true })}>Prorrogar la concesión {REGLAS_CESIONES.concesionProrroga} años</button>
+          {/if}
+        </div>
+      {:else if ces.concesionDato}
+        <p class="nota">{ces.concesionDato}</p>
+      {/if}
+      <p class="nota">
+        {REGLAS_CESIONES.avisoDato} {REGLAS_CESIONES.plazoDato} {REGLAS_CESIONES.transicionDato}
+        {ces.parte ? ces.parte.dato : REGLAS_CESIONES.parteDefectoDato}
+        A la caja de los puertos le llega la parte de su ingreso que va a obras.
+      </p>
+      <p class="label seccion">Terminales nuevas</p>
+    {/if}
     {#if conTerminal.length === 0}
       <p class="nota">Ninguna obra de este puerto termina en una terminal por ceder.</p>
     {/if}
@@ -340,6 +513,43 @@
     </details>
   {/if}
 </section>
+
+{#if confirmarCes}
+  {@const cc = confirmarCes}
+  <div class="fondo-modal" role="presentation" onclick={() => (confirmarCes = null)}>
+    <div class="modal panel" role="dialog" aria-modal="true" aria-labelledby="titulo-cesion" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
+      {#if 'concesion' in cc}
+        <p class="label">Concesión · {puerto.nombre}</p>
+        <h2 id="titulo-cesion">Prorrogar la concesión de la {datos.administra}</h2>
+        <p>
+          La concesión pasa a vencer el <b>{fechaLarga((vistaCes?.e.concesion ?? 0) + REGLAS_CESIONES.concesionProrroga * 365.25 * 24)}</b>. Así sus contratos pueden
+          prorrogarse o licitarse por su plazo completo. {REGLAS_CESIONES.concesionDato}
+        </p>
+      {:else}
+        {@const x = vistaCes?.lista.find((y) => y.c.id === cc.c.id)}
+        <p class="label">Contrato de cesión · {puerto.nombre}</p>
+        <h2 id="titulo-cesion">{cc.c.cesionario}</h2>
+        {#if cc.accion === 'prorrogar' && x?.hasta}
+          <p>Se prorroga al mismo operador, con la misma tarifa (<b>{mdp(x.pago)}</b> al año), hasta el <b>{fechaLarga(x.hasta)}</b>.</p>
+        {:else if x}
+          <p>
+            Se convoca un concurso de {REGLAS_PUERTOS.contrato.mesesConcurso} meses. Quien gane pagará unos <b>{mdp(x.pago * PREMIO_CONCURSO || 0)}</b> al año
+            {x.pago > 0 ? '' : '(su parte de lo que cobra el puerto)'}; la mitad de las veces es otro operador y la terminal trabaja a la mitad
+            {REGLAS_CESIONES.transicionMeses} meses.
+          </p>
+          {#if x.s.vence !== null && sim.horas + REGLAS_PUERTOS.contrato.mesesConcurso * HORAS_POR_MES > x.s.vence}
+            <p class="aviso">Se firma después de que vence: mientras, {pierde(cc.c, x.capacidad)}.</p>
+          {/if}
+        {/if}
+      {/if}
+      <p class="aviso suave">No se puede deshacer.</p>
+      <div class="acciones">
+        <button class="ctl" onclick={() => (confirmarCes = null)}>Cancelar</button>
+        <button class="ctl accion" onclick={aceptarCes}>{'concesion' in cc ? 'Prorrogar la concesión' : cc.accion === 'prorrogar' ? 'Prorrogar' : 'Convocar el concurso'}</button>
+      </div>
+    </div>
+  </div>
+{/if}
 
 {#if confirmar}
   <div class="fondo-modal" role="presentation" onclick={() => (confirmar = null)}>
@@ -481,6 +691,57 @@
 
   .lista > li.aduana {
     --c: var(--ks-a7f3d0);
+  }
+
+  /* A working terminal's contract: blue while in force, amber when it's about to run out, red once it has. */
+  .lista > li.cesion {
+    --c: var(--ks-4cc9ff);
+  }
+
+  .lista > li.cesion.alerta {
+    --c: var(--ks-ffb020);
+  }
+
+  .lista > li.cesion.caida {
+    --c: var(--ks-ff7a7a);
+  }
+
+  .lista > li.cesion .estado,
+  .lista > li.cesion .detalle {
+    margin-left: 0;
+  }
+
+  .lista > li.cesion .cabeza {
+    cursor: default;
+  }
+
+  .seccion {
+    margin: 0.2rem 0 0.4rem;
+  }
+
+  .concesion {
+    margin: 0 0 0.6rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+
+  .concesion .accion {
+    margin-top: 0.35rem;
+  }
+
+  .pendientes {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.05rem;
+    height: 1.05rem;
+    margin-left: 0.3rem;
+    padding: 0 0.2rem;
+    border-radius: 999px;
+    background: var(--ks-ffb020);
+    color: var(--kt-06101f);
+    font-size: 0.62rem;
+    font-weight: 700;
   }
 
   .lista > li.abierta {

@@ -5,6 +5,7 @@ import { CLASES_BARCO } from '$lib/domain/barcos';
 import { TIPOS_CARGA, toneladasDeClase } from '$lib/domain/comercioMar';
 import type { Pt } from '$lib/domain/interiorGeo';
 import type { GeoPuerto } from '$lib/domain/puertoGeo';
+import type { Factores } from '$lib/domain/cesiones';
 import { comercioCon, factorMuelle, habilitado, horasCerrado, puertoInterior, type EstadoPuerto } from '$lib/domain/puertosInterior';
 
 /**
@@ -380,9 +381,9 @@ const ABASTO: Record<string, [number, number]> = { 'dos-bocas': [2068751, 203981
 const T_ABASTECEDOR = (PLATAFORMAS as unknown as { barco: { toneladas: number } }).barco.toneladas;
 
 /** Calls a year by kind at port `id` at game hour `horas`, with its works as they stand. */
-export function escalasAño(id: string, e: EstadoPuerto | undefined, horas: number): Record<TipoBuque, number> {
+export function escalasAño(id: string, e: EstadoPuerto | undefined, horas: number, f?: Factores): Record<TipoBuque, number> {
   const out = { contenedores: 0, granel: 0, general: 0, tanque: 0, petrolero: 0, abastecedor: 0, crucero: 0 } as Record<TipoBuque, number>;
-  const c = comercioCon(`puerto:${id}`, e, horas);
+  const c = comercioCon(`puerto:${id}`, e, horas, f);
   if (c) {
     const t = (k: (typeof TIPOS_CARGA)[number]) => c.exp[k] + c.imp[k];
     out.contenedores = t('contenedores') / toneladasDeClase('contenedores');
@@ -394,10 +395,10 @@ export function escalasAño(id: string, e: EstadoPuerto | undefined, horas: numb
   const p = pet[id];
   if (p?.['2018'] && p['2024']) {
     const v = p['2018'].map((x, k) => x + (p['2024'][k] - x) * u);
-    out.tanque = (v[0] + v[2] + v[3]) / T_TANQUE;
+    out.tanque = ((v[0] + v[2] + v[3]) / T_TANQUE) * (f?.petroleo ?? 1);
     // Exports from the crude ports go in the buyers' big tankers.
     if (['dos-bocas', 'salina-cruz', 'coatzacoalcos'].includes(id)) out.petrolero = v[1] / T_PETROLERO;
-    else out.tanque += v[1] / T_TANQUE;
+    else out.tanque += (v[1] / T_TANQUE) * (f?.petroleo ?? 1);
   }
   const a = ABASTO[id];
   if (a) out.abastecedor = (a[0] + (a[1] - a[0]) * u) / T_ABASTECEDOR;
@@ -472,10 +473,10 @@ export class TraficoPuerto {
   }
 
   /** The ships in the harbour at game hour `horas`. */
-  ver(horas: number, e: EstadoPuerto | undefined): BuqueVisto[] {
+  ver(horas: number, e: EstadoPuerto | undefined, f?: Factores): BuqueVisto[] {
     if (horas < this.#desde || horas > this.#hasta + 20 * DIA) this.#empezar(horas - 8 * DIA);
     // `#hasta` is where the days drawn so far end: the next day starts there.
-    while (this.#hasta < horas + DIA) this.#dia(Math.round(this.#hasta / DIA), e);
+    while (this.#hasta < horas + DIA) this.#dia(Math.round(this.#hasta / DIA), e, f);
     // Forget what's long gone.
     if (this.visitas.length > 400) this.visitas = this.visitas.filter((v) => v.sale > horas - DIA);
     const out: BuqueVisto[] = [];
@@ -495,9 +496,9 @@ export class TraficoPuerto {
   }
 
   /** Day `d`'s arrivals, by kind, each given a berth when one frees and the port is open. */
-  #dia(d: number, e: EstadoPuerto | undefined) {
+  #dia(d: number, e: EstadoPuerto | undefined, f?: Factores) {
     const t0 = d * DIA;
-    const año = escalasAño(this.id, e, t0);
+    const año = escalasAño(this.id, e, t0, f);
     const azar = aleatorio(semillaDe(`${this.id}:${d}`));
     const llegan: { tipo: TipoBuque; t: number; n: number }[] = [];
     for (const tipo of Object.keys(año) as TipoBuque[]) {

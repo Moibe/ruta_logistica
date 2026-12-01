@@ -510,6 +510,70 @@ Una terminal cedida paga lo que el contrato de ICAVE en Veracruz: 60.50 pesos po
 
 Como referencia real: en 2021 la segunda terminal de contenedores de Manzanillo pagó 747.4 mdp y la de Lázaro Cárdenas 821.2 (ASF). En Lázaro Cárdenas, de 21 contratos, 4 se dieron por concurso y 17 por adjudicación directa.
 
+**Los contratos que vencen.** Las terminales que ya operaban al empezar la partida tienen su contrato, con la fecha en que vencía en diciembre de 2018 (`src/lib/domain/datos/cesiones.json`, corte 2026-12-01). Son 82 contratos en 11 puertos. Las fechas salen del Programa Maestro de Desarrollo Portuario de Veracruz, Lázaro Cárdenas, Altamira, Tampico y Progreso, de los contratos de Tuxpan en su portal de transparencia y de datos sueltos (Cuenta Pública, prensa) para Manzanillo, Ensenada, Mazatlán, Topolobampo y Coatzacoalcos. Muchos contratos que hoy aparecen renovados vencían entre 2019 y 2021: en el juego empiezan sin renovar. Los contratos firmados después de 2018 no están; esas terminales son obras del jugador.
+
+- **El aviso:** 18 meses antes de vencer, el contrato pide decisión. La pestaña Contratos del puerto los cuenta y el puerto lleva un punto ámbar en el mapa.
+- **Prorrogar:** al mismo operador, con la misma tarifa, por lo que duró el contrato (Ley de Puertos), sin pasar de la concesión del puerto. Se firma ese día.
+- **Volver a licitar:** 15 meses de concurso. El ganador paga 1.9 veces lo de antes: la proporción entre las dos ofertas del concurso de Lázaro Cárdenas de 2012 (4,236 y 2,230 mdp). El contrato nuevo dura 20 años, como los que se licitaron desde 2023. La mitad de las veces gana otro operador, y la terminal trabaja a la mitad seis meses mientras cambia de manos (estimación del juego). Si se firma después de que vence, la terminal está parada mientras tanto.
+- **Dejarlo vencer:** la terminal se para y deja de pagar; se puede licitar después. Una terminal de contenedores, granel o carga general se lleva su parte del comercio de ese tipo del puerto, por superficie entre las de su tipo (o por lo que pagan donde la superficie no se conoce); si la lista del puerto no es completa, esa parte se multiplica por lo que la lista cubre (estimación del juego). La terminal de Pemex es el combustible del puerto: parada, el puerto no importa combustible y los buques tanque no cargan ni descargan ahí. Los contratos de Pemex y de la CFE se deciden como los demás.
+- **La concesión:** las administraciones portuarias recibieron su concesión en 1994 a 50 años, y ningún contrato pasa de ahí: Manzanillo vence el 1 de febrero de 2044 (DOF), Altamira hacia el 30 de junio de 2044 y los demás hacia fines de 2044 (estimación del juego). Veracruz ya tiene contratos hasta 2046 y el juego no le pone tope. El jugador puede prorrogar la concesión 50 años, como la SEMAR en 2026 con Ensenada, Manzanillo y Lázaro Cárdenas.
+
+**El dinero de los contratos.** Lo que cobra cada administración por sus cesiones es su ingreso real (Cuenta Pública) por la parte que pesan las cesiones: Veracruz 53.4 % (2024), Manzanillo 56.3 % (2024), Lázaro Cárdenas 69 % (2024), Altamira 52.8 % (2021), Tampico 52 % (2024), Progreso 47 % (2023); los demás 55 %, el promedio (estimación del juego). Un contrato con pago publicado (ASF) pesa lo que pagó entre lo que cobró el puerto ese año. Los demás se reparten lo que queda, por superficie: todo si la lista es la del puerto entero, o su parte de los contratos que faltan. Lo que una decisión cambia (una terminal parada que no paga, un concurso que paga más) cambia el ingreso del puerto, y a la caja de los puertos le llega la parte que va a obras (26.4 %).
+
+**En el modo Realidad** cada contrato está como estaba: las prórrogas que pasaron (Pemex en sus cinco puertos en 2019, Andino en Tuxpan en 2020, la terminal de contenedores de Progreso hasta 2033…) y las concesiones prorrogadas en 2026. Un contrato que venció sin que se publicara nada siguió operando: el juego lo da por prorrogado.
+
+Los 45 contratos que vencen hasta 2035:
+
+| Puerto | Cesionario | Objeto | Vence | En la realidad |
+|---|---|---|---|---|
+| Progreso | Pemex Logística (del Estado) | Terminal de hidrocarburos | 1 may 2019 | Prorrogado hasta el 1 may 2039 |
+| Veracruz | Almacenadora Colmex | Usos múltiples | 18 jul 2019 | Prorrogado hasta el 18 jul 2039 |
+| Veracruz | Pemex Logística (del Estado) | Terminal de petróleo y derivados | 7 oct 2019 | Prorrogado hasta el 7 oct 2039 |
+| Tampico | Pemex Logística (del Estado) | Terminal Madero: petróleo y derivados | 7 oct 2019 | Prorrogado hasta el 7 oct 2039 |
+| Tuxpan | Pemex Logística (del Estado) | Terminal de petróleo y derivados | 7 oct 2019 | Prorrogado hasta el 7 oct 2039 |
+| Lázaro Cárdenas | Pemex Logística (del Estado) | Terminal de petróleo y derivados | 8 oct 2019 | Prorrogado hasta el 7 oct 2039 |
+| Veracruz | Excellence Sea & Land | Fluidos | 18 ene 2020 | Prorrogado hasta el 18 ene 2040 |
+| Lázaro Cárdenas | Corporación del Balsas | Metales y minerales | 14 jun 2020 | — |
+| Veracruz | Servicios Especiales Portuarios | Granel mineral | 23 jun 2020 | Prorrogado hasta el 23 jun 2035 |
+| Progreso | SSA México | Terminal de cruceros | 7 nov 2020 | Prorrogado hasta el 7 nov 2040 |
+| Lázaro Cárdenas | AAK México | Aceites vegetales | 13 dic 2020 | — |
+| Veracruz | SSA México | Usos múltiples | 1 ene 2021 | Prorrogado hasta el 31 dic 2044 |
+| Veracruz | Servicios Maniobras y Almacenamientos de Veracruz | Contenedores y acero | 19 sep 2021 | Prorrogado hasta el 19 sep 2036 |
+| Tuxpan | Andino Terminales | Petroquímicos y petrolíferos | 4 jul 2022 | Prorrogado hasta el 4 jul 2042 |
+| Lázaro Cárdenas | Grupo Fertinal | Fertilizantes | 14 oct 2023 | — |
+| Altamira | Container Care | Depósito de contenedores | 31 oct 2024 (aprox.) | Prorrogado hasta el 29 jun 2034 |
+| Altamira | Inmobiliaria Portuaria de Altamira | Carga general | 30 jun 2025 (aprox.) | Prorrogado hasta el 9 ene 2044 (aprox.) |
+| Progreso | Terminal de Contenedores de Yucatán (APM Terminals) | Terminal de contenedores | 30 jun 2025 | Prorrogado hasta el 15 abr 2033 |
+| Lázaro Cárdenas | ArcelorMittal Portuarios | Terminal de usos múltiples I (mineral y acero) | 25 ago 2025 | — |
+| Altamira | Terminal Marítima de Altamira | Graneles | 31 ago 2025 (aprox.) | Prorrogado hasta el 31 ago 2036 |
+| Altamira | Ineos Styrolution | Químicos | 19 sep 2025 (aprox.) | Prorrogado hasta el 30 jun 2044 |
+| Lázaro Cárdenas | Promotora Inmobiliaria del Balsas | Terminal de usos múltiples II | 11 feb 2027 | — |
+| Tuxpan | Terminal Portuaria de Tuxpan | Granel agrícola | 31 mar 2027 | — |
+| Tampico | Insumos y Servicios Agrícolas de Occidente | Minerales | 14 abr 2029 | — |
+| Lázaro Cárdenas | CFE (del Estado) | Carbón y cenizas (central de Petacalco) | 8 abr 2030 | — |
+| Progreso | Multisur | Granel agrícola | 23 jun 2030 | — |
+| Tuxpan | Termigas | Gas LP | 30 sep 2030 | — |
+| Tampico | Proteínas de Tamaulipas | Fertilizantes y granos | 15 dic 2030 | — |
+| Progreso | Diques Peninsulares | Astillero | 14 mar 2031 | — |
+| Altamira | Industrias Negromex | Petroquímicos | 16 jun 2031 | — |
+| Tuxpan | Tuxpan Port Terminal | Terminal de contenedores | 18 jul 2031 | Prorrogado hasta el 23 jul 2044 |
+| Coatzacoalcos | Smart Pass (Grupo Logra) | Fluidos | 31 ago 2031 (aprox.) | — |
+| Veracruz | Cargill de México | Granel agrícola | 15 oct 2031 | — |
+| Veracruz | Vopak México | Fluidos y químicos | 15 nov 2031 | — |
+| Lázaro Cárdenas | Terminales Portuarias del Pacífico | Granel mineral y acero | 21 dic 2031 | — |
+| Mazatlán | Terminal Marítima Mazatlán (Hapag-Lloyd) | Terminal de usos múltiples | 26 mar 2032 (aprox.) | — |
+| Lázaro Cárdenas | LC Multipurpose Terminal (Hutchison) | Terminal de usos múltiples III | 11 ene 2033 | — |
+| Lázaro Cárdenas | LC Terminal Portuaria de Contenedores (Hutchison) | Primera terminal de contenedores | 16 abr 2033 | — |
+| Altamira | Vopak | Químicos | 31 ago 2033 | — |
+| Altamira | Terminal Petroquímica Altamira | Fluidos | 30 jun 2034 | — |
+| Lázaro Cárdenas | Corporación del Balsas | Metales y minerales | 15 jul 2034 | — |
+| Lázaro Cárdenas | Infraestructura Portuaria del Golfo | Granel agrícola | 1 ene 2035 | — |
+| Altamira | Cooper T. Smith de México | Minerales y carga general | 21 may 2035 | — |
+| Progreso | Hidrocarburos del Sureste | Fluidos | 30 may 2035 | — |
+| Tuxpan | Terminales Marítimas Transunisa | Carga general y fluidos | 31 oct 2035 (aprox.) | — |
+
+Otros 27 vencen de 2036 a 2046. De 10 contratos de Manzanillo no se publicó el vencimiento: no vencen en el juego, pero pesan en su dinero y en su comercio.
+
 **La aduana y la recaudación.** Cada puerto muestra su aduana con la recaudación de 2025 (ANAM) y el valor de sus operaciones. Una aduana recauda por tonelada lo que recaudó en 2025 entre las toneladas de su puerto (SEMAR, 2024): Manzanillo unos 6,176 pesos, Veracruz 5,441, Progreso 2,795. Lo que las obras suman de comercio le suma recaudación a ese ritmo.
 
 Esa recaudación es de la Federación, que la reparte en todo su gasto. A la **caja de Infraestructura** le llega la parte que el presupuesto le da a los trenes: el presupuesto de trenes del año entre el gasto neto total del sector público (Cuenta Pública 2018 a 2025, PEF 2026, proyecto 2027). Es 0.19 % en 2019, 0.56 % en 2021, 2.25 % en 2024 y 1.45 % en 2027. Mandarla completa a la caja no se puede: Manzanillo sola recaudó 185.6 mil millones en 2025, y un +120 % superaría varias veces el presupuesto de trenes. El panel de cada puerto dice cuánto recauda de más y cuánto de eso llega a Infraestructura.
@@ -610,6 +674,8 @@ En una partida de prueba de tres meses, los nortes demoran al buque tanque del G
 - Cruceros y autos por puerto: las cifras de la SEMAR están en la ficha de cada puerto. Solo los cruceros de Ensenada tienen efecto en el juego, por su dársena.
 - Los rendimientos de cada puerto (toneladas y cajas por hora en muelle, SEMAR desde 2021): el juego usa horas por clase iguales en todos los puertos y solo las cambia con las obras.
 - La terminal de cruceros II de Ensenada: su convocatoria depende de que se prorrogue la concesión.
+- Los vencimientos de casi todos los contratos de Manzanillo (su Programa Maestro no está en línea), de Ensenada, Mazatlán, Topolobampo, Dos Bocas y La Paz; las cuotas por m² y por tonelada de casi todos los contratos (en Tuxpan vienen testadas).
+- Los contratos de Ciudad del Carmen (servicios petroleros: Schlumberger, Halliburton, Cotemar): su administración es estatal y no publica ingresos en la Cuenta Pública federal.
 
 **Fuentes.**
 - Presidencia, versión estenográfica de la conferencia del 23 de julio de 2025: plan de modernización de puertos 2025–2030 (55,179 mdp públicos y 241,051 privados), con las obras y montos por puerto: <https://www.gob.mx/presidencia/es/articulos/version-estenografica-conferencia-de-prensa-de-la-presidenta-claudia-sheinbaum-pardo-del-23-de-julio-de-2025>
@@ -628,6 +694,17 @@ En una partida de prueba de tres meses, los nortes demoran al buque tanque del G
 - ASF, auditoría 2021-0005 a la ASIPONA Manzanillo: 12 contratos de cesión; la segunda terminal de contenedores pagó 747.4 mdp (438.8 fijos y 308.6 variables) y la primera 446.3: <https://www.asf.gob.mx/Trans/Informes/IR2021c/Documentos/Auditorias/2021_0005_a.pdf>
 - ASF, auditoría 2023-0008 a la ASIPONA Progreso: lo que pagó cada cesionario en 2023 (la terminal de contenedores 61.2 mdp, Pemex Logística 81.3): <https://www.asf.gob.mx/Trans/Informes/IR2023a/Documentos/Auditorias/2023_0008_a.pdf>
 - Ley de Puertos (reforma del 7 de diciembre de 2020), artículos 23, 24, 51 y 53: concesiones y contratos de cesión parcial de derechos, por concurso público: <https://www.diputados.gob.mx/LeyesBiblio/pdf/65_071220.pdf>
+- ASIPONA Veracruz, Programa Maestro de Desarrollo Portuario 2022–2027 (sello del 4 de marzo de 2025, págs. 9–10): cesionarios, objeto, registro, vigencia y superficie: <https://www.puertodeveracruz.com.mx/wp-content/uploads/2026/11/PMDP%202022-2027%20Aut_27%20oct%202026.pdf>
+- API Lázaro Cárdenas, Programa Maestro de Desarrollo Portuario 2015–2020 (págs. 6–7), copia del Archivo de Internet: cesionarios, registro, vigencia y superficie: <http://web.archive.org/web/20160508213241/http://www.puertolazarocardenas.com.mx/Docs%20pdf/marcolegal/pmdp%202015_2020.pdf>
+- ASIPONA Altamira, Programa Maestro de Desarrollo Portuario 2026–2031 (págs. 34–37): cesionarios, registro y vencimiento: <https://puertoaltamira.com.mx/upl/sec/PMDP_2026-2031_v.f.pdf>
+- ASF, auditoría 2021-0001 a la ASIPONA Altamira (págs. 8–10): 24 cesionarios pagaron 699.4 mdp en 2021, 52.8 % de sus ingresos, y lo que pagó cada uno de los ocho revisados: <https://www.asf.gob.mx/Trans/Informes/IR2021c/Documentos/Auditorias/2021_0001_a.pdf>
+- ASIPONA Tampico, Programa Maestro de Desarrollo Portuario (págs. 11–12) y lista de cesionarios vigentes a julio de 2026: <https://puertodetampico.com.mx/wp-content/uploads/2025/05/Cesionarios_Vigentes_Julio_2026.pdf>
+- ASIPONA Tuxpan, contratos de cesión y sus convenios en versión pública (SIPOT; las cuotas vienen testadas): <https://sipot.puertotuxpan.com.mx/GC/2024/CESIONARIOS/>
+- ASIPONA Progreso, Programa Maestro de Desarrollo Portuario 2020–2025 (tabla 4, pág. 13): cesionarios y vigencias: <https://www.puertosyucatan.com/qs/files/2025/PMDP%202020-2025%20AUTORIZADO%20SEP%2025%20web.pdf>
+- DOF, prórroga de la concesión de la ASIPONA Ensenada hasta el 1 de julio de 2094 (firmada el 3 de agosto de 2026): <https://sidof.segob.gob.mx/notas/docFuente/5797803>
+- DOF, 1 de octubre de 2026: prórroga de la concesión de la ASIPONA Manzanillo del 2 de febrero de 2044 al 1 de febrero de 2094 (firmada el 14 de septiembre de 2026): <https://sidof.segob.gob.mx/notas/docFuente/5800044>
+- DOF, 27 de enero de 2026, índice (pág. 60): prórroga de la concesión de la ASIPONA Lázaro Cárdenas (el plazo no se leyó): <https://www.diputados.gob.mx/LeyesBiblio/dof/2026/ene/DOF_27ene26.pdf>
+- SHCP, Cuenta Pública 2024, notas a los estados financieros de cada ASIPONA: lo que cobraron por cesiones (Manzanillo 1,876.7 de 3,331.6 mdp; Lázaro Cárdenas 1,578.8 de 2,289.7; Veracruz 1,607.6 de 3,011.4; Tampico 219.9 de 422.2): <https://www.cuentapublica.hacienda.gob.mx/es/CP/TomoVII-2024>
 - SHCP, Cuenta Pública 2018 y 2024, tomo VII: ingresos por venta de bienes y servicios de cada ASIPONA, y sus programas y proyectos de inversión pagados en 2024: <https://www.cuentapublica.hacienda.gob.mx/es/CP/TomoVII-2024>
 - Gobierno de Yucatán y ASIPONA Progreso, ampliación del puerto de altura: canal de −11.75 a −13.30 m, plataformas de 34 a 114 ha, 16 posiciones nuevas, 2025–2028: <https://www.puertosyucatan.com/ampli/1.%20INFO%20GENERAL.pdf>
 - Progreso Hoy (prensa regional), octubre de 2026: la primera fase (canal) ejerció 1,630 mdp y el dragado de las plataformas empezó en noviembre de 2026: <https://progresohoy.com/noticias/diaz-mena-y-marina-revisan-avances-del-puerto-de-progreso-10192117/>

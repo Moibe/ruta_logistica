@@ -142,6 +142,8 @@
   --ks-ff3232-a700: rgba(255, 50, 50, 0.7);
   --ks-ff3232-a800: rgba(255, 50, 50, 0.8);
   --ks-ff3b3b: #ff3b3b;
+  --ks-ff7a7a: #ff7a7a;
+  --ks-ffb020: #ffb020;
   --ks-ffd166: #ffd166;
   --ks-ffd166-a100: rgba(255, 209, 102, 0.1);
   --ks-ffd166-a120: rgba(255, 209, 102, 0.12);
@@ -203,6 +205,7 @@
   --kt-fde68a: #fde68a;
   --kt-ff6b6b: #ff6b6b;
   --kt-ff9b9b: #ff9b9b;
+  --kt-ffb020: #ffb020;
   --kt-ffc1c1: #ffc1c1;
   --kt-ffc2c2: #ffc2c2;
   --kt-ffd0d0: #ffd0d0;
@@ -354,6 +357,8 @@
   --ks-ff3232-a700: rgba(252, 0, 0, 0.7);
   --ks-ff3232-a800: rgba(252, 0, 0, 0.8);
   --ks-ff3b3b: #ff0000;
+  --ks-ff7a7a: #ff1313;
+  --ks-ffb020: #d88c00;
   --ks-ffd166: #cf9000;
   --ks-ffd166-a100: rgba(207, 144, 0, 0.1);
   --ks-ffd166-a120: rgba(207, 144, 0, 0.12);
@@ -415,6 +420,7 @@
   --kt-fde68a: #7e6500;
   --kt-ff6b6b: #9f0000;
   --kt-ff9b9b: #8a0000;
+  --kt-ffb020: #956000;
   --kt-ffc1c1: #7a0000;
   --kt-ffc2c2: #7a0000;
   --kt-ffd0d0: #740000;

@@ -93,6 +93,7 @@
   import { LARGO_TREN_KM, type Tren } from '$lib/domain/trenes';
   import type { Barco } from '$lib/domain/barcos';
   import { sim, type Unidad } from '$lib/state/simulacion.svelte';
+  import { pendientes } from '$lib/domain/cesiones';
   import { grupoDueño, tablero } from '$lib/state/tablero.svelte';
   import { duracion, estadoUnidad, km as fmtKm } from '$lib/ui/formato';
   import { loadMexico, type EstadoProps, type IslaProps, type MexicoGeometry } from './mexico';
@@ -1919,6 +1920,14 @@
         ctx.strokeStyle = 'rgba(3, 9, 18, 0.9)';
         ctx.lineWidth = 1;
         ctx.stroke();
+        // An amber dot: a terminal's contract waits for a decision (about to run out, or run out).
+        if (sim.modo === 'juego' && pendientes(sim.cesiones.get(p.id), sim.horas) > 0) {
+          ctx.beginPath();
+          ctx.arc(x + s * 0.95, y - s * 0.95, 2.8, 0, 2 * Math.PI);
+          ctx.fillStyle = '#ffb020';
+          ctx.fill();
+          ctx.stroke();
+        }
         ctx.globalAlpha = 1;
         const R = s + 2;
         taken.push([x - R, y - R, x + R, y + R]);
@@ -4062,6 +4071,12 @@
       {@const rail = lineaTrazado || servicio(`puerto:${hovered.puerto.id}`)}
       {#if rail}<span class="tip-rail" class:mar={tablero.trazando && tablero.tipoNuevo === 'barco'}>{rail}</span>{/if}
       {@render aduana(`puerto:${hovered.puerto.id}`)}
+      {#if sim.modo === 'juego'}
+        {@const n = pendientes(sim.cesiones.get(hovered.puerto.id), sim.horas)}
+        {#if n > 0}
+          <span class="tip-sub tip-aviso">{n === 1 ? 'Un contrato de terminal espera' : `${n} contratos de terminal esperan`} tu decisión (entra al puerto, pestaña Contratos)</span>
+        {/if}
+      {/if}
       {@const com = comercioDe(`puerto:${hovered.puerto.id}`)}
       {#if com}
         <span class="tip-sub tip-mar">
@@ -5254,6 +5269,10 @@
   /* Sea trade: the sea colour. */
   .tip-mar {
     color: var(--kt-7dd3fc);
+  }
+
+  .tip-aviso {
+    color: var(--kt-ffb020);
   }
 
   .energia-nivel.critico {
