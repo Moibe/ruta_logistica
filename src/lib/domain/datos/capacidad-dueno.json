@@ -1,0 +1,13 @@
+{
+  "corte": "2018-12-31",
+  "unidad": "MW",
+  "cfe": 41460,
+  "pie": 13406,
+  "privados": 15186,
+  "privadosDetalle": { "autoabastecimiento": 7795, "cogeneracion": 2687, "pequenaProduccion": 85, "generadoresLie": 4619 },
+  "total": 70053,
+  "dato": "Capacidad instalada al 31 de diciembre de 2018 por tipo de permiso: CFE 41,460 MW (59.2 %), productores independientes que venden toda su energía a la CFE 13,406 (19.1 %) y los demás privados 15,186 (21.7 %: autoabastecimiento 7,795, cogeneración 2,687, pequeña producción 85 y generadores de la Ley de la Industria Eléctrica 4,619); 70,053 MW en total. De los privados se cuenta la capacidad que entregan a la red.",
+  "fuente": "SENER, PRODESEN 2019–2033, capítulo V, tabla 5.1 «Capacidad instalada por Gerencia de Control Regional y tipo de permiso» y figura 5.4",
+  "url": "https://www.gob.mx/cms/uploads/attachment/file/475497/PRODESEN_V.pdf",
+  "nota": "El PRODESEN 2020–2034 (anexos 4.3h a 4.3n) da otras cifras para 2018 (CFE 43,493; PIE 13,620; Pemex 921; privados 14,925; total 72,958). El juego usa la tabla 5.1, la del año."
+}

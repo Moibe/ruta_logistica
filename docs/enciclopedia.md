@@ -108,6 +108,8 @@ superior derecha, junto al presupuesto, abre esta misma página (`/enciclopedia`
 | [OpenStreetMap](https://www.openstreetmap.org/) | El trazo del oleoducto Nuevo Teapa–Salina Cruz | Consultado el 22 de noviembre de 2026 | ODbL, © colaboradores de OpenStreetMap |
 | [INEGI, PIB por Entidad Federativa, base 2018](https://www.inegi.org.mx/programas/pibent/2018/) | Valor agregado de las actividades primarias y secundarias de cada estado y de la extracción de petróleo, 2018–2023 (2023 preliminar): el reparto de la carga nacional | 2024 | Dato oficial público |
 | [CENACE, circunscripción de las regiones](https://www.cenace.gob.mx/Docs/16_MARCOREGULATORIO/CENACEOrganizacion/(DOF%202018-05-15%20CENACE)%20Circunscripci%C3%B3n%20territorial%20GCR.pdf) | Qué estados y municipios forman cada región del sistema eléctrico | DOF, 15 de mayo de 2018 | Documento oficial público |
+| [SENER, PRODESEN 2019–2033, capítulo V](https://www.gob.mx/cms/uploads/attachment/file/475497/PRODESEN_V.pdf), tabla 5.1 y figura 5.4 | Capacidad instalada al 31 de diciembre de 2018 por tipo de permiso: CFE, productores independientes, autoabastecimiento, cogeneración, pequeña producción y generadores | 2019 | Documento oficial público |
+| SENER, [PRODESEN 2020–2034, anexos](https://www.gob.mx/cms/uploads/attachment/file/610963/Cap9_-_Anexos_Infraestructura_del_Sistema_Ele_ctrico_Nacional_WEB.pdf), y CFE, [Informe Anual 2024](https://gaceta.diputados.gob.mx/PDF/66/2025/ago/Cfe-20250811.pdf) | Capacidad por dueño a fines de 2018 y 2019; capacidad de la CFE año por año de 2019 a 2024 | 2020 y 2025 | Documento oficial público |
 | [CNE, lista de permisos de generación](https://www.gob.mx/cms/uploads/attachment/file/1115484/E4_Tabla_p_blica_Oct26.xlsx) | Las centrales privadas que entraron (o entrarán) desde 2019: capacidad, tecnología, fecha y municipio; inversión estimada de varias de la CFE | Al 31 de octubre de 2026 | Documento oficial público |
 | [CFE, Informe Anual 2024](https://www.cfe.gob.mx/finanzas/reportes-financieros/Reportes%20Anuales%20Documentos/Informe%20Anual%202024.pdf) y [Programa de Desarrollo 2026–2030](https://www.cfe.gob.mx/finanzas/Documents/ProgramaDesarrollo-26.pdf) | Costo de las centrales de la CFE, inicio de obra y avance físico de cada una al cierre de 2024; lo que la CFE invierte al año en centrales propias y cuándo entraron Salamanca, El Sauz II y Villa de Reyes | 2025 y 2026 | Documento oficial público |
 | [CFE, boletines de Manzanillo III](https://app.cfe.mx/Aplicaciones/OTROS/Boletines/boletin?i=10527), [Elvia Carrillo Puerto](https://app.cfe.mx/Aplicaciones/OTROS/Boletines/boletin?i=10576) y [Puerto Peñasco](https://app.cfe.mx/Aplicaciones/OTROS/Boletines/boletin?i=3788) | Fecha y MW de entrada en operación de esas centrales | 2023 y 2026 | Documento oficial público |
@@ -4016,6 +4018,38 @@ centrales por tecnología (llenas las de la CFE, como anillo las privadas; punte
 en curso). Mulegé se pinta aparte, con una línea punteada donde termina: su límite con Comondú
 y Loreto, del Marco Geoestadístico del INEGI. Al pasar el cursor por un estado, su región (o
 Mulegé) dice sus márgenes y su demanda; por una central, su capacidad, dueño y fecha. La ficha de cada polo dice si su región tiene energía.
+
+**De quién es la capacidad.** El panel de *Electricidad* de la barra de arriba trae un pastel
+con la capacidad instalada del país por dueño. Arranca con la de fin de 2018 por tipo de permiso
+(SENER, PRODESEN 2019–2033, tabla 5.1):
+
+| Dueño | MW | Parte |
+| --- | ---: | ---: |
+| CFE | 41,460 | 59.2 % |
+| Productores independientes, que le venden toda su energía a la CFE | 13,406 | 19.1 % |
+| Los demás privados: autoabastecimiento 7,795, cogeneración 2,687, pequeña producción 85, generadores de la Ley de la Industria Eléctrica 4,619 | 15,186 | 21.7 % |
+| **Total** | **70,052** | |
+
+El PRODESEN suma 70,053 por redondeo. De los privados cuenta lo que entregan a la red.
+
+Desde ahí, el pastel suma:
+
+- las centrales privadas que entran en su fecha, que cuentan en «los demás privados» aunque
+  alguna sea de un productor independiente;
+- las centrales de la CFE que construye el jugador.
+
+Sin obras de la CFE, el juego da 77,390 MW a fines de 2019 y 88,272 a fines de 2024; los privados
+pasan del 40.8 % al 53.0 %. Las cifras oficiales son 78,447 MW en 2019 (PRODESEN 2020–2034, anexos
+4.3o a 4.3t) y 90,543 en 2024 (PLADESE 2025–2039). La diferencia son las centrales que la CFE sí
+construyó: su capacidad pasó de 41,272.6 MW en 2019 a 45,116.6 en 2024 (CFE, Informe Anual 2024).
+
+**Lo que el juego no cuenta:** la compra de 13 centrales de Iberdrola en 2023, que pasaron a un
+fondo del Estado (FONADIN). Por eso el juego no tiene la subida de la parte del Estado que la
+SENER reporta en la generación de 2024.
+
+Otra edición del PRODESEN (2020–2034, anexos 4.3h a 4.3n) da para 2018 CFE 43,493, productores
+independientes 13,620, Pemex 921 y privados 14,925; en total 72,958. El juego usa la tabla del
+mismo año.
 
 ### El petróleo
 

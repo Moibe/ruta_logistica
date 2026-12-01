@@ -3,7 +3,8 @@
   import { sim } from '$lib/state/simulacion.svelte';
   import { tablero } from '$lib/state/tablero.svelte';
   import { añoCompleto, FEDERAL } from '$lib/domain/presupuesto';
-  import { CAJA_CFE_MES, ENERGIA } from '$lib/domain/energia';
+  import { CAJA_CFE_MES, CAPACIDAD_2018, ENERGIA, repartoPorDueño } from '$lib/domain/energia';
+  import { tema } from './tema.svelte';
   import { km, mdp, personas } from './formato';
   import { añoDe } from '$lib/domain/calendario';
   import { DESABASTO, deerParkEstimado, delPais, MDP_POR_PIPA, nombrePuerta, REAL_COMBUSTIBLES, realDelAño, usdPorBarrilDeerPark } from '$lib/domain/combustibles';
@@ -146,8 +147,37 @@
     const regiones = [...rs]
       .sort((a, b) => a.margenMinimo - b.margenMinimo)
       .map((r) => ({ nombre: r.region.nombre, tarde: r.margen.tarde, noche: r.margen.noche, nivel: r.nivel, texto: NIVEL[r.nivel] }));
-    return { margen, demanda, criticas: criticas.length, justas: justas.length, detalle, regiones };
+    return { margen, demanda, criticas: criticas.length, justas: justas.length, detalle, regiones, dueños: rebanadas(repartoPorDueño(rs)) };
   });
+
+  /**
+   * The electricity panel's pie: the State's capacity (the CFE) against the private one, the
+   * independent producers that sell it all to the CFE apart. Each slice with its share and where
+   * it starts, for a ring drawn with `stroke-dasharray` (`pathLength` 100).
+   */
+  /** The pie's colours, picked for each theme (translated, the two private violets would merge): the CFE's yellow, two violets. */
+  const COLOR_DUEÑO = {
+    cfe: { oscuro: '#fde68a', claro: '#d9a406' },
+    pie: { oscuro: '#c4b5fd', claro: '#b7a4f4' },
+    privados: { oscuro: '#8b5cf6', claro: '#5b2bc9' },
+  };
+  const colorDueño = (c: { oscuro: string; claro: string }) => (tema.actual === 'claro' ? c.claro : c.oscuro);
+
+  function rebanadas(r: ReturnType<typeof repartoPorDueño>) {
+    const partes = [
+      { id: 'cfe', nombre: 'Estado · CFE', mw: r.cfe, color: COLOR_DUEÑO.cfe },
+      { id: 'pie', nombre: 'Privados · le venden a la CFE', mw: r.pie, color: COLOR_DUEÑO.pie },
+      { id: 'privados', nombre: 'Privados · los demás', mw: r.privados, color: COLOR_DUEÑO.privados },
+    ];
+    let inicio = 0;
+    const lista = partes.map((p) => {
+      const pct = (p.mw / r.total) * 100;
+      const x = { ...p, pct, inicio };
+      inicio += pct;
+      return x;
+    });
+    return { lista, total: r.total, privados: ((r.pie + r.privados) / r.total) * 100, nuevasCfe: r.nuevasCfe, nuevasPrivadas: r.nuevasPrivadas };
+  }
 
   /** The electricity panel: it drops under its cell while the cursor is on it (it replaces the plain tooltip). */
   type CualPanel = 'elec' | 'carga' | 'refino' | 'presupuesto';
@@ -713,6 +743,37 @@
         País: <b class="mono">{electricidad.margen.toFixed(1)} %</b> en el pico más apretado, con
         <b class="mono">{Math.round(electricidad.demanda).toLocaleString('es-MX')}</b> MW de demanda
       </p>
+      <!-- Who owns the capacity: the State against the private plants. -->
+      <div class="pastel">
+        <svg viewBox="-1 -1 2 2" width="64" height="64" role="img" aria-label="Capacidad instalada por dueño">
+          {#each electricidad.dueños.lista as p (p.id)}
+            <circle
+              r="0.72"
+              pathLength="100"
+              stroke={colorDueño(p.color)}
+              stroke-dasharray="{p.pct} {100 - p.pct}"
+              stroke-dashoffset={-p.inicio}
+              transform="rotate(-90)"
+            />
+          {/each}
+        </svg>
+        <dl>
+          {#each electricidad.dueños.lista as p (p.id)}
+            <div>
+              <dt><span class="muestra" style:background={colorDueño(p.color)}></span>{p.nombre}</dt>
+              <dd class="mono">{Math.round(p.pct)} %</dd>
+            </div>
+          {/each}
+          <div class="total">
+            <dt>Privados en total</dt>
+            <dd class="mono">{Math.round(electricidad.dueños.privados)} %</dd>
+          </div>
+          <div>
+            <dt>Capacidad instalada</dt>
+            <dd class="mono">{Math.round(electricidad.dueños.total).toLocaleString('es-MX')} MW</dd>
+          </div>
+        </dl>
+      </div>
       <table>
         <thead>
           <tr><th>Región</th><th>Tarde</th><th>Noche</th><th></th></tr>
@@ -731,6 +792,11 @@
       <p class="elec-nota">
         <b class="critica">Crítica</b>: debajo del mínimo para operar, sus polos no se llenan. <b class="justa">Justa</b>: debajo de la
         reserva de planeación. Clic en la celda para ver la capa de energía.
+      </p>
+      <p class="elec-nota">
+        Dueños: lo de fin de 2018 (SENER, PRODESEN 2019–2033; de los privados, lo que entregan a la red), más
+        {Math.round(electricidad.dueños.nuevasPrivadas).toLocaleString('es-MX')} MW privados que entraron en su fecha y
+        {Math.round(electricidad.dueños.nuevasCfe).toLocaleString('es-MX')} de las centrales de la CFE que construiste.
       </p>
     </div>
   {/if}
@@ -901,6 +967,61 @@
 
   .elec-pais {
     margin: 0 0 0.5rem;
+  }
+
+  /* The owners' pie, a ring, with its slices listed beside it. */
+  .pastel {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0 0 0.6rem;
+  }
+
+  .pastel svg {
+    flex: none;
+  }
+
+  .pastel circle {
+    fill: none;
+    stroke-width: 0.5;
+  }
+
+  .pastel dl {
+    flex: 1;
+    margin: 0;
+    display: grid;
+    row-gap: 0.15rem;
+  }
+
+  .pastel dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .pastel dt {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .pastel dd {
+    margin: 0;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .pastel .muestra {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  .pastel .total {
+    margin-top: 0.15rem;
+    padding-top: 0.2rem;
+    border-top: 1px solid var(--line);
   }
 
   .elec-pais b {

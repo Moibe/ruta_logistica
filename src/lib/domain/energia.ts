@@ -1,4 +1,5 @@
 import DATOS from './datos/energia.json';
+import DUEÑO from './datos/capacidad-dueno.json';
 import { añoDecimal, horasDeFecha } from './calendario';
 import type { LonLat } from './geo';
 import { presupuestarObra, type PresupuestoObra } from './obrasVia';
@@ -161,6 +162,33 @@ const CAPACIDAD_INICIAL = new Map(
 
 /** Private plants in service at game hour `horas`. */
 export const privadasEnServicio = (horas: number) => PRIVADAS.filter((p) => p.desde <= horas);
+
+/** The country's installed capacity by owner at the end of 2018 (SENER, PRODESEN 2019–2033, table 5.1), with its source. */
+export const CAPACIDAD_2018 = DUEÑO;
+
+export type RepartoDueño = {
+  /** MW: the CFE's, the independent producers' that sell all to the CFE (PIE), and the other private plants'. */
+  cfe: number;
+  pie: number;
+  privados: number;
+  total: number;
+  /** Of those, what came in since 2018: the CFE plants built and the private plants in service on their dates. */
+  nuevasCfe: number;
+  nuevasPrivadas: number;
+};
+
+/**
+ * Who owns the country's capacity now: the official split at the end of 2018,
+ * plus the CFE plants built since (`mwCfe` of each region) and the private
+ * plants that came in on their dates (`mwPrivados`, all of them after 2018).
+ */
+export function repartoPorDueño(regiones: readonly EstadoRegion[]): RepartoDueño {
+  const nuevasCfe = regiones.reduce((s, r) => s + r.mwCfe, 0);
+  const nuevasPrivadas = regiones.reduce((s, r) => s + r.mwPrivados, 0);
+  const cfe = DUEÑO.cfe + nuevasCfe;
+  const privados = DUEÑO.privados + nuevasPrivadas;
+  return { cfe, pie: DUEÑO.pie, privados, total: cfe + DUEÑO.pie + privados, nuevasCfe, nuevasPrivadas };
+}
 
 export type EstadoRegion = {
   region: Region;
