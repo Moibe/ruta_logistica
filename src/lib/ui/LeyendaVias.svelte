@@ -31,6 +31,22 @@
     <svg class="flecha" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" /></svg>
   </button>
   {#if !panel.plegado}
+    <!-- What's drawn over the track whatever its colour: whose work it is and whether it runs. Above the
+         switch, since it holds in the three modes. -->
+    <span class="label situacion">Situación</span>
+    <ul class="leyenda">
+      <li><span class="raya estado"></span>Obra del Estado{sim.modo === 'realidad' ? ' en operación' : ''}</li>
+      <li><span class="raya en-obra"></span>En obra</li>
+      {#if sim.modo === 'realidad'}
+        <li><span class="raya anunciada"></span>Anunciada</li>
+      {:else}
+        <!-- A work the till can't pay for stops: its line turns red. -->
+        <li><span class="raya detenida"></span>Obra detenida</li>
+      {/if}
+      <li><span class="raya muerta"></span>Fuera de operación</li>
+    </ul>
+    <!-- The colour of the track: by class, owner or use. -->
+    <span class="label situacion">Color</span>
     <div class="modos" role="group" aria-label="Color de las vías">
       {#each MODOS as m (m.id)}
         <button class="modo" aria-pressed={tablero.modoVias === m.id} onclick={() => (tablero.modoVias = m.id)}>{m.label}</button>
@@ -55,21 +71,6 @@
         <li><span class="raya" style:background={COLOR_USO.cargada}></span>Cargada · los trenes frenan</li>
         <li><span class="raya" style:background={COLOR_USO.saturada}></span>Saturada · más de lo que cabe</li>
       {/if}
-    </ul>
-    <!-- What's drawn over the track in every mode: whose work it is and whether it runs. -->
-    <span class="label situacion">Situación</span>
-    <ul class="leyenda">
-      {#if tablero.modoVias !== 'dueño'}
-        <li><span class="raya estado"></span>Obra del Estado{sim.modo === 'realidad' ? ' en operación' : ''}</li>
-      {/if}
-      <li><span class="raya en-obra"></span>En obra</li>
-      {#if sim.modo === 'realidad'}
-        <li><span class="raya anunciada"></span>Anunciada</li>
-      {:else}
-        <!-- A work the till can't pay for stops: its line turns red. -->
-        <li><span class="raya detenida"></span>Obra detenida</li>
-      {/if}
-      <li><span class="raya muerta"></span>Fuera de operación</li>
     </ul>
   {/if}
 </section>
@@ -148,7 +149,7 @@
     color: #fff1cc;
   }
 
-  /* The rows that hold in every mode, under a line of their own. */
+  /* Each block's subtitle, under a line: the situation (every mode) and the colour (the switch). */
   .situacion {
     padding: 0.35rem 0.15rem 0;
     border-top: 1px solid var(--line);
