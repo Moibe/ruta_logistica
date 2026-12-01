@@ -86,7 +86,9 @@ saltar al siguiente libre.
   no cede su alto a la otra, y las barras plegadas quedan pegadas bajo el reloj: la columna
   termina antes de donde empieza el mapa, así que no tapan nada). Cada navegador recuerda cómo
   los dejó (`state/plegable.svelte.ts`, en `localStorage`, leído al montar porque el tablero se
-  arma en el servidor). Las cifras del tablero (puertos, ciudades, polos, km de vía, trenes y
+  arma en el servidor), y también el orden de la columna: cada panel se arrastra por su cabecera
+  (no por su lista) y se suelta encima de otro; una línea marca dónde caerá
+  (`state/columna.svelte.ts`, `orden` en `localStorage`; un panel nuevo se suma al final). Las cifras del tablero (puertos, ciudades, polos, km de vía, trenes y
   barcos) van bajo la barra del Erario, a ras de su borde izquierdo; como ahí cae Tijuana, el
   mapa empieza 134 px abajo en vez de 88 cuando se ven (desde 1,100 px). Las
   leyendas quedan abajo, a la derecha de esa columna, sobre el Pacífico, encima de la barra de
