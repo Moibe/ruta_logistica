@@ -120,26 +120,6 @@
     return { total: m.total, año: m.año, detalle };
   });
 
-  /** The infrastructure till (rail works and polos): what it holds, what reaches it and what came in and out of it this year. */
-  const detalleInfra = $derived(
-    `Infraestructura: ${mdp(cuenta.dinero)} de pesos (M: millones). Paga las vías y la urbanización de los polos.` +
-        (llegada ? String.fromCharCode(10) + llegada.detalle : '') +
-        (gastoPipas > 0 ? `${String.fromCharCode(10)}Pipas de emergencia por el desabasto: ${mdp(gastoPipas)} pagados de esta caja, entre comprarlas y operarlas.` : '') +
-        (trenesAño.km > 0
-          ? `${String.fromCharCode(10)}Tus trenes en ${trenesAño.año}: cobraron ${mdp(trenesAño.ingreso)} y costaron ${mdp(trenesAño.costo + trenesAño.paso)} ` +
-            `(${mdp(trenesAño.costo)} de operación y ${mdp(trenesAño.paso)} de derecho de paso en vía privada): ` +
-            `${trenesAño.ingreso >= trenesAño.costo + trenesAño.paso ? 'ganaron' : 'perdieron'} ${mdp(Math.abs(trenesAño.ingreso - trenesAño.costo - trenesAño.paso))}, ` +
-            `con ${Math.round(trenesAño.tkm / trenesAño.km).toLocaleString('es-MX')} toneladas a bordo en promedio.`
-          : '') +
-        (crudoAño.barriles > 0
-          ? `${String.fromCharCode(10)}Tus buques tanque en ${crudoAño.año}: llevaron ` +
-            (crudoAño.barriles < 1e6
-              ? `${Math.round(crudoAño.barriles / 1000).toLocaleString('es-MX')} mil barriles`
-              : `${(crudoAño.barriles / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 1 })} millones de barriles`) +
-            ` de crudo de exportación y cobraron ${mdp(crudoAño.mdp)} de flete.`
-          : '')
-  );
-
   /**
    * The country's electricity: its reserve margin at the tighter of the two peaks (the regions
    * summed: capacity over demand), and how many regions are short (critical: under the operating
@@ -170,7 +150,7 @@
   });
 
   /** The electricity panel: it drops under its cell while the cursor is on it (it replaces the plain tooltip). */
-  type CualPanel = 'elec' | 'carga' | 'refino';
+  type CualPanel = 'elec' | 'carga' | 'refino' | 'presupuesto';
   let panel = $state<{ cual: CualPanel; left: number } | null>(null);
   /** A cell's panel drops under it while the cursor (or focus) is on it: it replaces the plain tooltip. */
   const mostrar = (cual: CualPanel) => (e: Event) => {
@@ -321,15 +301,33 @@
   const alMes = (n: number) =>
     `+${n >= 1000 ? (n / 1000).toLocaleString('es-MX', { maximumFractionDigits: 1 }) + ' mil' : Math.round(n).toLocaleString('es-MX')}/mes`;
 
-  const detalleCfe =
-    `La CFE paga sus centrales con recursos propios, no con el presupuesto federal: ${mdp(ENERGIA.cajaCfeMdpAño)} al año ` +
-    '(Programa de Desarrollo CFE 2026–2030, proyectos propios de generación). Solo las centrales de la CFE se pagan de aquí.';
+  /** The four tills for Presupuesto's panel. */
+  const cajas = $derived([
+    { nombre: 'Infraestructura', clase: 'infra', paga: 'vías y polos', saldo: cuenta.dinero, mes: llegada?.total ?? 0, agotada: cuenta.dinero < 1 },
+    { nombre: 'CFE', clase: 'cfe', paga: 'centrales y gasoductos', saldo: sim.dineroCfe, mes: CAJA_CFE_MES, agotada: sim.dineroCfe < 1 },
+    {
+      nombre: 'Pemex',
+      clase: 'pemex',
+      paga: 'refinerías y fertilizantes',
+      saldo: sim.dineroPemex,
+      mes: sim.cajaPemexMes,
+      agotada: sim.dineroPemex < 1 && sim.cajaPemexMes > 0,
+    },
+    { nombre: 'Puertos', clase: 'puertos', paga: 'ampliaciones', saldo: sim.dineroPuertos, mes: sim.cajaPuertosMes, agotada: sim.dineroPuertos < 1 },
+  ]);
 
-  const detallePuertos =
-    'Caja de los puertos: de ella se pagan sus obras de ampliación. Le llega la parte de sus ingresos que las ASIPONA ponen en obra (26.4 %, Cuenta Pública) y lo que pagan los contratos de sus terminales. Se juega entrando a cada puerto.';
-  const detallePemex =
-    'Pemex paga sus refinerías con lo que el Gobierno Federal le transfiere para refinación: 6.1 mil millones al mes de 2019 a 2024 ' +
-    '(391 mil millones de enero de 2019 a abril de 2024) y 2.2 mil millones desde 2025 (Plan de Trabajo 2025–2030). Solo las obras de Pemex se pagan de aquí.';
+  /** What came in or out of the tills this year besides the monthly payments: your trains, the pipas, Deer Park. */
+  const notasCajas = $derived.by(() => {
+    const n: string[] = [];
+    if (trenesAño.km > 0) {
+      const neto = trenesAño.ingreso - trenesAño.costo - trenesAño.paso;
+      n.push(`Tus trenes en ${trenesAño.año} ${neto >= 0 ? 'dejaron' : 'costaron'} ${mdp(Math.abs(neto))} a Infraestructura (cobraron ${mdp(trenesAño.ingreso)}).`);
+    }
+    if (crudoAño.barriles > 0) n.push(`Tus buques tanque en ${crudoAño.año} cobraron ${mdp(crudoAño.mdp)} de flete por el crudo de exportación.`);
+    if (gastoPipas > 0) n.push(`Pipas de emergencia por el desabasto: ${mdp(gastoPipas)} de Infraestructura.`);
+    if (deerParkCaja) n.push(deerParkCaja.trim());
+    return n;
+  });
 
   /** What Deer Park, once Pemex's, left in its till this game year. */
   const deerParkCaja = $derived.by(() => {
@@ -500,26 +498,6 @@
    */
   const NIVELES = ['todo', 'sin-mar', 'corto', 'minimo', 'minimo justo'] as const;
 
-  /** The four tills (Infraestructura, CFE, Pemex, ports) drop down under Presupuesto from its arrow. */
-  let cajasAbiertas = $state(false);
-  let cajasEl = $state<HTMLElement>();
-  $effect(() => {
-    if (!cajasAbiertas) return;
-    // A click on the map or Escape folds them back; using any other control (the clock's speeds,
-    // the layers, the rosters…) leaves them open (the user's choice).
-    const fuera = (e: PointerEvent) => {
-      const t = e.target as Element;
-      if (cajasEl?.contains(t) || t.closest?.('.panel, button, input, label, a')) return;
-      cajasAbiertas = false;
-    };
-    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && (cajasAbiertas = false);
-    window.addEventListener('pointerdown', fuera, true);
-    window.addEventListener('keydown', tecla);
-    return () => {
-      window.removeEventListener('pointerdown', fuera, true);
-      window.removeEventListener('keydown', tecla);
-    };
-  });
   let nivel = $state<(typeof NIVELES)[number]>('todo');
   let barra: HTMLElement;
   const copias: HTMLElement[] = [];
@@ -606,30 +584,20 @@
       <span class="valor ir"><span class="conteo">Ver todas</span> {tablero.catalogo ? '×' : '→'}</span>
     </button>
   {:else}
-    <div
-      class="celda caja"
-      title={`Presupuesto: la suma de las cuatro cajas del Estado, ${mdp(sumaCajas)} de pesos (M: millones), y lo que les llega al mes. ` +
-        'Cada caja paga sus propias obras: Infraestructura, las vías y los polos; la CFE, sus centrales y gasoductos; Pemex, sus refinerías; ' +
-        'y los puertos, sus ampliaciones. La flecha las despliega.'}
+    <!-- The four tills' sum; its panel, like the other cells', drops down while the cursor is on it. -->
+    <button
+      class="celda caja capa-boton"
+      class:abierto={panel?.cual === 'presupuesto'}
+      aria-label={`Presupuesto: la suma de las cuatro cajas del Estado, ${mdp(sumaCajas)} de pesos.`}
+      onclick={mostrar('presupuesto')}
+      {...conPanel('presupuesto')}
     >
-      <span class="cabeza">
-        <span class="label">Presupuesto</span>
-        <!-- The four tills drop down from here. -->
-        <button
-          class="desplegar"
-          aria-expanded={cajasAbiertas}
-          aria-label={cajasAbiertas ? 'Ocultar las cuatro cajas' : 'Ver las cuatro cajas: Infraestructura, CFE, Pemex y Puertos'}
-          title={cajasAbiertas ? 'Ocultar las cuatro cajas' : 'Ver las cuatro cajas: Infraestructura, CFE, Pemex y Puertos'}
-          onclick={() => (cajasAbiertas = !cajasAbiertas)}
-        >
-          <svg viewBox="0 0 12 12" width="9" height="9" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
-        </button>
-      </span>
+      <span class="label">Presupuesto</span>
       <span class="valor">
         <b class="mono" class:agotado={sumaCajas < 1}>{corto(sumaCajas)}</b>
         <span class="mes">{alMes(sumaMes)}</span>
       </span>
-    </div>
+    </button>
     <div class="celda doble opcional" title="Permanentes: los que dan las empresas de los polos que operan. En construcción: los que trabajan en las obras del Estado mientras duran.">
       <span class="label">Empleos fijos</span>
       <span class="valor"><b class="mono">{personas(cuenta.permanentes)}</b></span>
@@ -766,29 +734,35 @@
       </p>
     </div>
   {/if}
-  {#if cajasAbiertas && !real}
-    <!-- The four tills, under Presupuesto: infrastructure (rail and polos), the two state companies' and the ports'. -->
-    <div class="cajas panel" bind:this={cajasEl}>
-      <div class="fila" title={detalleInfra}>
-        <span class="label infra">Infraestructura</span>
-        <b class="mono" class:agotado={cuenta.dinero < 1}>{corto(cuenta.dinero)}</b>
-        <span class="mes">{llegada ? alMes(llegada.total) : ''}</span>
-      </div>
-      <div class="fila" title={detalleCfe}>
-        <span class="label cfe">CFE</span>
-        <b class="mono" class:agotado={sim.dineroCfe < 1}>{corto(sim.dineroCfe)}</b>
-        <span class="mes">{alMes(CAJA_CFE_MES)}</span>
-      </div>
-      <div class="fila" title={`${detallePemex}${deerParkCaja}`}>
-        <span class="label pemex">Pemex</span>
-        <b class="mono" class:agotado={sim.dineroPemex < 1 && sim.cajaPemexMes > 0}>{corto(sim.dineroPemex)}</b>
-        <span class="mes">{alMes(sim.cajaPemexMes)}</span>
-      </div>
-      <div class="fila" title={detallePuertos}>
-        <span class="label puertos">Puertos</span>
-        <b class="mono" class:agotado={sim.dineroPuertos < 1}>{corto(sim.dineroPuertos)}</b>
-        <span class="mes">{alMes(sim.cajaPuertosMes)}</span>
-      </div>
+  {#if panel?.cual === 'presupuesto' && !real}
+    <!-- The four tills: what each holds, what reaches it each month and what it pays. -->
+    <div class="elec panel" style:left="{panel.left}px" role="tooltip">
+      <p class="elec-titulo infra">Presupuesto · las cuatro cajas</p>
+      <p class="elec-pais">
+        En total: <b class="mono">{mdp(sumaCajas)}</b> de pesos, y les llegan <b class="mono">{mdp(sumaMes)}</b> al mes
+      </p>
+      <table class="cajas">
+        <thead>
+          <tr><th>Caja</th><th>En caja</th><th>Al mes</th></tr>
+        </thead>
+        <tbody>
+          {#each cajas as c (c.nombre)}
+            <tr>
+              <td><span class="label {c.clase}">{c.nombre}</span><span class="paga">{c.paga}</span></td>
+              <td class="mono" class:agotado={c.agotada}>{corto(c.saldo)}</td>
+              <td class="mono mes">{alMes(c.mes)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+      {#if notasCajas.length}
+        {#each notasCajas as n (n)}<p class="elec-nota">{n}</p>{/each}
+      {/if}
+      <p class="elec-nota">
+        A Infraestructura le llega el presupuesto federal para ferrocarriles{llegada ? ` de ${llegada.año}` : ''} y el derecho que pagan las
+        concesionarias; a la CFE, lo que invierte en centrales propias; a Pemex, lo que el Gobierno le transfiere para refinación; a los
+        puertos, parte de lo que cobran. Cada caja paga solo sus obras y lo que no gasta se acumula. M: millones de pesos.
+      </p>
     </div>
   {/if}
   <!-- One copy per level, never seen, only measured. -->
@@ -878,45 +852,6 @@
 
   .cfe {
     color: #fde68a;
-  }
-
-  /* Presupuesto's label with the arrow that drops the other tills down. */
-  .cabeza {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-  }
-
-  .desplegar {
-    display: grid;
-    place-items: center;
-    width: 1.05rem;
-    height: 1.05rem;
-    padding: 0;
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    background: none;
-    color: var(--muted);
-    cursor: pointer;
-  }
-
-  .desplegar:hover,
-  .desplegar[aria-expanded='true'] {
-    color: var(--ink);
-    border-color: rgba(126, 190, 255, 0.35);
-  }
-
-  .desplegar svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    transition: transform 0.15s;
-  }
-
-  .desplegar[aria-expanded='true'] svg {
-    transform: rotate(180deg);
   }
 
   .label.infra {
@@ -1108,32 +1043,28 @@
     color: #4ade80;
   }
 
-  /* The four tills, dropped down under Presupuesto (the bar's first cell). */
-  .cajas {
-    position: absolute;
-    top: calc(100% + 0.4rem);
-    left: 0;
-    display: grid;
-    grid-template-columns: auto auto auto;
-    column-gap: 0.55rem;
-    row-gap: 0.35rem;
-    padding: 0.6rem 0.75rem;
-    font-size: 0.76rem;
-    white-space: nowrap;
-    cursor: help;
-  }
-
-  .cajas .fila {
-    display: contents;
-  }
-
-  .cajas b {
-    font-size: 0.86rem;
-    text-align: right;
+  /* Presupuesto's panel: each till's name with what it pays under it. */
+  .elec .cajas td:first-child {
+    white-space: normal;
   }
 
   .cajas .label {
-    align-self: center;
+    display: block;
+    font-size: 0.66rem;
+  }
+
+  .cajas .paga {
+    display: block;
+    font-size: 0.64rem;
+    color: var(--dim);
+  }
+
+  .cajas td.mes {
+    color: #b7f5cf;
+  }
+
+  .elec-titulo.infra {
+    color: var(--ink);
   }
 
   .pemex {
