@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { MAX_CUADRILLAS, HORAS_POR_MES } from '$lib/domain/obras';
+  import { MAX_CUADRILLAS, HORAS_POR_MES, presupuestar } from '$lib/domain/obras';
+  import { POLOS } from '$lib/domain/sitios';
   import { GRUPOS_OBRA, obraVia, OBRAS_VIA, TIPOS_OBRA, type ObraVia } from '$lib/domain/obrasVia';
   import { CAPACIDAD } from '$lib/domain/red';
   import { mesesAlRitmoDelDinero } from '$lib/domain/presupuesto';
@@ -19,7 +20,7 @@
     type ObraPemex,
     type Refineria,
   } from '$lib/domain/petroleo';
-  import { fechaEnPalabras, fichaReal, HORAS_DEL_CORTE, TEXTO_ETAPA } from '$lib/domain/realidad';
+  import { clavePolo, fechaEnPalabras, fichaReal, HORAS_DEL_CORTE, TEXTO_ETAPA } from '$lib/domain/realidad';
   import { sim } from '$lib/state/simulacion.svelte';
   import { tablero } from '$lib/state/tablero.svelte';
   import { horaDeJuego, km, mdp, meses, personas } from './formato';
@@ -82,10 +83,16 @@
     }));
   });
 
+  /** Every work in the catalog: rail, polos, the CFE's and Pemex's. */
   const resumen = $derived.by(() => {
-    sim.obrasVia;
-    const todas = [...sim.obrasVia.values()];
-    return { enObra: todas.filter((o) => o.fase === 'en-obra').length, enServicio: todas.filter((o) => o.fase === 'en-servicio').length };
+    sim.horas;
+    const fases = [
+      ...[...sim.obrasVia.values()].map((o) => o.fase),
+      ...[...sim.obras.values()].map((o) => (o.fase === 'operando' ? 'en-servicio' : o.fase)),
+      ...[...sim.obrasEnergia.values()].map((o) => o.fase),
+      ...[...sim.obrasPemex.values()].map((o) => o.fase),
+    ];
+    return { enObra: fases.filter((f) => f === 'en-obra').length, enServicio: fases.filter((f) => f === 'en-servicio').length };
   });
 
   const ficha = $derived.by(() => {
@@ -201,6 +208,19 @@
     if (!r) return null;
     return { o, r, compra, estado: o ? (sim.obrasPemex.get(o.id) ?? null) : null, ahora: sim.refinacion?.porRefineria.get(r.id) ?? null };
   });
+
+  /** The Polos del Bienestar the player builds, paid from Infraestructura: each with its state and its cost with four crews. */
+  const filasPolos = $derived.by(() => {
+    sim.horas;
+    sim.obras;
+    return POLOS.map((p) => ({ p, estado: sim.obras.get(p.id), plan: presupuestar(p, MAX_CUADRILLAS) }));
+  });
+
+  /** A polo opens its own card (where it's built), with the camera on it; the catalog closes. */
+  function abrirPolo(id: string) {
+    tablero.cerrarCatalogo();
+    tablero.salirPolo(id);
+  }
 
   const filasPemex = $derived.by(() => {
     sim.horas;
@@ -808,6 +828,39 @@
           </ul>
           {/if}
         {/each}
+        {@render cabeza('polos', 'Polos del Bienestar', filasPolos, 'polos')}
+        {#if abiertos.includes('polos')}
+          <p class="texto">
+            {#if sim.modo === 'realidad'}
+              Los 32 polos declarados en el DOF, en su etapa real.
+            {:else}
+              Los 32 polos declarados en el DOF. Se urbanizan con la caja de Infraestructura; su subestación la amplía la CFE. Cada uno se
+              construye desde su ficha, que se abre al elegirlo.
+            {/if}
+          </p>
+          <ul>
+            {#each filasPolos as { p, estado, plan } (p.id)}
+              <li>
+                <button class="obra" onclick={() => abrirPolo(p.id)} {...previa(clavePolo(p.id))}>
+                  <span class="nombre">{p.nombre}</span>
+                  <span class="datos mono">
+                    {#if sim.modo === 'realidad'}
+                      {@render etapaReal(clavePolo(p.id))}
+                    {:else if estado?.fase === 'en-obra'}
+                      <span class="fase en-obra" class:detenida={estado.detenida}>
+                        {estado.detenida ? 'detenida' : 'en construcción'} {(estado.avance * 100).toFixed(0)} %
+                      </span>
+                    {:else if estado?.fase === 'operando'}
+                      <span class="fase en-servicio">operando</span>
+                    {:else}
+                      {personas(p.hectareas)} ha · {mdp(plan.costoMdp)}
+                    {/if}
+                  </span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
         {@render cabeza('energia', 'Energía (CFE)', [...filasEnergia, ...filasGas], 'energia')}
         {#if abiertos.includes('energia')}
         <p class="texto">
@@ -1129,6 +1182,10 @@
 
   h3.energia {
     color: #fde68a;
+  }
+
+  h3.polos {
+    color: var(--polo);
   }
 
   h3.pemex,

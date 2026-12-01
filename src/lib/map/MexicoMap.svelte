@@ -942,6 +942,12 @@
   /** A work that is a place, not a line (a CFE plant, a Pemex work at its refinery): where it is and its name. */
   function obraPuntual(id: string): { p: [number, number]; nombre: string } | null {
     if (!projection) return null;
+    // A Polo del Bienestar, by its key.
+    if (id.startsWith('polo:')) {
+      const polo = POLOS.find((x) => `polo:${x.id}` === id);
+      const q = polo ? projection(polo.lonLat) : null;
+      return polo && q ? { p: [q[0], q[1]], nombre: polo.nombre } : null;
+    }
     const planta = obraEnergia(id);
     const ref = planta ? null : refineriaPorId(id === 'deer-park-compra' ? 'deer-park' : (obraPemex(id)?.refineria ?? ''));
     const lonLat = planta?.lonLat ?? ref?.lonLat;
