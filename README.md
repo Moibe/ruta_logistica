@@ -196,10 +196,10 @@ saltar al siguiente libre.
 - **El reloj** (`state/simulacion.svelte.ts`): 1× = 1 h de juego por segundo; pausa, ¼×, 1×,
   4× y 16×; la barra espaciadora pausa. Corre mientras haya una vista del juego montada (el
   tablero o cualquiera de las dos del mundo).
-- **8 servicios iniciales** sobre corredores reales: Manzanillo–Guadalajara–CDMX, Lázaro
-  Cárdenas–SLP–Monterrey–Nuevo Laredo, Veracruz–Puebla–CDMX, CDMX–Querétaro–Torreón–
-  Chihuahua–Cd. Juárez, Guadalajara–Mazatlán–Hermosillo–Nogales, Altamira–Monterrey, el Istmo
-  (Coatzacoalcos–Salina Cruz) y Coatzacoalcos–Mérida–Progreso.
+- **Sin trenes al empezar**: el jugador arma toda su flota (el usuario lo decidió el 1 de
+  diciembre de 2026). Hasta entonces el tablero abría con 8 servicios que eligió el juego sobre
+  corredores reales. El tráfico de las concesionarias sí está desde el principio, en cada vía.
+  Los barcos de arranque siguen: llevan el combustible que va por cabotaje.
 - **Interfaz**: lista de trenes a la izquierda, aparte de la de barcos (clic para volar al tren), ficha a la derecha
   (próxima parada, hora de llegada, velocidad, recorrido; *Seguir* con la cámara; *Retirar*
   con confirmación en la misma ficha) y **＋ Nuevo tren**: clic en estaciones del mapa, en

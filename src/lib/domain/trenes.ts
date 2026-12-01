@@ -115,21 +115,5 @@ export function crearTren(red: Red, def: NuevoTren, costo?: CostoTramo): Tren | 
   };
 }
 
-// ---- the opening timetable -----------------------------------------------------------
-
-/**
- * Services the board starts with, on real freight corridors: the Pacific
- * ports to the capital, the NAFTA corridor to Nuevo Laredo, the Gulf, the
- * isthmus. Stops are site keys; the route between them is whatever the
- * network says is fastest.
- */
-export const SERVICIOS: string[][] = [
-  ['puerto:manzanillo', 'ciudad:guadalajara', 'ciudad:ciudad-de-mexico'],
-  ['puerto:lazaro-cardenas', 'ciudad:san-luis-potosi', 'ciudad:monterrey', 'ciudad:nuevo-laredo'],
-  ['puerto:veracruz', 'ciudad:puebla', 'ciudad:ciudad-de-mexico'],
-  ['ciudad:ciudad-de-mexico', 'ciudad:queretaro', 'ciudad:torreon', 'ciudad:chihuahua', 'ciudad:ciudad-juarez'],
-  ['ciudad:guadalajara', 'puerto:mazatlan', 'ciudad:hermosillo', 'ciudad:nogales'],
-  ['puerto:altamira', 'ciudad:monterrey'],
-  ['puerto:coatzacoalcos', 'puerto:salina-cruz'],
-  ['puerto:coatzacoalcos', 'ciudad:merida', 'puerto:progreso'],
-];
+// The board starts with no trains of the player's (the user's choice, 1 Dec 2026): they lay out
+// every one. Until then it opened with eight services on real freight corridors, chosen by the game.

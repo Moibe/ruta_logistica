@@ -193,7 +193,7 @@ function sumar(r: Registro, ton: number, año: string, puertos: Record<string, n
   };
 }
 const porTipo = (f: (t: TipoCarga) => number) => Object.fromEntries(TIPOS_CARGA.map((t) => [t, f(t)])) as Record<TipoCarga, number>;
-import { COLORES_TREN, crearTren, ESPERA_TERMINAL_H, SERVICIOS, type Tren } from '$lib/domain/trenes';
+import { COLORES_TREN, crearTren, type Tren } from '$lib/domain/trenes';
 
 /**
  * Simulated hours per real second at 1×. A freight train at 60 km/h then
@@ -536,15 +536,9 @@ class Simulacion {
         this.medidas = medirObras(this.red);
         this.mar = construirMar((await marRes.json()) as RutasMarJson);
 
+        // The player's trains start empty (the user's choice): they lay out every one. The private
+        // railroads' traffic is on the track from the start (`vias.json`).
         const trenes: Tren[] = [];
-        SERVICIOS.forEach((paradas, i) => {
-          // Spread the trains over their timetables (golden-ratio steps through
-          // a day and a half), so the board opens with trains everywhere instead
-          // of all of them loading at their first stop.
-          const desfase = ((i * 0.618) % 1) * 36 + ESPERA_TERMINAL_H * 0.5;
-          const t = this.#crearTren(paradas, desfase);
-          if (t) trenes.push(t);
-        });
         const barcos: Barco[] = [];
         for (const s of SERVICIOS_BARCO) {
           const b = this.#crearBarco(s.clase, s.paradas, { zarpando: true, desfase: s.desfase });

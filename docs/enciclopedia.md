@@ -3178,9 +3178,9 @@ esperarse y su velocidad promedio baja:
 | 150 % o más | 30 % (nunca menos de 25 %) | Rojo: saturada |
 
 Afecta a todos los trenes del jugador que pasan por esa vía, incluso los que ya van en
-camino. Al arrancar la partida, con los 8 servicios iniciales, 1,654 km quedan cargados
-(casi toda la troncal México–Querétaro–San Luis Potosí–Monterrey y Nuevo Laredo–Monterrey) y
-5 km saturados (un tramo de Ferrovalle en la Ciudad de México).
+camino. Al arrancar la partida, solo con el tráfico de las concesionarias (el jugador empieza
+sin trenes), 1,433 km quedan cargados y ninguno saturado; con los 8 servicios con que abría
+antes eran 1,654 cargados y 5 saturados (un tramo de Ferrovalle en la Ciudad de México).
 
 **En el mapa.** El panel de vías, abajo junto a la columna de capas, cambia el color de la red:
 **Clase** (troncal o secundaria, como siempre), **Dueño** o **Uso**. Al pasar el cursor por
@@ -3359,8 +3359,12 @@ unos 981 mil millones: alcanza para un tercio del catálogo.
 
 ## 7. Servicios de tren
 
-El tablero arranca con **8 servicios de carga** sobre corredores reales. Solo se definen las
-paradas: el camino entre ellas lo calcula el juego (la ruta más rápida por la red).
+**El jugador empieza sin trenes**: arma toda su flota. Lo decidió el usuario el 1 de diciembre de
+2026, al preguntar si estas rutas eran reales: los corredores sí lo son, pero qué servicios y qué
+paradas los eligió el juego, sin fuente (en la realidad los opera la concesionaria de cada vía).
+Hasta entonces el tablero abría con los **8 servicios de carga** de abajo, que quedan como
+referencia de los corredores principales. Solo se definían las paradas: el camino entre ellas lo
+calcula el juego (la ruta más rápida por la red).
 "Marcha" es el tiempo en movimiento por sentido; la vuelta completa suma ida, regreso y las
 esperas de carga en cada parada. Los tiempos ya cuentan lo que frenan las vías cargadas al
 arrancar (ver [Tráfico y capacidad](#tráfico-y-capacidad)); entre paréntesis, el tiempo con
@@ -3807,7 +3811,8 @@ Con eso, un tren sale tablas con unas 1,744 toneladas a bordo en promedio por v�
 de su carga) y con 1,909 por vía privada. Si la caja queda en rojo, las obras se detienen hasta que
 vuelva a haber dinero.
 
-**Prueba con la flota inicial** (diciembre de 2018, 30 días): los trenes cobraron 383 millones y
+**Prueba con los 8 servicios con que abría el tablero** (diciembre de 2018, 30 días; hoy el jugador
+empieza sin trenes): los trenes cobraron 383 millones y
 costaron 313 (292 de operación y 21 de derecho de paso). Ganaron 70 millones, unos 850 al año, con
 2,284 toneladas a bordo en promedio: cerca del 8 % del presupuesto federal de 2019. Solo pierde el
 Coatzacoalcos ⇄ Progreso, que lleva poca carga por la vía del Mayab.
