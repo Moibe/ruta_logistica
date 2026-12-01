@@ -332,10 +332,12 @@
   let cajasEl = $state<HTMLElement>();
   $effect(() => {
     if (!cajasAbiertas) return;
-    // A click elsewhere or Escape folds them back.
+    // A click on the map or Escape folds them back; using any other control (the clock's speeds,
+    // the layers, the rosters…) leaves them open (the user's choice).
     const fuera = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (!cajasEl?.contains(t) && !barra.querySelector('.desplegar')?.contains(t)) cajasAbiertas = false;
+      const t = e.target as Element;
+      if (cajasEl?.contains(t) || t.closest?.('.panel, button, input, label, a')) return;
+      cajasAbiertas = false;
     };
     const tecla = (e: KeyboardEvent) => e.key === 'Escape' && (cajasAbiertas = false);
     window.addEventListener('pointerdown', fuera, true);
