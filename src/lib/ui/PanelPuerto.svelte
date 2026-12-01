@@ -440,7 +440,7 @@
   }
 
   .lista li {
-    --c: #ffd166;
+    --c: var(--ks-ffd166);
     padding: 0.5rem 0.6rem 0.55rem;
     border: 1px solid var(--line);
     border-left: 2px solid var(--c);
@@ -449,7 +449,7 @@
   }
 
   .lista li.aduana {
-    --c: #a7f3d0;
+    --c: var(--ks-a7f3d0);
   }
 
   .lista li.abierta {
@@ -480,7 +480,7 @@
     border-radius: 50%;
     font-size: 0.66rem;
     font-weight: 700;
-    color: var(--c);
+    color: color-mix(in srgb, var(--c), var(--ink) var(--tinta-mezcla));
   }
 
   .hecha .num {
@@ -503,7 +503,7 @@
   .estado {
     margin: 0.25rem 0 0 1.7rem;
     font-size: 0.68rem;
-    color: var(--c);
+    color: color-mix(in srgb, var(--c), var(--ink) var(--tinta-mezcla));
   }
 
   .estado.parada {

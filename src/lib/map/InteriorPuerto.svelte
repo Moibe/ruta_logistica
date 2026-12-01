@@ -582,12 +582,12 @@
 
   .ampliacion,
   .marca.ampliacion {
-    --c: #ffd166;
+    --c: var(--ks-ffd166);
   }
 
   .aduana,
   .marca.aduana {
-    --c: #a7f3d0;
+    --c: var(--ks-a7f3d0);
   }
 
   .marca circle {

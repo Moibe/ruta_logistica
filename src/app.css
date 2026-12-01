@@ -31,6 +31,11 @@
   --radius: 14px;
   --shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
 
+  /* In the dark a mark's colour reads as text as it is (see the light theme). */
+  --tinta-mezcla: 0%;
+  /* What a mark's colour is lightened (dark) or darkened (light) toward to read as a label. */
+  --hacia-texto: #ffffff;
+
   color-scheme: dark;
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   font-synthesis: none;
@@ -55,6 +60,10 @@
   --glass: rgba(255, 255, 255, 0.76);
   --glass-strong: rgba(250, 252, 254, 0.93);
   --shadow: 0 14px 38px rgba(25, 45, 75, 0.16);
+
+  /* A mark's colour used for text (`color: color-mix(… var(--ink) var(--tinta-mezcla))`, from gen-tema.mjs) leans this much to the ink. */
+  --tinta-mezcla: 55%;
+  --hacia-texto: #12263d;
 
   color-scheme: light;
 }

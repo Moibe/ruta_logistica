@@ -50,8 +50,13 @@ function deNombre(n) {
   return { modo: m[1] === 't' ? 'texto' : 'trazo', color: a === 1 ? `#${m[2]}` : `rgba(${r}, ${g}, ${b}, ${a})` };
 }
 
-/** Turn the raw colours of a stylesheet's text into variables. */
-function convertir(css) {
+/**
+ * Turn the raw colours of a stylesheet's text into variables. In a component (`local`) a custom
+ * property of its own that holds a colour (`--c: #ffd166`) is turned too, and where it colours text
+ * (`color: var(--c)`) it's mixed with the ink by `--tinta-mezcla` (0 % dark, more in light: a mark's
+ * colour is too pale for text on a light panel).
+ */
+function convertir(css, local = false) {
   // Comments stay as they are.
   const comentarios = [];
   for (const m of css.matchAll(/\/\*[\s\S]*?\*\//g)) comentarios.push([m.index, m.index + m[0].length]);
@@ -66,11 +71,19 @@ function convertir(css) {
       .slice(corte + 1)
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .match(/^\s*([-\w]+)\s*:/)?.[1];
-    if (!prop || prop.startsWith('--')) return c;
+    if (!prop || (prop.startsWith('--') && !local)) return c;
     n++;
     return `var(${nombre(c, TEXTO.has(prop) ? 'texto' : 'trazo')})`;
   });
-  return { out, n };
+  if (!local) return { out, n };
+  const propias = new Set([...out.matchAll(/(--[\w-]+)\s*:\s*var\(--k[ts]-/g)].map((m) => m[1]));
+  let mezclado = out;
+  for (const v of propias)
+    mezclado = mezclado.replace(
+      new RegExp(String.raw`(^|[;{\s])color:\s*var\(${v}\)`, 'g'),
+      (_, a) => `${a}color: color-mix(in srgb, var(${v}), var(--ink) var(--tinta-mezcla))`
+    );
+  return { out: mezclado, n: n + (mezclado === out ? 0 : 1) };
 }
 
 const usados = new Set();
@@ -83,7 +96,7 @@ for (const f of lista) {
   if (f.endsWith('.css')) ({ out: nuevo, n } = convertir(texto));
   else
     nuevo = texto.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (_, a, css, z) => {
-      const r = convertir(css);
+      const r = convertir(css, true);
       n += r.n;
       return a + r.out + z;
     });

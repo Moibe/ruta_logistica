@@ -1379,8 +1379,8 @@
 <style>
   /* The State's works wear ink-white: the colour of the State's track on the map. */
   .catalogo {
-    --obra: #f4f1de;
-    --obra-suave: rgba(244, 241, 222, 0.12);
+    --obra: var(--ks-f4f1de);
+    --obra-suave: var(--ks-f4f1de-a120);
     position: fixed;
     top: 5.2rem;
     right: 1rem;
@@ -1476,7 +1476,7 @@
     font-size: 0.74rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--obra);
+    color: color-mix(in srgb, var(--obra), var(--ink) var(--tinta-mezcla));
   }
 
   /* The four budget tills, each folding its groups (all start folded): its works, its money, what's under way. */
@@ -1633,7 +1633,7 @@
 
   .fase.en-obra {
     background: var(--obra-suave);
-    color: var(--obra);
+    color: color-mix(in srgb, var(--obra), var(--ink) var(--tinta-mezcla));
   }
 
   .fase.en-servicio {
@@ -1667,7 +1667,7 @@
 
   .status.en-obra {
     background: var(--obra-suave);
-    color: var(--obra);
+    color: color-mix(in srgb, var(--obra), var(--ink) var(--tinta-mezcla));
   }
 
   .status.en-servicio {

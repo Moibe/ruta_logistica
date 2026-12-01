@@ -619,7 +619,7 @@
 
   .status.ruta {
     background: color-mix(in srgb, var(--c) 12%, transparent);
-    color: color-mix(in srgb, var(--c) 55%, white);
+    color: color-mix(in srgb, var(--c) 55%, var(--hacia-texto));
   }
 
   .status.parado {
