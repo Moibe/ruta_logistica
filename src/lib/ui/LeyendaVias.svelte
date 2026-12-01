@@ -37,7 +37,11 @@
       {/each}
     </div>
     <ul class="leyenda">
-      {#if tablero.modoVias === 'dueño'}
+      {#if tablero.modoVias === 'clase'}
+        <!-- What the map draws in this mode: primary track thicker and brighter, secondary thinner and fainter. -->
+        <li><span class="raya primaria"></span>Primaria</li>
+        <li><span class="raya secundaria"></span>Secundaria</li>
+      {:else if tablero.modoVias === 'dueño'}
         {#each Object.entries(DUEÑOS) as [id, d] (id)}
           {#if id !== 'ADMICARGA' && id !== 'EST'}
             <li><span class="raya" style:background={COLOR_DUEÑO[id]}></span>{id === 'FIT' ? 'Del Estado (Istmo)' : d.nombre}</li>
@@ -49,9 +53,12 @@
         <li><span class="raya" style:background={COLOR_USO.saturada}></span>Saturada · más de lo que cabe</li>
       {/if}
       <li><span class="raya estado"></span>Obra del Estado{sim.modo === 'realidad' ? ' en operación' : ''}</li>
+      <li><span class="raya en-obra"></span>En obra</li>
       {#if sim.modo === 'realidad'}
-        <li><span class="raya en-obra"></span>En obra</li>
         <li><span class="raya anunciada"></span>Anunciada</li>
+      {:else}
+        <!-- A work the till can't pay for stops: its line turns red. -->
+        <li><span class="raya detenida"></span>Obra detenida</li>
       {/if}
       <li><span class="raya muerta"></span>Fuera de operación</li>
     </ul>
@@ -163,6 +170,22 @@
   .raya.en-obra {
     height: 0;
     border-top: 2px dashed rgba(244, 241, 222, 0.85);
+  }
+
+  /* The same strokes as the map's track in «Clase». */
+  .raya.primaria {
+    height: 3px;
+    background: rgba(255, 209, 102, 0.72);
+  }
+
+  .raya.secundaria {
+    height: 2px;
+    background: rgba(255, 209, 102, 0.36);
+  }
+
+  .raya.detenida {
+    height: 0;
+    border-top: 2px dashed rgba(248, 113, 113, 0.75);
   }
 
   .raya.anunciada {
