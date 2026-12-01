@@ -26,6 +26,12 @@
   import { tablero } from '$lib/state/tablero.svelte';
   import { horaDeJuego, km, mdp, meses, personas } from './formato';
 
+  /** A till's money, short for its header: "2.30 mil M", "271 M". */
+  const dineroCorto = (n: number) =>
+    Math.abs(n) >= 1000
+      ? `${(n / 1000).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mil M`
+      : `${Math.round(n).toLocaleString('es-MX')} M`;
+
   /** The catalog's groups open now: they all start folded (the user's choice). */
   let abiertos = $state<string[]>([]);
   const alternarGrupo = (id: string) => (abiertos = abiertos.includes(id) ? abiertos.filter((x) => x !== id) : [...abiertos, id]);
@@ -335,6 +341,19 @@
     else if (tablero.obraSel) tablero.obraSel = null;
   }
 </script>
+
+{#snippet rubro(id: string, nombre: string, lista: { estado?: { fase: string; detenida?: boolean } | null }[], saldo: number, clase: string)}
+  {@const r = resumenGrupo(lista)}
+  <h2 class="rubro {clase}">
+    <button class="grupo" aria-expanded={abiertos.includes(id)} onclick={() => alternarGrupo(id)}>
+      <svg class="flecha" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" /></svg>
+      <span class="nombre-grupo">{nombre}</span>
+      <span class="cuenta">
+        {r.n} obras{#if sim.modo === 'juego'}{' · '}<span class="saldo mono">{dineroCorto(saldo)} en caja</span>{/if}{#if sim.modo === 'juego' && r.enObra}{' · '}<span class="en-obra">{r.enObra} en construcción</span>{/if}{#if sim.modo === 'juego' && r.detenidas}{' · '}<span class="detenida">{r.detenidas} detenida{r.detenidas > 1 ? 's' : ''}</span>{/if}
+      </span>
+    </button>
+  </h2>
+{/snippet}
 
 {#snippet cabeza(id: string, nombre: string, lista: { estado?: { fase: string; detenida?: boolean } | null }[], clase = '')}
   {@const r = resumenGrupo(lista)}
@@ -840,6 +859,9 @@
         {/if}
       </p>
       <div class="lista">
+        {@render rubro('r-infra', 'Infraestructura', [...filas.flatMap((g) => g.obras), ...filasPolos], sim.dinero, 'infra')}
+        {#if abiertos.includes('r-infra')}
+        <div class="rubro-cuerpo">
         {#each filas as g (g.id)}
           {@render cabeza(g.id, g.nombre, g.obras)}
           {#if abiertos.includes(g.id)}
@@ -901,39 +923,10 @@
             {/each}
           </ul>
         {/if}
-        {@render cabeza('puertos', 'Puertos', filasPuertos, 'puertos')}
-        {#if abiertos.includes('puertos')}
-          <p class="texto">
-            {#if sim.modo === 'realidad'}
-              Los puertos con obras de ampliación desde 2018: dragados, rompeolas, terminales y aduanas, en su etapa real.
-            {:else}
-              Ampliaciones de los puertos: dragados, rompeolas, terminales y aduanas. La parte del Estado se paga con la caja de Puertos; las
-              terminales las construye quien gana su contrato. Cada puerto se amplía desde su panel, que se abre al elegirlo.
-            {/if}
-          </p>
-          <ul>
-            {#each filasPuertos as x (x.id)}
-              <li>
-                <button class="obra" onclick={() => abrirPuerto(x.id)} {...previa(`puerto:${x.id}`)}>
-                  <span class="nombre">{x.nombre}</span>
-                  <span class="datos mono">
-                    {#if x.estado.fase === 'en-obra'}
-                      <span class="fase en-obra" class:detenida={x.estado.detenida}>
-                        {x.estado.detenida ? 'detenida' : `${x.enObra} en construcción`} · {x.terminadas} de {x.obras} hechas
-                      </span>
-                    {:else if x.estado.fase === 'en-servicio'}
-                      <span class="fase en-servicio">{x.obras} obras hechas</span>
-                    {:else}
-                      {x.obras} obra{x.obras > 1 ? 's' : ''}{x.terminadas ? ` · ${x.terminadas} hecha${x.terminadas > 1 ? 's' : ''}` : ''}{x.publico > 0 ? ` · ${mdp(x.publico)}` : ''}
-                    {/if}
-                  </span>
-                </button>
-              </li>
-            {/each}
-          </ul>
+        </div>
         {/if}
-        {@render cabeza('energia', 'Energía (CFE)', [...filasEnergia, ...filasGas], 'energia')}
-        {#if abiertos.includes('energia')}
+        {@render rubro('r-cfe', 'CFE', [...filasEnergia, ...filasGas], sim.dineroCfe, 'energia')}
+        {#if abiertos.includes('r-cfe')}
         <p class="texto">
           {#if sim.modo === 'realidad'}
             Centrales de la CFE desde 2019, en su etapa real. Las que operan cuentan en el margen estimado de su región; en la península, solo
@@ -986,8 +979,8 @@
           {/each}
         </ul>
         {/if}
-        {@render cabeza('pemex', 'Pemex · refinación', filasPemex, 'pemex')}
-        {#if abiertos.includes('pemex')}
+        {@render rubro('r-pemex', 'Pemex', filasPemex, sim.dineroPemex, 'pemex')}
+        {#if abiertos.includes('r-pemex')}
         <p class="texto">
           {#if sim.modo === 'realidad'}
             Las obras de Pemex desde 2018, en su etapa real: la rehabilitación de las seis refinerías, la Olmeca, las coquizadoras y la compra de Deer
@@ -1035,6 +1028,37 @@
             </li>
           {/each}
         </ul>
+        {/if}
+        {@render rubro('r-puertos', 'Puertos', filasPuertos, sim.dineroPuertos, 'puertos')}
+        {#if abiertos.includes('r-puertos')}
+          <p class="texto">
+            {#if sim.modo === 'realidad'}
+              Los puertos con obras de ampliación desde 2018: dragados, rompeolas, terminales y aduanas, en su etapa real.
+            {:else}
+              Ampliaciones de los puertos: dragados, rompeolas, terminales y aduanas. La parte del Estado se paga con la caja de Puertos; las
+              terminales las construye quien gana su contrato. Cada puerto se amplía desde su panel, que se abre al elegirlo.
+            {/if}
+          </p>
+          <ul>
+            {#each filasPuertos as x (x.id)}
+              <li>
+                <button class="obra" onclick={() => abrirPuerto(x.id)} {...previa(`puerto:${x.id}`)}>
+                  <span class="nombre">{x.nombre}</span>
+                  <span class="datos mono">
+                    {#if x.estado.fase === 'en-obra'}
+                      <span class="fase en-obra" class:detenida={x.estado.detenida}>
+                        {x.estado.detenida ? 'detenida' : `${x.enObra} en construcción`} · {x.terminadas} de {x.obras} hechas
+                      </span>
+                    {:else if x.estado.fase === 'en-servicio'}
+                      <span class="fase en-servicio">{x.obras} obras hechas</span>
+                    {:else}
+                      {x.obras} obra{x.obras > 1 ? 's' : ''}{x.terminadas ? ` · ${x.terminadas} hecha${x.terminadas > 1 ? 's' : ''}` : ''}{x.publico > 0 ? ` · ${mdp(x.publico)}` : ''}
+                    {/if}
+                  </span>
+                </button>
+              </li>
+            {/each}
+          </ul>
         {/if}
       </div>
     {/if}
@@ -1287,6 +1311,57 @@
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--obra);
+  }
+
+  /* The four budget tills, each folding its groups (all start folded): its works, its money, what's under way. */
+  h2.rubro {
+    margin: 0.5rem 0 0.15rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+
+  h2.rubro.energia {
+    color: #fde68a;
+  }
+
+  h2.rubro.pemex {
+    color: #e0a458;
+  }
+
+  h2.rubro.puertos {
+    color: #7fd8ff;
+  }
+
+  /* A till's header: its name, and its count on a line of its own under it. */
+  h2.rubro .grupo {
+    flex-wrap: wrap;
+    row-gap: 0.1rem;
+    padding: 0.4rem 0.3rem;
+    border-bottom: 1px solid var(--line);
+    border-radius: 7px 7px 0 0;
+    font-size: 0.9rem;
+  }
+
+  h2.rubro .cuenta {
+    flex-basis: 100%;
+    padding-left: 1.05rem;
+    font-weight: 400;
+  }
+
+  /* A till's groups are smaller than the till. */
+  .rubro-cuerpo h3 {
+    font-size: 0.66rem;
+  }
+
+  .cuenta .saldo {
+    color: #b7f5cf;
+  }
+
+  /* A till's groups, under it. */
+  .rubro-cuerpo {
+    padding-left: 0.55rem;
   }
 
   /* Each group folds to its header (all start folded); its count says what's going on inside. */
