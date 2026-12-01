@@ -93,7 +93,7 @@ export const TEXTO_ETAPA: Record<EtapaReal, string> = {
   'sin-anunciar': 'aún sin anunciar',
   'sin-datos': 'sin datos oficiales todavía',
   anunciada: 'anunciada',
-  'en-obra': 'en obra',
+  'en-obra': 'en construcción',
   'en-operacion': 'en operación',
 };
 

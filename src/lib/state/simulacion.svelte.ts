@@ -1156,7 +1156,7 @@ class Simulacion {
       case 'en-servicio':
         return { fase: 'en-servicio', avance: 1, texto: 'En servicio' };
       case 'en-obra':
-        return { fase: 'en-obra', avance: s.publica.avance, texto: `En obra · ${pct(s.publica.avance)}${s.publica.detenida ? ' · detenida: no hay dinero' : ''}` };
+        return { fase: 'en-obra', avance: s.publica.avance, texto: `En construcción · ${pct(s.publica.avance)}${s.publica.detenida ? ' · detenida: no hay dinero' : ''}` };
       case 'terminal-en-obra':
         return { fase: 'en-obra', avance: terminal, texto: `El operador construye la terminal · ${pct(terminal)}` };
       case 'en-concurso':

@@ -294,7 +294,7 @@
       {:else if fr?.enObraAl}
         <div>
           <dt>Inicio de obra</dt>
-          <dd>no publicado; ya en obra {fr.enObraAl.split('-').length === 3 ? 'el' : 'en'} {fechaEnPalabras(fr.enObraAl)}</dd>
+          <dd>no publicado; ya en construcción {fr.enObraAl.split('-').length === 3 ? 'el' : 'en'} {fechaEnPalabras(fr.enObraAl)}</dd>
         </div>
       {/if}
       {#each fr?.avances ?? [] as a (a.fecha)}
@@ -427,7 +427,7 @@
           <dl>
             <div><dt>Costo (caja de Pemex)</dt><dd class="mono">{mdp(planPemex.costoMdp)}</dd></div>
             <div><dt>Duración</dt><dd class="mono">{meses(planPemex.meses)}</dd></div>
-            <div><dt>Empleos en obra</dt><dd class="mono">{personas(planPemex.personasEnObra)}</dd></div>
+            <div><dt>Empleos en construcción</dt><dd class="mono">{personas(planPemex.personasEnObra)}</dd></div>
           </dl>
           <p class="nota">
             {cuadrillas === MAX_CUADRILLAS
@@ -460,7 +460,7 @@
           <p class="status" class:detenida={estado.detenida} class:en-obra={!estado.detenida}>
             {estado.detenida
               ? 'Obra detenida: se acabó el dinero de Pemex'
-              : `En obra · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
+              : `En construcción · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
           </p>
           <div class="barra"><span style:width="{estado.avance * 100}%"></span></div>
           <dl>
@@ -509,7 +509,7 @@
         <dl>
           <div><dt>Costo (caja de la CFE)</dt><dd class="mono">{mdp(planGas.costoMdp)}</dd></div>
           <div><dt>Duración</dt><dd class="mono">{meses(planGas.meses)}</dd></div>
-          <div><dt>Empleos en obra</dt><dd class="mono">{personas(planGas.personasEnObra)}</dd></div>
+          <div><dt>Empleos en construcción</dt><dd class="mono">{personas(planGas.personasEnObra)}</dd></div>
         </dl>
         <p class="nota">
           {cuadrillas === MAX_CUADRILLAS
@@ -545,7 +545,7 @@
         <p class="status" class:detenida={estado.detenida} class:en-obra={!estado.detenida}>
           {estado.detenida
             ? 'Obra detenida: se acabó el dinero de la CFE'
-            : `En obra · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
+            : `En construcción · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
         </p>
         <div class="barra"><span style:width="{estado.avance * 100}%"></span></div>
         <dl>
@@ -616,7 +616,7 @@
         <dl>
           <div><dt>Costo (caja de la CFE)</dt><dd class="mono">{mdp(planPlanta.costoMdp)}</dd></div>
           <div><dt>Duración</dt><dd class="mono">{meses(planPlanta.meses)}</dd></div>
-          <div><dt>Empleos en obra</dt><dd class="mono">{personas(planPlanta.personasEnObra)}</dd></div>
+          <div><dt>Empleos en construcción</dt><dd class="mono">{personas(planPlanta.personasEnObra)}</dd></div>
         </dl>
         <p class="nota">
           {cuadrillas === MAX_CUADRILLAS
@@ -651,7 +651,7 @@
         <p class="status" class:detenida={estado.detenida} class:en-obra={!estado.detenida}>
           {estado.detenida
             ? 'Obra detenida: se acabó el dinero de la CFE'
-            : `En obra · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
+            : `En construcción · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
         </p>
         <div class="barra"><span style:width="{estado.avance * 100}%"></span></div>
         <dl>
@@ -691,7 +691,7 @@
         <dl>
           <div><dt>Costo</dt><dd class="mono">{mdp(plan.costoMdp)}</dd></div>
           <div><dt>Duración</dt><dd class="mono">{meses(plan.meses)}</dd></div>
-          <div><dt>Empleos en obra</dt><dd class="mono">{personas(plan.personasEnObra)}</dd></div>
+          <div><dt>Empleos en construcción</dt><dd class="mono">{personas(plan.personasEnObra)}</dd></div>
         </dl>
         <p class="nota">
           {cuadrillas === MAX_CUADRILLAS
@@ -720,7 +720,7 @@
         <p class="status" class:detenida={estado.detenida} class:en-obra={!estado.detenida}>
           {estado.detenida
             ? 'Obra detenida: se acabó el presupuesto'
-            : `En obra · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
+            : `En construcción · ${estado.plan.cuadrillas} cuadrilla${estado.plan.cuadrillas > 1 ? 's' : ''}`}
         </p>
         <div class="barra"><span style:width="{estado.avance * 100}%"></span></div>
         <dl>
@@ -742,9 +742,9 @@
       </header>
       <p class="sub">
         {#if sim.modo === 'realidad'}
-          {resumen.enObra} en obra · {resumen.enServicio} en operación · lo que pasó de verdad, al {fechaLarga(sim.horas)}
+          {resumen.enObra} en construcción · {resumen.enServicio} en operación · lo que pasó de verdad, al {fechaLarga(sim.horas)}
         {:else}
-          {resumen.enObra} en obra · {resumen.enServicio} en servicio · costos con 4 cuadrillas, el ritmo del gobierno
+          {resumen.enObra} en construcción · {resumen.enServicio} en servicio · costos con 4 cuadrillas, el ritmo del gobierno
         {/if}
       </p>
       <div class="lista">
@@ -761,7 +761,7 @@
                       {@render etapaReal(o.id)}
                     {:else if estado?.fase === 'en-obra'}
                       <span class="fase en-obra" class:detenida={estado.detenida}>
-                        {estado.detenida ? 'detenida' : 'en obra'} {(estado.avance * 100).toFixed(0)} %
+                        {estado.detenida ? 'detenida' : 'en construcción'} {(estado.avance * 100).toFixed(0)} %
                       </span>
                     {:else if estado?.fase === 'en-servicio'}
                       <span class="fase en-servicio">en servicio</span>
@@ -794,7 +794,7 @@
                     {@render etapaReal(o.id)}
                   {:else if estado?.fase === 'en-obra'}
                     <span class="fase en-obra" class:detenida={estado.detenida}>
-                      {estado.detenida ? 'detenida' : 'en obra'} {(estado.avance * 100).toFixed(0)} %
+                      {estado.detenida ? 'detenida' : 'en construcción'} {(estado.avance * 100).toFixed(0)} %
                     </span>
                   {:else if estado?.fase === 'en-servicio'}
                     <span class="fase en-servicio">en servicio</span>
@@ -814,7 +814,7 @@
                     {@render etapaReal(o.id)}
                   {:else if estado?.fase === 'en-obra'}
                     <span class="fase en-obra" class:detenida={estado.detenida}>
-                      {estado.detenida ? 'detenida' : 'en obra'} {(estado.avance * 100).toFixed(0)} %
+                      {estado.detenida ? 'detenida' : 'en construcción'} {(estado.avance * 100).toFixed(0)} %
                     </span>
                   {:else if estado?.fase === 'en-servicio'}
                     <span class="fase en-servicio">en servicio</span>
@@ -862,7 +862,7 @@
                     {@render etapaReal(o.id)}
                   {:else if estado?.fase === 'en-obra'}
                     <span class="fase en-obra" class:detenida={estado.detenida}>
-                      {estado.detenida ? 'detenida' : 'en obra'} {(estado.avance * 100).toFixed(0)} %
+                      {estado.detenida ? 'detenida' : 'en construcción'} {(estado.avance * 100).toFixed(0)} %
                     </span>
                   {:else if estado?.fase === 'en-servicio'}
                     <span class="fase en-servicio">terminada</span>

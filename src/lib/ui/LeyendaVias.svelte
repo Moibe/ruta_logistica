@@ -36,7 +36,7 @@
     <span class="label situacion">Situación</span>
     <ul class="leyenda">
       <li><span class="raya estado"></span>Obra del Estado{sim.modo === 'realidad' ? ' en operación' : ''}</li>
-      <li><span class="raya en-obra"></span>En obra</li>
+      <li><span class="raya en-obra"></span>En construcción</li>
       {#if sim.modo === 'realidad'}
         <li><span class="raya anunciada"></span>Anunciada</li>
       {:else}

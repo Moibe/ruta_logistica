@@ -179,7 +179,7 @@ class Tablero {
     if (clave.startsWith('polo:')) {
       const obra = sim.obras.get(clave.slice(5));
       if (obra?.fase === 'por-construir') return 'Polo por construir: todavía no recibe trenes';
-      if (obra?.fase === 'en-obra') return 'Polo en obra: recibirá trenes al terminarse';
+      if (obra?.fase === 'en-obra') return 'Polo en construcción: recibirá trenes al terminarse';
       if (this.tipoNuevo === 'barco') return 'Los barcos solo hacen escala en puertos';
     }
     return this.tipoNuevo === 'tren' ? this.#motivoTren(clave) : this.#motivoBarco(clave);

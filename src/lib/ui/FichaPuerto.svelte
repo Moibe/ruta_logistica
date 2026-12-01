@@ -71,7 +71,7 @@
         <dd class="mono">{ficha.obras ? `${ficha.hechas} de ${ficha.obras} hechas` : 'sin cifras'}</dd>
       </div>
       {#if ficha.enObra}
-        <div><dt>En obra o en concurso</dt><dd class="mono">{ficha.enObra}</dd></div>
+        <div><dt>En construcción o en concurso</dt><dd class="mono">{ficha.enObra}</dd></div>
       {/if}
     </dl>
     {#if ficha.porCeder && sim.modo === 'juego'}

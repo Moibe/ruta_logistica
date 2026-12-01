@@ -348,12 +348,12 @@
     <div class="celda doble" title={`Vías del catálogo en su etapa real. Además, ${real.anunciadas} vías anunciadas sin obra.`}>
       <span class="label">Vías<span class="l2"> operando</span></span>
       <span class="valor"><b class="mono">{real.enOperacion}</b> · <b class="mono">{km(real.kmOperacion)}</b></span>
-      <span class="label">En obra</span>
+      <span class="label">En construcción</span>
       <span class="valor"><b class="mono">{real.enObra}</b> · <b class="mono">{km(real.kmObra)}</b></span>
     </div>
-    <div class="celda doble" title={`Centrales de la CFE del catálogo en su etapa real: ${real.cfe.enOperacion} en operación, ${real.cfe.enObra} en obra. Polos del Bienestar con declaratoria en el DOF, y los que ya operan.`}>
+    <div class="celda doble" title={`Centrales de la CFE del catálogo en su etapa real: ${real.cfe.enOperacion} en operación, ${real.cfe.enObra} en construcción. Polos del Bienestar con declaratoria en el DOF, y los que ya operan.`}>
       <span class="label cfe"><span class="l2">Centrales </span>CFE</span>
-      <span class="valor"><b class="mono">{personas(real.cfe.mwOperacion)}</b> MW <span class="dim l1">· {real.cfe.enObra} en obra</span></span>
+      <span class="valor"><b class="mono">{personas(real.cfe.mwOperacion)}</b> MW <span class="dim l1">· {real.cfe.enObra} en construcción</span></span>
       <span class="label">Polos</span>
       <span class="valor"><b class="mono">{real.polos.operando}</b> de {real.polos.operando + real.polos.declarados}<span class="l2"> operando</span></span>
     </div>
@@ -432,10 +432,10 @@
         {#if llegada}<span class="mes">{alMes(llegada.total)}</span>{/if}
       </span>
     </div>
-    <div class="celda doble opcional" title="Permanentes: los que dan las empresas de los polos que operan. En obra: los que trabajan en las obras del Estado mientras duran.">
+    <div class="celda doble opcional" title="Permanentes: los que dan las empresas de los polos que operan. En construcción: los que trabajan en las obras del Estado mientras duran.">
       <span class="label">Empleos fijos</span>
       <span class="valor"><b class="mono">{personas(cuenta.permanentes)}</b></span>
-      <span class="label">En obra</span>
+      <span class="label">En construcción</span>
       <span class="valor"><b class="mono">{personas(cuenta.enObra)}</b></span>
     </div>
     <div
@@ -469,14 +469,14 @@
     <button
       class="celda obras-via"
       class:abierto={tablero.catalogo}
-      title={`Catálogo de obras del Estado: ${obrasEnCurso} en obra${obrasDetenidas ? ` (${obrasDetenidas} detenida${obrasDetenidas > 1 ? 's' : ''})` : ''}, ${obrasHechas} hechas`}
+      title={`Catálogo de obras del Estado: ${obrasEnCurso} en construcción${obrasDetenidas ? ` (${obrasDetenidas} detenida${obrasDetenidas > 1 ? 's' : ''})` : ''}, ${obrasHechas} hechas`}
       onclick={() => (tablero.catalogo ? tablero.cerrarCatalogo() : tablero.abrirCatalogo())}
     >
       <span class="label"><span class="largo">Obras del Estado</span><span class="solo-angosto">Obras</span></span>
       <span class="valor">
         <!-- With less room the counts go to the title and the label shortens; a stopped work still shows. -->
         <span class="conteo">
-          {obrasEnCurso} en obra{#if obrasDetenidas}<span class="alerta"> ({obrasDetenidas} detenida{obrasDetenidas > 1 ? 's' : ''})</span>{/if}
+          {obrasEnCurso} en construcción{#if obrasDetenidas}<span class="alerta"> ({obrasDetenidas} detenida{obrasDetenidas > 1 ? 's' : ''})</span>{/if}
           · {obrasHechas} hechas
         </span>
         {#if obrasDetenidas}<span class="alerta solo-angosto">{obrasDetenidas} detenida{obrasDetenidas > 1 ? 's' : ''}</span>{/if}

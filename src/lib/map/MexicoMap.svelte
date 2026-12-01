@@ -3280,11 +3280,11 @@
     sim.horas;
     if (sim.modo === 'realidad') {
       const e = sim.real.get(clavePolo(id))?.etapa;
-      return e === 'en-operacion' ? 'en operación' : e === 'en-obra' ? 'en obra' : 'declarado';
+      return e === 'en-operacion' ? 'en operación' : e === 'en-obra' ? 'en construcción' : 'declarado';
     }
     const o = sim.obras.get(id);
     if (!o || o.fase === 'por-construir') return 'por construir';
-    if (o.fase === 'en-obra') return o.detenida ? `obra detenida al ${Math.round(o.avance * 100)} %` : `en obra, ${Math.round(o.avance * 100)} %`;
+    if (o.fase === 'en-obra') return o.detenida ? `obra detenida al ${Math.round(o.avance * 100)} %` : `en construcción, ${Math.round(o.avance * 100)} %`;
     return sim.conectado(id) ? `operando, ${Math.round(o.ocupacion * 100)} % ocupado` : 'construido, sin tren';
   }
 
@@ -3609,7 +3609,7 @@
       {@const enObra = industriaEnObra(p)}
       <span class="tip-sub">{p.municipio}, {estadoNombre.get(p.estado) ?? p.estado}{p.desde ? ` · ${enObra ? 'abre en' : 'desde'} ${p.desde.slice(0, 4)}` : ''}</span>
       {#if enObra}
-        <span class="tip-rail">En obra desde {p.obraDesde!.slice(0, 4)}: no la construyes tú, es privada. Empieza a trabajar en {p.desde!.slice(0, 7).replace('-', '/')}.</span>
+        <span class="tip-rail">En construcción desde {p.obraDesde!.slice(0, 4)}: no la construyes tú, es privada. Empieza a trabajar en {p.desde!.slice(0, 7).replace('-', '/')}.</span>
       {/if}
       <span class="tip-rail">{p.que}</span>
       {#if c}
@@ -3666,7 +3666,7 @@
           ? sim.modo === 'realidad'
             ? ` · ${TEXTO_ETAPA[sim.real.get(r.id)?.etapa ?? 'sin-datos']}`
             : sim.obrasPemex.get(r.id)?.fase === 'en-obra'
-              ? ` · en obra ${((sim.obrasPemex.get(r.id)?.avance ?? 0) * 100).toFixed(0)} %`
+              ? ` · en construcción ${((sim.obrasPemex.get(r.id)?.avance ?? 0) * 100).toFixed(0)} %`
               : ' · por construir'
           : ''}
       </span>
@@ -3742,7 +3742,7 @@
               {est.fase === 'en-servicio'
                 ? 'terminada'
                 : est.fase === 'en-obra'
-                  ? `${est.detenida ? 'detenida' : 'en obra'} ${(est.avance * 100).toFixed(0)} %`
+                  ? `${est.detenida ? 'detenida' : 'en construcción'} ${(est.avance * 100).toFixed(0)} %`
                   : 'por hacer'}
             </span>
           {/if}
@@ -3802,7 +3802,7 @@
       {#if s === 'fuera'}
         <span class="tip-rail">{d.fuera?.texto}</span>
       {:else if s === 'obra'}
-        <span class="tip-rail">En obra{fr?.situacion ? ` · ${fr.situacion}` : ''}</span>
+        <span class="tip-rail">En construcción{fr?.situacion ? ` · ${fr.situacion}` : ''}</span>
       {:else if fr?.operacion}
         <span class="tip-sub">En operación desde {fr.operacion.split('-').length === 3 ? 'el' : ''} {fechaEnPalabras(fr.operacion)}</span>
       {:else if d.nota}
@@ -3820,7 +3820,7 @@
           </span>
           <span class="tip-sub">
             {est?.fase === 'en-obra'
-              ? `Cuxtal II en obra · ${(est.avance * 100).toFixed(0)} %`
+              ? `Cuxtal II en construcción · ${(est.avance * 100).toFixed(0)} %`
               : est?.fase === 'en-servicio'
                 ? 'Cuxtal II terminado'
                 : 'Clic: abrir el Cuxtal II en el catálogo'}
@@ -3891,7 +3891,7 @@
           ? sim.modo === 'realidad'
             ? etapaPlanta(p.obra)
             : vis === 'obra'
-              ? 'En obra'
+              ? 'En construcción'
               : 'En servicio'
           : p.desde === null
             ? 'En servicio desde antes de 2019'
@@ -4090,7 +4090,7 @@
     <span class="label sub-leyenda">Situación de las centrales</span>
     <ul class="leyenda">
       <li><span class="punto nueva"></span>Nueva de la CFE, en servicio</li>
-      <li><span class="punto anillo punteado"></span>CFE en obra</li>
+      <li><span class="punto anillo punteado"></span>CFE en construcción</li>
       {#if sim.modo === 'realidad'}
         <li><span class="punto anillo tenue"></span>Anunciada</li>
       {/if}
@@ -4140,7 +4140,7 @@
     <!-- What's drawn over any pipeline, whatever it carries: first, as in the track's legend. -->
     <span class="label sub-leyenda">Situación</span>
     <ul class="leyenda">
-      <li><span class="raya en-obra"></span>En obra</li>
+      <li><span class="raya en-obra"></span>En construcción</li>
       <li><span class="raya fuera"></span>Fuera de operación</li>
     </ul>
     <span class="label sub-leyenda">Qué llevan</span>

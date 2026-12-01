@@ -46,7 +46,7 @@
       role="radio"
       aria-checked={realidad}
       class:is-active={realidad}
-      title="Lo que de verdad se ha anunciado, está en obra y ya opera"
+      title="Lo que de verdad se ha anunciado, está en construcción y ya opera"
       disabled={sim.estado !== 'lista'}
       onclick={() => sim.entrarRealidad()}
     >

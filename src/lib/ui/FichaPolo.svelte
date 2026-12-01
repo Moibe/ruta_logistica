@@ -121,7 +121,7 @@
       {@const r = sim.real.get(clavePolo(p.id))}
       {@const fr = fichaReal(clavePolo(p.id))}
       <p class="status" class:operando={r?.etapa === 'en-operacion'} class:por-construir={r?.etapa !== 'en-operacion'}>
-        {r?.etapa === 'en-operacion' ? 'En operación' : r?.etapa === 'en-obra' ? 'En obra' : 'Declarado, sin obra reportada'} · al {fechaLarga(sim.horas)}
+        {r?.etapa === 'en-operacion' ? 'En operación' : r?.etapa === 'en-obra' ? 'En construcción' : 'Declarado, sin obra reportada'} · al {fechaLarga(sim.horas)}
       </p>
       {#if fr}
         <dl>
@@ -154,7 +154,7 @@
           ? 'Por construir'
           : obra.detenida
             ? 'Obra detenida: se acabó el presupuesto'
-            : `En obra · ${obra.plan?.cuadrillas ?? 0} cuadrilla${obra.plan?.cuadrillas === 1 ? '' : 's'}`}
+            : `En construcción · ${obra.plan?.cuadrillas ?? 0} cuadrilla${obra.plan?.cuadrillas === 1 ? '' : 's'}`}
       </p>
       {#if obra.fase === 'en-obra'}
         <div class="barra"><span style:width="{obra.avance * 100}%"></span></div>
@@ -186,7 +186,7 @@
       <dl>
         <div><dt>Costo</dt><dd class="mono">{mdp(plan.costoMdp)}</dd></div>
         <div><dt>Duración</dt><dd class="mono">{meses(plan.meses)}</dd></div>
-        <div><dt>Empleos en obra</dt><dd class="mono">{personas(plan.personasEnObra)}</dd></div>
+        <div><dt>Empleos en construcción</dt><dd class="mono">{personas(plan.personasEnObra)}</dd></div>
         <div>
           <dt
             title={empleosOficiales(p.id)
@@ -220,7 +220,7 @@
     {:else if obra.fase === 'en-obra' && obra.plan}
       {@const faltanMeses = ((1 - obra.avance) * obra.plan.horas) / HORAS_POR_MES}
       <p class="status" class:detenida={obra.detenida} class:en-obra={!obra.detenida}>
-        {obra.detenida ? 'Obra detenida: se acabó el presupuesto' : `En obra · ${obra.plan.cuadrillas} cuadrilla${obra.plan.cuadrillas > 1 ? 's' : ''}`}
+        {obra.detenida ? 'Obra detenida: se acabó el presupuesto' : `En construcción · ${obra.plan.cuadrillas} cuadrilla${obra.plan.cuadrillas > 1 ? 's' : ''}`}
       </p>
       <div class="barra"><span style:width="{obra.avance * 100}%"></span></div>
       <dl>
