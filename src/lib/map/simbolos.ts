@@ -50,7 +50,8 @@ export const COLOR_DUEÑO: Record<string, string> = {
   FTVM: '#94a3b8',
   FIT: '#f4f1de',
   ADMICARGA: '#f4f1de',
-  EST: '#ffffff',
+  // The player's works share the Isthmus railway's ink-white: in «Dueño» both are the State's.
+  EST: '#f4f1de',
 };
 /** Track coloured by use: room to spare, busy (trains slow down), over capacity. */
 export const COLOR_USO = { holgada: '#4ade80', cargada: '#fbbf24', saturada: '#f87171' } as const;

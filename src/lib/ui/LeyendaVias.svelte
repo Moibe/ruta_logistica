@@ -43,8 +43,11 @@
         <li><span class="raya secundaria"></span>Secundaria</li>
       {:else if tablero.modoVias === 'dueño'}
         {#each Object.entries(DUEÑOS) as [id, d] (id)}
-          {#if id !== 'ADMICARGA' && id !== 'EST'}
-            <li><span class="raya" style:background={COLOR_DUEÑO[id]}></span>{id === 'FIT' ? 'Del Estado (Istmo)' : d.nombre}</li>
+          {#if id === 'FIT'}
+            <!-- The State's own track in one row: the Isthmus railway it had in 2018 and the player's works. -->
+            <li><span class="raya estado"></span>Del Estado · Istmo y tus obras</li>
+          {:else if id !== 'ADMICARGA' && id !== 'EST'}
+            <li><span class="raya" style:background={COLOR_DUEÑO[id]}></span>{d.nombre}</li>
           {/if}
         {/each}
       {:else if tablero.modoVias === 'uso'}
@@ -52,7 +55,9 @@
         <li><span class="raya" style:background={COLOR_USO.cargada}></span>Cargada · los trenes frenan</li>
         <li><span class="raya" style:background={COLOR_USO.saturada}></span>Saturada · más de lo que cabe</li>
       {/if}
-      <li><span class="raya estado"></span>Obra del Estado{sim.modo === 'realidad' ? ' en operación' : ''}</li>
+      {#if tablero.modoVias !== 'dueño'}
+        <li><span class="raya estado"></span>Obra del Estado{sim.modo === 'realidad' ? ' en operación' : ''}</li>
+      {/if}
       <li><span class="raya en-obra"></span>En obra</li>
       {#if sim.modo === 'realidad'}
         <li><span class="raya anunciada"></span>Anunciada</li>
