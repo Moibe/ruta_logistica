@@ -592,7 +592,7 @@
     {#if fichaPemex}
       {@const { o, r, compra, estado, ahora } = fichaPemex}
       <header>
-        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Obras del Estado</button>
+        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Construir</button>
         <button class="close" onclick={() => tablero.cerrarCatalogo()} aria-label="Cerrar">×</button>
       </header>
       <h2>{compra ? 'Comprar la parte de Shell en Deer Park' : o!.nombre}</h2>
@@ -664,7 +664,7 @@
     {:else if fichaFert}
       {@const { o, sitio, estado, ahora } = fichaFert}
       <header>
-        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Obras del Estado</button>
+        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Construir</button>
         <button class="close" onclick={() => tablero.cerrarCatalogo()} aria-label="Cerrar">×</button>
       </header>
       <h2>{o.nombre}</h2>
@@ -710,7 +710,7 @@
       {/if}
     {:else if tablero.obraSel === COMPRA_IBERDROLA}
       <header>
-        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Obras del Estado</button>
+        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Construir</button>
         <button class="close" onclick={() => tablero.cerrarCatalogo()} aria-label="Cerrar">×</button>
       </header>
       <h2>Comprar las centrales de Iberdrola</h2>
@@ -771,7 +771,7 @@
     {:else if fichaGas}
       {@const { o, estado, config, gas, con, posibles } = fichaGas}
       <header>
-        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Obras del Estado</button>
+        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Construir</button>
         <button class="close" onclick={() => tablero.cerrarCatalogo()} aria-label="Cerrar">×</button>
       </header>
       <h2>{o.nombre}</h2>
@@ -855,7 +855,7 @@
     {:else if fichaPlanta}
       {@const { o, estado, region, despues, gas, gasMW, agrega } = fichaPlanta}
       <header>
-        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Obras del Estado</button>
+        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Construir</button>
         <button class="close" onclick={() => tablero.cerrarCatalogo()} aria-label="Cerrar">×</button>
       </header>
       <h2>{o.nombre}</h2>
@@ -961,7 +961,7 @@
     {:else if ficha}
       {@const { o, estado } = ficha}
       <header>
-        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Obras del Estado</button>
+        <button class="volver" onclick={() => (tablero.obraSel = null)}>← Construir</button>
         <button class="close" onclick={() => tablero.cerrarCatalogo()} aria-label="Cerrar">×</button>
       </header>
       <h2>{o.nombre}</h2>
@@ -1029,7 +1029,7 @@
       {/if}
     {:else}
       <header>
-        <span class="titulo">Obras del Estado</span>
+        <span class="titulo"><span class="casco" aria-hidden="true">👷</span> Construir</span>
         <button class="close" onclick={() => tablero.cerrarCatalogo()} aria-label="Cerrar">×</button>
       </header>
       <p class="sub">

@@ -615,7 +615,7 @@
       title="Catálogo de obras, en su etapa real"
       onclick={() => (tablero.catalogo ? tablero.cerrarCatalogo() : tablero.abrirCatalogo())}
     >
-      <span class="label">Obras</span>
+      <span class="label"><span class="casco" aria-hidden="true">👷</span>Construir</span>
       <span class="valor ir"><span class="conteo">Ver todas</span> {tablero.catalogo ? '×' : '→'}</span>
     </button>
   {:else}
@@ -702,7 +702,7 @@
       title={`Catálogo de obras del Estado: ${obrasEnCurso} en construcción${obrasDetenidas ? ` (${obrasDetenidas} detenida${obrasDetenidas > 1 ? 's' : ''})` : ''}, ${obrasHechas} hechas`}
       onclick={() => (tablero.catalogo ? tablero.cerrarCatalogo() : tablero.abrirCatalogo())}
     >
-      <span class="label"><span class="largo">Obras del Estado</span><span class="solo-angosto">Obras</span></span>
+      <span class="label"><span class="casco" aria-hidden="true">👷</span>Construir</span>
       <span class="valor">
         <!-- With less room the counts go to the title and the label shortens; a stopped work still shows. -->
         <span class="conteo">
@@ -897,6 +897,13 @@
 
   .label {
     font-size: 0.6rem;
+  }
+
+  /* The works' hard hat: a little smaller than the letters and close to them, so the cell fits at 1,280 px. */
+  .casco {
+    margin-right: 0.3em;
+    font-size: 0.92em;
+    letter-spacing: 0;
   }
 
   .valor {

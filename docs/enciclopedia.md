@@ -3495,8 +3495,8 @@ puerto), La Paz, Puerto Vallarta, Tuxpan, Tuxtla Gutiérrez y Villahermosa.
 
 ### Obras del Estado
 
-El jugador construye vía desde el catálogo de **Obras del Estado** (en el panel del
-presupuesto, *Obras del Estado →*). No hay trazo libre: cada obra es real (construida, en
+El jugador construye vía desde el catálogo de **Obras del Estado**, que en pantalla se llama
+**👷 Construir** (en la barra de arriba, *Construir →*). No hay trazo libre: cada obra es real (construida, en
 obra o anunciada desde 2018) y va por su trazo oficial. El jugador decide **cuáles y cuándo**.
 Toda vía que construye es **del Estado**. Hay cuatro clases de obra:
 
