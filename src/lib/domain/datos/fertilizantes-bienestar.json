@@ -1,0 +1,285 @@
+{
+ "corte": "2026-12-01",
+ "nota": "Fertilizantes para el Bienestar (programa S292 de Agricultura; U022 en 2019). Mantenido a mano con las cifras citadas; el tamaño del programa en cada estado es el de 2024 (ASF).",
+ "fuentes": {
+  "asf-2024-0287": {
+   "fuente": "ASF, auditoría 2024-0287 a Fertilizantes para el Bienestar (págs. 14–21): 2,062,239 productores y 39,446,396 bultos de 25 kg asignados en 2024, por entidad; 14,466.8 mdp pagados a Pemex Transformación Industrial",
+   "url": "https://www.asf.gob.mx/Trans/Informes/IR2024b/Documentos/Auditorias/2024_0287_a.pdf"
+  },
+  "cp-s292": {
+   "fuente": "SHCP, Cuenta Pública 2019 a 2025, tomo III, Ramo 08, estado analítico en clasificación funcional-programática: presupuesto aprobado y ejercido del programa",
+   "url": "https://www.cuentapublica.hacienda.gob.mx/work/models/CP/2025/tomo/III/Print.8R08.03.EAEPCFPGF.pdf"
+  },
+  "inca-impacto": {
+   "fuente": "INCA Rural para Agricultura, Evaluación de Impacto del Programa de Fertilizantes (15 de julio de 2024; ejercicio 2022; hojas 26–32, 122–129 y 218–220): toneladas y productores de 2019 a 2023 y el efecto medido",
+   "url": "https://gaceta.diputados.gob.mx/PDF/66/2024/oct/Agricult-20241022.pdf"
+  },
+  "sader-cierre-2025": {
+   "fuente": "Agricultura, comunicado del 15 de diciembre de 2025: 1.044 millones de toneladas (601.5 mil de urea y 442.5 mil de DAP) a 2.15 millones de productores (cifras redondeadas)",
+   "url": "https://www.gob.mx/agricultura/guerrero/es/articulos/agricultura-rebasa-metas-2025-de-fertilizantes-para-el-bienestar-mas-apoyo-directo-al-campo-415092?idiom=es"
+  },
+  "dof-2019": {
+   "fuente": "DOF, 1 de marzo de 2019: lineamientos del programa (localidades de alta marginación; operó en Guerrero)",
+   "url": "https://dof.gob.mx/nota_detalle.php?codigo=5551717&fecha=01/03/2019"
+  },
+  "dof-2020": {
+   "fuente": "DOF, 24 de marzo de 2020: reglas de operación 2020 (Guerrero y zonas de Morelos, Puebla y Tlaxcala)",
+   "url": "https://dof.gob.mx/nota_detalle.php?codigo=5590178&fecha=24/03/2020"
+  },
+  "dof-2022": {
+   "fuente": "DOF, 25 de abril de 2022: modificación de las reglas 2022 (suma Durango, Nayarit, Oaxaca y Zacatecas a Chiapas, Guerrero, Morelos, Puebla y Tlaxcala)",
+   "url": "https://dof.gob.mx/nota_detalle.php?codigo=5649980&fecha=25/04/2022"
+  },
+  "dof-2023": {
+   "fuente": "DOF, 30 de diciembre de 2022: reglas de operación 2023 (atención nacional)",
+   "url": "https://dof.gob.mx/nota_detalle.php?codigo=5676233&fecha=30/12/2022"
+  },
+  "pemex-bmv-1-2023": {
+   "fuente": "Pemex, comunicado 1/2023 a la BMV: más de 676 mil toneladas de 2019 a 2022; Pemex produjo en promedio 61.2 % de lo entregado",
+   "url": "https://www.bmv.com.mx/docs-pub/eventemi/eventemi_1251587_1.pdf"
+  }
+ },
+ "reglas": {
+  "precioPorT": 16535,
+  "precioDato": "Cada tonelada entregada cuesta 16,535 pesos: lo ejercido de 2023 a 2025 (Cuenta Pública) entre las toneladas entregadas (ASF y Agricultura). Cálculo del juego con cifras oficiales; en 2024 se entregó además remanente de 2023, que baja ese año.",
+  "parteUrea": 0.5762,
+  "mezclaDato": "El paquete es urea y fosfato diamónico (DAP): en 2025, 601.5 mil toneladas de urea y 442.5 mil de DAP (58 % y 42 %).",
+  "fertinalT": 774100,
+  "origenDato": "Primero el fertilizante de Pemex: la urea de Pro-Agroindustria (Coatzacoalcos), hasta lo que hace, y el DAP y el MAP de Fertinal (Lázaro Cárdenas), hasta 774.1 mil toneladas al año (ASF, 2018), aunque eso le quite exportación. Lo que falta se importa. Lo que el programa le paga a Pemex entra a su caja; lo importado sale del país.",
+  "kgProductor": 600,
+  "maizPorProductor": 0.7,
+  "efectoDato": "Cada productor atendido siembra más y produce unos 700 kg más de maíz al año (+18 %); el rendimiento por hectárea no cambió. Es la única evaluación de impacto (INCA Rural para Agricultura, 2024, ejercicio 2022, con grupo de comparación); la propia evaluación dice que lo de la producción es débil: significativo al 10 % y no robusto sin controles. En el juego, ese maíz es carga nacional del estado.",
+  "cumplimientoDato": "Un estado se atiende en la medida en que llega su fertilizante: lo entregado en el último año entre lo que pide el programa ahí.",
+  "tamanoDato": "En cada estado el programa pide lo que tuvo asignado en 2024 (ASF): 986,161 toneladas al año para 2,062,239 productores en todo el país.",
+  "sinViaDato": "Un estado sin estación recibe su fertilizante en la estación más cercana, y de ahí sigue en camión, como en los centros de distribución de Segalmex.",
+  "soloTrenDato": "El fertilizante del programa lo llevan los trenes del jugador, todo: sube antes que la importación, los combustibles y la carga nacional, y solo cuenta cuando llega al estado. Espera hasta 30 días donde empieza.",
+  "diasPatio": 30
+ },
+ "calendario": {
+  "GRO": "2019-03-01",
+  "MOR": "2020-03-24",
+  "PUE": "2020-03-24",
+  "TLAX": "2020-03-24",
+  "CHIS": "2022-01-01",
+  "DGO": "2022-04-25",
+  "NAY": "2022-04-25",
+  "OAX": "2022-04-25",
+  "ZAC": "2022-04-25",
+  "resto": "2023-01-01"
+ },
+ "calendarioDato": "Como en la realidad: Guerrero desde los lineamientos de 2019; Morelos, Puebla y Tlaxcala desde las reglas de 2020; Chiapas en 2022 y Durango, Nayarit, Oaxaca y Zacatecas desde la modificación del 25 de abril de 2022; todo el país desde 2023 (DOF).",
+ "estados": {
+  "AGS": {
+   "nombre": "Aguascalientes",
+   "productores": 6606,
+   "t": 3790
+  },
+  "BC": {
+   "nombre": "Baja California",
+   "productores": 130,
+   "t": 76
+  },
+  "BCS": {
+   "nombre": "Baja California Sur",
+   "productores": 327,
+   "t": 176
+  },
+  "CAMP": {
+   "nombre": "Campeche",
+   "productores": 28757,
+   "t": 16038
+  },
+  "CHIS": {
+   "nombre": "Chiapas",
+   "productores": 344712,
+   "t": 103414
+  },
+  "CHIH": {
+   "nombre": "Chihuahua",
+   "productores": 47266,
+   "t": 26136
+  },
+  "CDMX": {
+   "nombre": "Ciudad de México",
+   "productores": 3604,
+   "t": 1298
+  },
+  "COAH": {
+   "nombre": "Coahuila",
+   "productores": 8430,
+   "t": 4712
+  },
+  "COL": {
+   "nombre": "Colima",
+   "productores": 3734,
+   "t": 2145
+  },
+  "DGO": {
+   "nombre": "Durango",
+   "productores": 41106,
+   "t": 21147
+  },
+  "GTO": {
+   "nombre": "Guanajuato",
+   "productores": 40910,
+   "t": 23111
+  },
+  "GRO": {
+   "nombre": "Guerrero",
+   "productores": 326914,
+   "t": 154696
+  },
+  "HGO": {
+   "nombre": "Hidalgo",
+   "productores": 71305,
+   "t": 33075
+  },
+  "JAL": {
+   "nombre": "Jalisco",
+   "productores": 50144,
+   "t": 28169
+  },
+  "MEX": {
+   "nombre": "Estado de México",
+   "productores": 157121,
+   "t": 69764
+  },
+  "MICH": {
+   "nombre": "Michoacán",
+   "productores": 75891,
+   "t": 41343
+  },
+  "MOR": {
+   "nombre": "Morelos",
+   "productores": 16335,
+   "t": 8229
+  },
+  "NAY": {
+   "nombre": "Nayarit",
+   "productores": 27839,
+   "t": 12178
+  },
+  "NL": {
+   "nombre": "Nuevo León",
+   "productores": 9543,
+   "t": 5501
+  },
+  "OAX": {
+   "nombre": "Oaxaca",
+   "productores": 198749,
+   "t": 59625
+  },
+  "PUE": {
+   "nombre": "Puebla",
+   "productores": 117684,
+   "t": 57021
+  },
+  "QRO": {
+   "nombre": "Querétaro",
+   "productores": 15818,
+   "t": 8412
+  },
+  "QROO": {
+   "nombre": "Quintana Roo",
+   "productores": 26930,
+   "t": 15413
+  },
+  "SLP": {
+   "nombre": "San Luis Potosí",
+   "productores": 52440,
+   "t": 25918
+  },
+  "SIN": {
+   "nombre": "Sinaloa",
+   "productores": 53497,
+   "t": 102092
+  },
+  "SON": {
+   "nombre": "Sonora",
+   "productores": 5254,
+   "t": 3012
+  },
+  "TAB": {
+   "nombre": "Tabasco",
+   "productores": 30078,
+   "t": 14313
+  },
+  "TAMPS": {
+   "nombre": "Tamaulipas",
+   "productores": 24328,
+   "t": 14240
+  },
+  "TLAX": {
+   "nombre": "Tlaxcala",
+   "productores": 29845,
+   "t": 16064
+  },
+  "VER": {
+   "nombre": "Veracruz",
+   "productores": 159440,
+   "t": 71723
+  },
+  "YUC": {
+   "nombre": "Yucatán",
+   "productores": 27596,
+   "t": 14678
+  },
+  "ZAC": {
+   "nombre": "Zacatecas",
+   "productores": 59906,
+   "t": 28652
+  }
+ },
+ "anual": {
+  "2019": {
+   "aprobadoMdp": 1500,
+   "ejercidoMdp": 1204.7,
+   "t": 148356,
+   "productores": 278547,
+   "hectareas": 279000
+  },
+  "2020": {
+   "aprobadoMdp": 1310,
+   "ejercidoMdp": 1896.7,
+   "t": 166485,
+   "productores": 369111,
+   "hectareas": 369000
+  },
+  "2021": {
+   "aprobadoMdp": 1912,
+   "ejercidoMdp": 2201.7,
+   "t": 180884,
+   "productores": 394983,
+   "hectareas": 595000
+  },
+  "2022": {
+   "aprobadoMdp": 5200,
+   "ejercidoMdp": 7517.7,
+   "t": 314361,
+   "productores": 826382,
+   "hectareas": 1057163
+  },
+  "2023": {
+   "aprobadoMdp": 16684.1,
+   "ejercidoMdp": 16590.4,
+   "t": 876523,
+   "productores": 1702187,
+   "hectareas": 1500000
+  },
+  "2024": {
+   "aprobadoMdp": 17489.2,
+   "ejercidoMdp": 14760.1,
+   "t": 986160,
+   "productores": 2062239,
+   "hectareas": 3346768
+  },
+  "2025": {
+   "aprobadoMdp": 17500,
+   "ejercidoMdp": 16712.8,
+   "t": 1044000,
+   "productores": 2150000,
+   "hectareas": 3540000,
+   "comunicado": true
+  }
+ }
+}

@@ -3,6 +3,7 @@
   import MexicoMap from '$lib/map/MexicoMap.svelte';
   import Capas from '$lib/ui/Capas.svelte';
   import CatalogoObras from '$lib/ui/CatalogoObras.svelte';
+  import Programas from '$lib/ui/Programas.svelte';
   import Erario from '$lib/ui/Erario.svelte';
   import FichaPolo from '$lib/ui/FichaPolo.svelte';
   import FichaPuerto from '$lib/ui/FichaPuerto.svelte';
@@ -21,8 +22,8 @@
 
   /** Which panels of the column are showing now. */
   const visible = (id: PanelColumna) =>
-    // The catalog of works takes the column's place while it's open.
-    tablero.catalogo
+    // The catalog of works or the programs take the column's place while they're open.
+    tablero.catalogo || tablero.programas
       ? false
       : id === 'trenes'
         ? sim.modo === 'juego' && tablero.listas.tren
@@ -30,7 +31,7 @@
           ? tablero.capas.vias
           : sim.modo === 'juego' && tablero.listas.barco;
 
-  /** The actions' keys: B builds, T the trains, N the ships (naves). Not while typing, nor with a dialog open. */
+  /** The actions' keys: B builds, T the trains, N the ships (naves), P the programs. Not while typing, nor with a dialog open. */
   function teclas(e: KeyboardEvent) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     const t = e.target as HTMLElement | null;
@@ -39,6 +40,7 @@
     if (k === 'b') tablero.catalogo ? tablero.cerrarCatalogo() : tablero.abrirCatalogo();
     else if (k === 't' && sim.modo === 'juego') tablero.alternarLista('tren');
     else if (k === 'n' && sim.modo === 'juego') tablero.alternarLista('barco');
+    else if (k === 'p') tablero.programas ? tablero.cerrarProgramas() : tablero.abrirProgramas();
     else return;
     e.preventDefault();
   }
@@ -118,6 +120,7 @@
 <FichaPolo />
 <FichaPuerto />
 <CatalogoObras />
+<Programas />
 
 <style>
   /* No backdrop or transform here: the vehicle card inside Flota is fixed to the window. */

@@ -3,6 +3,7 @@
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { pendientes, PUERTOS_CESIONES } from '$lib/domain/cesiones';
+  import { activoEn, ESTADOS_BIEN } from '$lib/domain/fertBienestar';
   import { PUERTOS } from '$lib/domain/sitios';
   import { Plegable } from '$lib/state/plegable.svelte';
   import { sim } from '$lib/state/simulacion.svelte';
@@ -11,8 +12,8 @@
 
   /**
    * The bar along the bottom edge. On its left, what the player does: the
-   * actions (Construir, Trenes, Barcos), each opening its panel on the left of
-   * the board, with its key (B, T, N), and the notices of what waits for a
+   * actions (Construir, Programas, Trenes, Barcos), each opening its panel on the left of
+   * the board, with its key (B, P, T, N), and the notices of what waits for a
    * decision. On its right, how the board looks: its layers, each with its name
    * and the mark the map draws it with, in three groups: what moves (trains and
    * ships, only in the game: Realidad has no fleet), the territory, and energy
@@ -79,6 +80,13 @@
         id: 'detenidas',
         texto: `${obras.detenidas === 1 ? 'Una obra detenida' : `${obras.detenidas} obras detenidas`}: su caja no tiene dinero`,
         ir: () => tablero.abrirCatalogo(),
+      });
+    // Fertilizantes para el Bienestar running with nothing in its till.
+    if (sim.dinero < 1 && ESTADOS_BIEN.some((e) => activoEn(sim.programa, e, sim.horas)))
+      out.push({
+        id: 'programa-sin-dinero',
+        texto: 'Fertilizantes para el Bienestar: la caja de Infraestructura está vacía y su fertilizante espera a bordo',
+        ir: () => tablero.abrirProgramas(),
       });
     for (const id of PUERTOS_CESIONES) {
       const n = pendientes(sim.cesiones.get(id), sim.horas);
@@ -207,11 +215,21 @@
       <span class="emoji" aria-hidden="true">👷</span><span class="nombre">Construir</span><kbd>B</kbd>
       {#if obras.detenidas && sim.modo === 'juego'}<span class="cuenta alerta mono">{obras.detenidas}</span>{:else if obras.enObra && sim.modo === 'juego'}<span class="cuenta mono">{obras.enObra}</span>{/if}
     </button>
+    <button
+      class="ctl verbo"
+      class:abierto={tablero.programas}
+      aria-expanded={tablero.programas}
+      aria-label="Programas"
+      title="Programas (P): Fertilizantes para el Bienestar"
+      onclick={() => (tablero.programas ? tablero.cerrarProgramas() : tablero.abrirProgramas())}
+    >
+      <span class="emoji" aria-hidden="true">🌽</span><span class="nombre">Programas</span><kbd>P</kbd>
+    </button>
     {#if sim.modo === 'juego'}
       <button
         class="ctl verbo"
-        class:abierto={tablero.listas.tren && !tablero.catalogo}
-        aria-expanded={tablero.listas.tren && !tablero.catalogo}
+        class:abierto={tablero.listas.tren && !tablero.catalogo && !tablero.programas}
+        aria-expanded={tablero.listas.tren && !tablero.catalogo && !tablero.programas}
         aria-label="Trenes"
         title="Trenes (T): tus trenes y «＋ Nuevo»"
         onclick={() => tablero.alternarLista('tren')}
@@ -221,8 +239,8 @@
       </button>
       <button
         class="ctl verbo"
-        class:abierto={tablero.listas.barco && !tablero.catalogo}
-        aria-expanded={tablero.listas.barco && !tablero.catalogo}
+        class:abierto={tablero.listas.barco && !tablero.catalogo && !tablero.programas}
+        aria-expanded={tablero.listas.barco && !tablero.catalogo && !tablero.programas}
         aria-label="Barcos"
         title="Barcos (N): tus barcos y «＋ Nuevo»"
         onclick={() => tablero.alternarLista('barco')}

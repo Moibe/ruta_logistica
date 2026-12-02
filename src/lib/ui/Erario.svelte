@@ -2,7 +2,8 @@
   import { onMount } from 'svelte';
   import { sim } from '$lib/state/simulacion.svelte';
   import { tablero } from '$lib/state/tablero.svelte';
-  import { importadoAño, origenesFert, REGLAS_DIST } from '$lib/domain/fertDistribucion';
+  import { flujosFert, REGLAS_DIST } from '$lib/domain/fertDistribucion';
+  import { programaActivo } from '$lib/domain/fertBienestar';
   import { añoCompleto, FEDERAL } from '$lib/domain/presupuesto';
   import { CAJA_CFE_MES, CAPACIDAD_2018, ENERGIA, repartoPorDueño } from '$lib/domain/energia';
   import { mwIberdrola } from '$lib/domain/iberdrola';
@@ -224,23 +225,7 @@
       },
       { titulo: 'Tus trenes · desde el inicio', filas: [{ k: 'Exportado', v: t(exportado.total), clase: 'export' }, { k: 'Carga nacional', v: t(nacional.total) }] },
       ...(salidas.length ? [{ titulo: 'Por dónde salió lo exportado', filas: salidas }] : []),
-      {
-        // The fertilizer the fields ask for (`fertDistribucion.ts`): what the trains left, and where it comes from.
-        titulo: `Fertilizante · ${año}`,
-        filas: [
-          { k: 'Entregado por tus trenes', v: t(sim.fertEntregado.porAño[año] ?? 0) },
-          ...(sim.fertEntregado.total >= 1
-            ? [
-                { k: 'Del país, desde el inicio', v: t(sim.fertEntregado.nacional), sub: true },
-                { k: 'Importado, desde el inicio', v: t(sim.fertEntregado.importado), sub: true },
-              ]
-            : []),
-          { k: 'Esperan a tus trenes, al año', v: t(origenesFert(sim.fertilizantes?.urea ?? 0).reduce((s, o) => s + o.nacional + o.importado, 0) * REGLAS_DIST.parteJugador) },
-          { k: 'El campo consume, al año', v: `${(REGLAS_DIST.consumoT / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 2 })} millones de t` },
-          { k: 'Se importa', v: `${(importadoAño(sim.fertilizantes?.urea ?? 0) / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 2 })} millones de t`, sub: true },
-          { k: 'Urea hecha en el país', v: `${personas((sim.fertilizantes?.urea ?? 0) * 1000)} t`, sub: true },
-        ],
-      },
+      fertilizante,
       {
         titulo: `Tus barcos · ${año}`,
         filas: [
@@ -521,6 +506,45 @@
         `Tus trenes llevaron tierra adentro ${personas(it.porAño[año] ?? 0)} t importadas este año (${personas((it.tkmPorAño[año] ?? 0) / 1e6)} millones de toneladas-km).`,
     };
   });
+  /**
+   * The fertilizer the fields ask for (`fertDistribucion.ts`) and Fertilizantes para el Bienestar's
+   * (`fertBienestar.ts`): what the trains left, what waits for them, and where it comes from.
+   */
+  const fertilizante = $derived.by(() => {
+    sim.horas;
+    const año = String(añoDe(sim.horas));
+    const t = (n: number) => `${personas(n)} t`;
+    const mt = (n: number) => `${(n / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 2 })} millones de t`;
+    const programa = sim.modo === 'juego' ? programaActivo(sim.programa, sim.horas) : new Map<string, number>();
+    const fl = flujosFert(sim.fertilizantes?.urea ?? 0, programa);
+    const suma = (l: { nacional: number; importado: number }[]) => l.reduce((s, o) => s + o.nacional + o.importado, 0);
+    const pc = sim.programaCuenta[año];
+    return {
+      titulo: `Fertilizante · ${año}`,
+      filas: [
+        { k: 'Entregado por tus trenes', v: t((sim.fertEntregado.porAño[año] ?? 0) + (pc?.t ?? 0)) },
+        ...(pc && pc.t >= 1
+          ? [
+              { k: 'Del programa Fertilizantes para el Bienestar', v: t(pc.t), sub: true },
+              { k: 'El programa pagó (Infraestructura)', v: mdp(pc.pagadoMdp), sub: true },
+              { k: 'De eso, a Pemex', v: mdp(pc.aPemexMdp), sub: true },
+            ]
+          : []),
+        ...(sim.fertEntregado.total >= 1
+          ? [
+              { k: 'Del mercado, del país, desde el inicio', v: t(sim.fertEntregado.nacional), sub: true },
+              { k: 'Del mercado, importado, desde el inicio', v: t(sim.fertEntregado.importado), sub: true },
+            ]
+          : []),
+        { k: 'Esperan a tus trenes, al año', v: t(suma(fl.general) * REGLAS_DIST.parteJugador + suma(fl.programa)) },
+        ...(programa.size ? [{ k: 'Del programa, en ' + (programa.size === 1 ? 'un estado' : `${programa.size} estados`), v: t(suma(fl.programa)), sub: true }] : []),
+        { k: 'El campo consume, al año', v: mt(REGLAS_DIST.consumoT) },
+        { k: 'Se importa', v: mt(fl.importado), sub: true },
+        { k: 'Urea hecha en el país', v: t((sim.fertilizantes?.urea ?? 0) * 1000), sub: true },
+      ],
+    };
+  });
+
   /** Tonnes, short enough for the bar as they grow: "9,790", "262 mil", "2.6 M". */
   const toneladas = (n: number) =>
     n < 1e5 ? personas(n) : n < 1e6 ? `${Math.round(n / 1e3).toLocaleString('es-MX')} mil` : `${(n / 1e6).toLocaleString('es-MX', { maximumFractionDigits: 1 })} M`;

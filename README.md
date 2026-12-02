@@ -720,6 +720,7 @@ src/lib/
     interior.ts      un polo por dentro: su obra por frentes y su espuela
     interiorGeo.ts   el dibujo de un polo por dentro (se baja al entrar)
     puertosInterior.ts  un puerto por dentro: sus obras, sus contratos, la caja de los puertos y su aduana
+    fertBienestar.ts    Fertilizantes para el Bienestar: dónde opera, cuánto pide cada estado (ASF 2024), su calendario real, su precio y su efecto
     fertDistribucion.ts el fertilizante como carga: lo que pide cada estado (SIAP), lo que hace el país y por qué puerto entra el importado (SEMAR)
     cesiones.ts         los contratos de las terminales que ya operan: cuándo vencen, prorrogar, licitar o dejar vencer, y la concesión de cada puerto
     puertoGeo.ts     el dibujo de un puerto por dentro (se baja al entrar)
@@ -766,9 +767,9 @@ pueden discrepar sobre dónde está algo.
 ### Dónde vive cada cosa en el tablero
 
 - **Arriba, lo que se lee:** la barra `Erario` (cajas, exportado, refinación, electricidad). Sin acciones.
-- **Abajo a la izquierda, lo que se hace:** las acciones de la barra de abajo (`ui/Capas.svelte`): 👷 Construir (tecla B), 🚂 Trenes (T), 🚢 Barcos (N) y 🔔 los avisos de lo que espera decisión (contratos de terminal por vencer, obras detenidas). Una acción nunca depende de una capa: las listas de trenes y barcos se abren con su acción (`tablero.listas`), no con la capa.
+- **Abajo a la izquierda, lo que se hace:** las acciones de la barra de abajo (`ui/Capas.svelte`): 👷 Construir (tecla B), 🌽 Programas (P: Fertilizantes para el Bienestar, `ui/Programas.svelte`), 🚂 Trenes (T), 🚢 Barcos (N) y 🔔 los avisos de lo que espera decisión (contratos de terminal por vencer, obras detenidas). Una acción nunca depende de una capa: las listas de trenes y barcos se abren con su acción (`tablero.listas`), no con la capa.
 - **Abajo a la derecha, cómo se ve:** las capas.
-- **A la izquierda, el panel de la acción:** las listas de trenes y barcos y el catálogo de obras, que ocupa su lugar mientras está abierto.
+- **A la izquierda, el panel de la acción:** las listas de trenes y barcos, el catálogo de obras y los programas, que ocupan su lugar mientras están abiertos.
 - **A la derecha, lo seleccionado:** la ficha de un puerto, de un polo o de un vehículo, con sus acciones propias. El catálogo y una ficha pueden estar abiertos a la vez.
 
 ## Detalles que conviene no romper

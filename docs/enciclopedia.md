@@ -4525,7 +4525,7 @@ buscador); Fertinal se pone junto al puerto de Lázaro Cárdenas (aproximada).
 - **Cuánto pide el campo.** El campo consume 5.80 millones de toneladas de fertilizante al año: el consumo nacional aparente de 2019, el primero que publica el SIAP (el de 2018 no se publicó; calculado con SEMARNAT e INEGI da 5.98). Cada estado pide su parte de la superficie fertilizada del país (SIAP, año agrícola 2016, la última medición por estado). Es un reparto por hectáreas: no hay consumo de fertilizante por estado publicado. Estimación del juego.
 - **De dónde sale.** Se importan 4.12 millones de toneladas (SIAP, 2019). Cada tonelada de urea que hace Pro-Agroindustria es una menos que se importa. De los fosfatados de Fertinal se quedan en el país 190.7 mil toneladas al año: sus 774.1 mil de DAP y MAP de 2018 (ASF) menos las 583.4 mil que el país exportó ese año (SEMARNAT), casi todas suyas, por Lázaro Cárdenas. Su superfosfato triple se cuenta exportado. Cálculo del juego con cifras oficiales. La urea de Pro-Agroindustria (Pajaritos) se carga en Coatzacoalcos y los fosfatados de Fertinal en Lázaro Cárdenas. La roca de San Juan de la Costa llega a Fertinal por barco, sin el jugador. El importado entra por cada puerto en la proporción en que entró en 2020 (SEMAR, la edición más antigua del anuario con ese desglose).
 - **Quién lo lleva.** La mitad del fertilizante llega al campo sin el jugador (camiones y ferrocarriles privados), como en las demás cadenas; la otra mitad espera a sus trenes en la planta o en el puerto, hasta 30 días. Estimación del juego. Al arrancar (sin urea nacional) esperan a los trenes 2,152,980 toneladas al año. Un tren carga fertilizante en la planta o el puerto si alguna de sus paradas está en un estado que lo pide, primero el hecho en el país, y lo deja en sus paradas de esos estados; cobra su flete por tonelada-kilómetro como cualquier carga. El panel de Carga dice lo entregado; la ficha del tren, lo que lleva; el puerto, al pasar el cursor, lo que espera tren.
-- **Lo que no entra todavía.** El dinero del fertilizante (quién lo paga; es la parte 3, Fertilizantes para el Bienestar), el amoniaco que se aplica directo al campo, los demás productores del país (el SIAP cuenta 2.5 millones de toneladas de producción nacional con ácidos; solo los de Pemex son carga), y lo que le pasa al campo si no le llega.
+- **Lo que no entra todavía.** El amoniaco que se aplica directo al campo, los demás productores del país (el SIAP cuenta 2.5 millones de toneladas de producción nacional con ácidos; solo los de Pemex son carga), y lo que le pasa al campo si no le llega.
 
 Lo que pide cada estado a los trenes al arrancar (su parte de la superficie fertilizada por esas 2,152,980 toneladas):
 
@@ -4587,6 +4587,78 @@ Fuentes de la distribución:
 - SADER-SIAP, Expectativas Agroalimentarias 2022 (págs. 14–15): consumo nacional aparente de fertilizantes de 2019 (5,797,720 t: producción 2,504,887, importación 4,115,259, exportación 822,426), 2020 y 2021: <https://www.gob.mx/agricultura/dgsiap/documentos/expectativas-agroalimentarias-2022>
 - SEMAR, Anuario Estadístico de los Puertos de México 2020, productos principales de cada puerto: fertilizantes importados (el de 2018 no está en línea): <https://www.gob.mx/puertosymarinamercante/documentos/anuario-estadistico-de-los-puertos-de-mexico-2020>
 - SEMARNAT, Compendio de Estadísticas Ambientales 2021: exportación de fertilizantes en 2018 (DAP 233,508 t; MAP 349,887 t): <https://apps1.semarnat.gob.mx:8443/dgeia/compendio_2021/archivos/02_agrigan/d2_agrigan05_02.pdf>
+
+**Fertilizantes para el Bienestar.** Un programa que el jugador enciende y paga (`src/lib/domain/fertBienestar.ts`, `datos/fertilizantes-bienestar.json`), desde la acción **🌽 Programas** de la barra de abajo (tecla P).
+
+- **Qué es.** El Estado regala urea y DAP a productores pequeños: hasta 600 kg cada uno. En cada estado el programa pide lo que tuvo asignado en 2024 (ASF): 986,161 toneladas al año para 2,062,239 productores en todo el país. El paquete es urea y fosfato diamónico (DAP): en 2025, 601.5 mil toneladas de urea y 442.5 mil de DAP (58 % y 42 %).
+- **Dónde.** Estado por estado, en todo el país, o como en la realidad. Como en la realidad: Guerrero desde los lineamientos de 2019; Morelos, Puebla y Tlaxcala desde las reglas de 2020; Chiapas en 2022 y Durango, Nayarit, Oaxaca y Zacatecas desde la modificación del 25 de abril de 2022; todo el país desde 2023 (DOF).
+- **De dónde sale.** Primero el fertilizante de Pemex: la urea de Pro-Agroindustria (Coatzacoalcos), hasta lo que hace, y el DAP y el MAP de Fertinal (Lázaro Cárdenas), hasta 774.1 mil toneladas al año (ASF, 2018), aunque eso le quite exportación. Lo que falta se importa. Lo que el programa le paga a Pemex entra a su caja; lo importado sale del país. El fertilizante del programa sale de lo que el campo ya pedía: lo que le lleva a un estado se le descuenta a lo que ese estado le pide al mercado, y lo que Fertinal deja de exportar baja la importación.
+- **Quién lo lleva.** El fertilizante del programa lo llevan los trenes del jugador, todo: sube antes que la importación, los combustibles y la carga nacional, y solo cuenta cuando llega al estado. Espera hasta 30 días donde empieza. Un estado sin estación recibe su fertilizante en la estación más cercana, y de ahí sigue en camión, como en los centros de distribución de Segalmex. Al arrancar, Guerrero se entrega en Toluca, Morelos en la Ciudad de México, Tabasco en Coatzacoalcos, Baja California Sur en Topolobampo y Quintana Roo en Campeche (la estación de ciudad o de puerto más cercana a sus ciudades; cambia si el jugador construye vía).
+- **Lo que cuesta.** Cada tonelada entregada cuesta 16,535 pesos: lo ejercido de 2023 a 2025 (Cuenta Pública) entre las toneladas entregadas (ASF y Agricultura). Cálculo del juego con cifras oficiales; en 2024 se entregó además remanente de 2023, que baja ese año. Se paga de la caja de Infraestructura al entregarse; con la caja vacía, el fertilizante espera a bordo y los avisos lo dicen.
+- **Lo que logra.** Cada productor atendido siembra más y produce unos 700 kg más de maíz al año (+18 %); el rendimiento por hectárea no cambió. Es la única evaluación de impacto (INCA Rural para Agricultura, 2024, ejercicio 2022, con grupo de comparación); la propia evaluación dice que lo de la producción es débil: significativo al 10 % y no robusto sin controles. En el juego, ese maíz es carga nacional del estado. Un estado se atiende en la medida en que llega su fertilizante: lo entregado en el último año entre lo que pide el programa ahí. En un estado sin estación, ese maíz espera en su bodega hasta que haya vía.
+- **En Realidad**, el panel dice lo que el programa hizo ese año.
+
+Lo que hizo el programa de verdad:
+
+| Año | Estados | Toneladas | Productores | Ejercido (mdp) | Aprobado (mdp) |
+|---|---|---|---|---|---|
+| 2019 | Guerrero | 148,356 | 278,547 | 1,204.7 | 1,500 |
+| 2020 | 4 | 166,485 | 369,111 | 1,896.7 | 1,310 |
+| 2021 | 4 | 180,884 | 394,983 | 2,201.7 | 1,912 |
+| 2022 | 9 | 314,361 | 826,382 | 7,517.7 | 5,200 |
+| 2023 | 32 | 876,523 | 1,702,187 | 16,590.4 | 16,684.1 |
+| 2024 | 32 | 986,160 | 2,062,239 | 14,760.1 | 17,489.2 |
+| 2025 (comunicado) | 32 | 1,044,000 | 2,150,000 | 16,712.8 | 17,500 |
+
+Lo que pide en cada estado (asignado en 2024, ASF), de mayor a menor:
+
+| Estado | Toneladas al año | Productores | Cuesta al año (mdp) |
+|---|---|---|---|
+| Guerrero | 154,696 | 326,914 | 2,558 |
+| Chiapas | 103,414 | 344,712 | 1,710 |
+| Sinaloa | 102,092 | 53,497 | 1,688 |
+| Veracruz | 71,723 | 159,440 | 1,186 |
+| Estado de México | 69,764 | 157,121 | 1,154 |
+| Oaxaca | 59,625 | 198,749 | 986 |
+| Puebla | 57,021 | 117,684 | 943 |
+| Michoacán | 41,343 | 75,891 | 684 |
+| Hidalgo | 33,075 | 71,305 | 547 |
+| Zacatecas | 28,652 | 59,906 | 474 |
+| Jalisco | 28,169 | 50,144 | 466 |
+| Chihuahua | 26,136 | 47,266 | 432 |
+| San Luis Potosí | 25,918 | 52,440 | 429 |
+| Guanajuato | 23,111 | 40,910 | 382 |
+| Durango | 21,147 | 41,106 | 350 |
+| Tlaxcala | 16,064 | 29,845 | 266 |
+| Campeche | 16,038 | 28,757 | 265 |
+| Quintana Roo | 15,413 | 26,930 | 255 |
+| Yucatán | 14,678 | 27,596 | 243 |
+| Tabasco | 14,313 | 30,078 | 237 |
+| Tamaulipas | 14,240 | 24,328 | 235 |
+| Nayarit | 12,178 | 27,839 | 201 |
+| Querétaro | 8,412 | 15,818 | 139 |
+| Morelos | 8,229 | 16,335 | 136 |
+| Nuevo León | 5,501 | 9,543 | 91 |
+| Coahuila | 4,712 | 8,430 | 78 |
+| Aguascalientes | 3,790 | 6,606 | 63 |
+| Sonora | 3,012 | 5,254 | 50 |
+| Colima | 2,145 | 3,734 | 35 |
+| Ciudad de México | 1,298 | 3,604 | 21 |
+| Baja California Sur | 176 | 327 | 3 |
+| Baja California | 76 | 130 | 1 |
+
+Lo que no entra todavía: los centros de distribución de Segalmex (el juego entrega en la estación), la temporada de siembra (el programa pide parejo todo el año), el biofertilizante de 2019 y el café y la caña que entraron en 2025.
+
+Fuentes del programa:
+- ASF, auditoría 2024-0287 a Fertilizantes para el Bienestar (págs. 14–21): 2,062,239 productores y 39,446,396 bultos de 25 kg asignados en 2024, por entidad; 14,466.8 mdp pagados a Pemex Transformación Industrial: <https://www.asf.gob.mx/Trans/Informes/IR2024b/Documentos/Auditorias/2024_0287_a.pdf>
+- SHCP, Cuenta Pública 2019 a 2025, tomo III, Ramo 08, estado analítico en clasificación funcional-programática: presupuesto aprobado y ejercido del programa: <https://www.cuentapublica.hacienda.gob.mx/work/models/CP/2025/tomo/III/Print.8R08.03.EAEPCFPGF.pdf>
+- INCA Rural para Agricultura, Evaluación de Impacto del Programa de Fertilizantes (15 de julio de 2024; ejercicio 2022; hojas 26–32, 122–129 y 218–220): toneladas y productores de 2019 a 2023 y el efecto medido: <https://gaceta.diputados.gob.mx/PDF/66/2024/oct/Agricult-20241022.pdf>
+- Agricultura, comunicado del 15 de diciembre de 2025: 1.044 millones de toneladas (601.5 mil de urea y 442.5 mil de DAP) a 2.15 millones de productores (cifras redondeadas): <https://www.gob.mx/agricultura/guerrero/es/articulos/agricultura-rebasa-metas-2025-de-fertilizantes-para-el-bienestar-mas-apoyo-directo-al-campo-415092?idiom=es>
+- DOF, 1 de marzo de 2019: lineamientos del programa (localidades de alta marginación; operó en Guerrero): <https://dof.gob.mx/nota_detalle.php?codigo=5551717&fecha=01/03/2019>
+- DOF, 24 de marzo de 2020: reglas de operación 2020 (Guerrero y zonas de Morelos, Puebla y Tlaxcala): <https://dof.gob.mx/nota_detalle.php?codigo=5590178&fecha=24/03/2020>
+- DOF, 25 de abril de 2022: modificación de las reglas 2022 (suma Durango, Nayarit, Oaxaca y Zacatecas a Chiapas, Guerrero, Morelos, Puebla y Tlaxcala): <https://dof.gob.mx/nota_detalle.php?codigo=5649980&fecha=25/04/2022>
+- DOF, 30 de diciembre de 2022: reglas de operación 2023 (atención nacional): <https://dof.gob.mx/nota_detalle.php?codigo=5676233&fecha=30/12/2022>
+- Pemex, comunicado 1/2023 a la BMV: más de 676 mil toneladas de 2019 a 2022; Pemex produjo en promedio 61.2 % de lo entregado: <https://www.bmv.com.mx/docs-pub/eventemi/eventemi_1251587_1.pdf>
 
 **Las obras.** Cada planta de amoniaco y de urea se rehabilita en el catálogo de obras, en *Pemex ›
 Fertilizantes*, y se paga de la caja de Pemex (después de las de refinación):

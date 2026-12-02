@@ -178,9 +178,10 @@ class Tablero {
   listas = $state<Record<TipoUnidad, boolean>>({ tren: true, barco: true });
 
   alternarLista(tipo: TipoUnidad) {
-    // With the catalog over the column, the action brings the roster back.
-    const abrir = this.catalogo || !this.listas[tipo];
+    // With the catalog or the programs over the column, the action brings the roster back.
+    const abrir = this.catalogo || this.programas || !this.listas[tipo];
     if (this.catalogo) this.cerrarCatalogo();
+    this.programas = false;
     this.listas[tipo] = abrir;
     try {
       localStorage.setItem(CLAVE_LISTAS, JSON.stringify(this.listas));
@@ -210,7 +211,20 @@ class Tablero {
   abrirCatalogo() {
     sim.seleccionar(null);
     if (this.trazando) this.cancelar();
+    this.programas = false;
     this.catalogo = true;
+  }
+
+  /** The State's programs (`Programas.svelte`) are open: on the left, in the column's place, like the catalog. */
+  programas = $state(false);
+
+  abrirProgramas() {
+    if (this.catalogo) this.cerrarCatalogo();
+    this.programas = true;
+  }
+
+  cerrarProgramas() {
+    this.programas = false;
   }
 
   cerrarCatalogo() {

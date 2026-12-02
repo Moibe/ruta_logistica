@@ -54,7 +54,9 @@ import {
 } from '$lib/domain/petroleo';
 import { COMPRA_IBERDROLA, COSTO_IBERDROLA_MDP, HORAS_COMPRA_IBERDROLA } from '$lib/domain/iberdrola';
 import { fertilizantesJuego, obraFert, OBRAS_FERT, presupuestarObraFert, type Fertilizantes } from '$lib/domain/fertilizantes';
-import { ESTADOS_FERT, origenesFert, parteEstado, REGLAS_DIST } from '$lib/domain/fertDistribucion';
+import { ESTADOS_FERT, flujosFert, generalEstado, REGLAS_DIST, type OrigenFert } from '$lib/domain/fertDistribucion';
+import { activoEn, costoMdp, ESTADOS_BIEN, programaActivo, programaDe, PROGRAMA_APAGADO, REGLAS_BIEN, type EstadoPrograma } from '$lib/domain/fertBienestar';
+import { distanceKm, type LonLat } from '$lib/domain/geo';
 import { avanzar } from '$lib/domain/servicio';
 import {
   abastoJuego,
@@ -312,6 +314,18 @@ class Simulacion {
   #patiosFert = new Map<string, { nacional: number; importado: number }>();
   #pedidoFert = new Map<string, number>();
   /**
+   * Fertilizantes para el Bienestar (`fertBienestar.ts`): how the player runs it, and what it
+   * delivered and paid each year (tonnes, of them Pemex's, and millions of pesos).
+   */
+  programa = $state.raw<EstadoPrograma>(PROGRAMA_APAGADO);
+  programaCuenta = $state.raw<Record<string, { t: number; pemex: number; pagadoMdp: number; aPemexMdp: number }>>({});
+  /** The program's fertilizer waiting where it starts, what each state still asks for, and what each got lately (fading over a year). */
+  #patiosProg = new Map<string, { nacional: number; importado: number }>();
+  #pedidoProg = new Map<string, number>();
+  #recibidoProg = new Map<string, number>();
+  /** Which states each station serves (its own, and those with no station that get theirs there), for the network it was worked out for. */
+  #enlaces: { red: Red | null; mapa: Map<string, string[]>; deEstado: Map<string, string> } = { red: null, mapa: new Map(), deEstado: new Map() };
+  /**
    * The ports from inside (`puertosInterior.ts`): each port's works and
    * contracts. Their own till: the works' share of what the port
    * administrations take in, and what the contracts pay.
@@ -522,6 +536,7 @@ class Simulacion {
     obrasFert: Map<string, ObraViaEstado>;
     puertos: Map<string, EstadoPuerto>;
     cesiones: Map<string, EstadoCesiones>;
+    programa: EstadoPrograma;
     deerParkPropia: boolean;
     iberdrolaEstatal: boolean;
     trenes: Tren[];
@@ -775,6 +790,7 @@ class Simulacion {
       obrasFert: this.obrasFert,
       puertos: this.puertos,
       cesiones: this.cesiones,
+      programa: this.programa,
       deerParkPropia: this.deerParkPropia,
       iberdrolaEstatal: this.iberdrolaEstatal,
       trenes: this.trenes,
@@ -819,6 +835,8 @@ class Simulacion {
     // The ports' works by their real dates.
     this.puertos = new Map(PUERTOS_INTERIOR.map((id) => [id, puertoReal(id, this.horas)]));
     this.cesiones = new Map(PUERTOS_CESIONES.map((id) => [id, cesionesReales(id, this.horas)]));
+    // Fertilizantes para el Bienestar, in the states it really reached by then.
+    this.programa = { modo: 'real', estados: [] };
     // The polos too: built or not. How full they are isn't published, so they stay at 0 % (no demand, no jobs counted).
     // One built by fronts shows them at the real progress; a rail spur to it hasn't been reported.
     this.obras = new Map(
@@ -853,6 +871,7 @@ class Simulacion {
     this.obrasFert = j.obrasFert;
     this.puertos = j.puertos;
     this.cesiones = j.cesiones;
+    this.programa = j.programa;
     this.deerParkPropia = j.deerParkPropia;
     this.iberdrolaEstatal = j.iberdrolaEstatal;
     this.trenes = j.trenes;
@@ -1386,6 +1405,8 @@ class Simulacion {
       nuevo.fertNacional = viejo.fertNacional;
       nuevo.fertImportado = viejo.fertImportado;
       nuevo.entregadoFert = viejo.entregadoFert;
+      nuevo.fertProgNac = viejo.fertProgNac;
+      nuevo.fertProgImp = viejo.fertProgImp;
       nuevo.combustible = viejo.combustible;
       nuevo.combustibleDe = viejo.combustibleDe;
       nuevo.entregadoCombustible = viejo.entregadoCombustible;
@@ -1451,25 +1472,36 @@ class Simulacion {
     for (const e of ESTADOS_PRODUCTIVOS) {
       // The chains' domestic flows and the mills' steel come out of the state's generic cargo: the yearbook's total stays.
       const enCadena = (FLUJOS_DEL_ESTADO.get(e) ?? []).reduce((s, x) => s + toneladasAño(x, this.horas, año), 0) / (365.25 * 24) + (aceroEstado.get(e) ?? 0);
-      const f = Math.max(0, flujoNacional(e, año) - enCadena) * this.surtidoCombustible(e);
+      // Fertilizantes para el Bienestar: the farmers it served grow more maize, cargo of the state.
+      const maiz = this.programaEn(e).maiz / (365.25 * 24);
+      const f = (Math.max(0, flujoNacional(e, año) - enCadena) + maiz) * this.surtidoCombustible(e);
       this.#bodegasNacional.set(e, Math.min((this.#bodegasNacional.get(e) ?? 0) + f * horas, f * 24 * DIAS_EN_ESPERA));
     }
-    // Fertilizer: the player's half waits where it starts, and the states' fields ask for their share of it.
+    // Fertilizer: the market's half and all of the program's wait where they start; each state's fields ask for theirs.
     {
       const k = REGLAS_DIST.parteJugador / (365.25 * 24);
+      const kp = 1 / (365.25 * 24);
       const tope = 24 * REGLAS_DIST.diasPatio;
-      let total = 0;
-      for (const o of origenesFert(this.fertilizantes?.urea ?? 0)) {
-        const p = this.#patiosFert.get(o.clave) ?? { nacional: 0, importado: 0 };
-        p.nacional = Math.min(p.nacional + o.nacional * k * horas, o.nacional * k * tope);
-        p.importado = Math.min(p.importado + o.importado * k * horas, o.importado * k * tope);
-        this.#patiosFert.set(o.clave, p);
-        total += (o.nacional + o.importado) * k;
-      }
+      const programa = this.modo === 'juego' ? programaActivo(this.programa, this.horas) : new Map<string, number>();
+      const flujos = flujosFert(this.fertilizantes?.urea ?? 0, programa);
+      const llenar = (patios: Map<string, { nacional: number; importado: number }>, lista: OrigenFert[], kk: number) => {
+        for (const o of lista) {
+          const p = patios.get(o.clave) ?? { nacional: 0, importado: 0 };
+          p.nacional = Math.min(p.nacional + o.nacional * kk * horas, o.nacional * kk * tope);
+          p.importado = Math.min(p.importado + o.importado * kk * horas, o.importado * kk * tope);
+          patios.set(o.clave, p);
+        }
+      };
+      llenar(this.#patiosFert, flujos.general, k);
+      llenar(this.#patiosProg, flujos.programa, kp);
       for (const e of ESTADOS_FERT) {
-        const f = total * parteEstado(e);
+        const f = generalEstado(e, programa) * k;
         this.#pedidoFert.set(e, Math.min((this.#pedidoFert.get(e) ?? 0) + f * horas, f * tope));
+        const fp = (programa.get(e) ?? 0) * kp;
+        this.#pedidoProg.set(e, Math.min((this.#pedidoProg.get(e) ?? 0) + fp * horas, fp * tope));
       }
+      const olvido = Math.exp(-horas / (365.25 * 24));
+      for (const [e, v] of this.#recibidoProg) this.#recibidoProg.set(e, v * olvido);
     }
     // The ports: exports come by road to the yard, imports are asked for, and what leaves by rail waits for a train.
     for (const clave of PUERTOS_COMERCIO) {
@@ -1557,7 +1589,7 @@ class Simulacion {
     if (!p || !this.red || this.modo !== 'juego') return;
     const cadena = Object.values(t.cadena).reduce((s, x) => s + x, 0);
     const ton =
-      t.carga + t.importacion + t.cargaNacional + cadena + t.fertNacional + t.fertImportado + (t.combustible + t.combustibleImp) * T_POR_BARRIL + t.combustoleo * T_POR_BARRIL_CO;
+      t.carga + t.importacion + t.cargaNacional + cadena + t.fertNacional + t.fertImportado + t.fertProgNac + t.fertProgImp + (t.combustible + t.combustibleImp) * T_POR_BARRIL + t.combustoleo * T_POR_BARRIL_CO;
     const ingreso = (ton * p.km * PESOS_POR_TKM) / 1e6;
     const costo = (p.km * COSTO_TREN_KM) / 1e6;
     const paso = (kmPrivados(p, this.red) * PASO_TREN_KM) / 1e6;
@@ -1727,7 +1759,7 @@ class Simulacion {
   /** Tonnes a train still has room for: exports, imports, fuel and domestic cargo share its net load. */
   #espacioTren(t: Tren): number {
     const cadena = Object.values(t.cadena).reduce((s, x) => s + x, 0);
-    return Math.max(0, CARGA_POR_TREN - t.carga - t.importacion - t.cargaNacional - cadena - t.fertNacional - t.fertImportado - (t.combustible + t.combustibleImp) * T_POR_BARRIL - t.combustoleo * T_POR_BARRIL_CO);
+    return Math.max(0, CARGA_POR_TREN - t.carga - t.importacion - t.cargaNacional - cadena - t.fertNacional - t.fertImportado - t.fertProgNac - t.fertProgImp - (t.combustible + t.combustibleImp) * T_POR_BARRIL - t.combustoleo * T_POR_BARRIL_CO);
   }
 
   /**
@@ -1763,42 +1795,161 @@ class Simulacion {
   }
 
   /**
-   * Fertilizer at a stop: what's aboard ran the leg (tonne-km); the state's fields take what they
-   * still ask for; and where fertilizer starts (a plant's port, a port of entry) the train loads
-   * what the states of its other stops ask for, the country's first.
+   * Fertilizer at a stop. What's aboard ran the leg (tonne-km). The states this station serves take
+   * what they still ask for: Fertilizantes para el Bienestar's first, paid from the Infraestructura
+   * till as it's delivered (what came from Pemex is Pemex's money; with the till empty it waits
+   * aboard), then the market's. Where fertilizer starts (a plant's port, a port of entry), the train
+   * loads what the states of its other stops ask for: the program's first, and the country's first.
    */
   #moverFertilizante(t: Tren, destino: string, km: number) {
+    const atiende = this.#atiende(destino);
+    const año = String(añoDe(this.horas));
+    let prog = t.fertProgNac + t.fertProgImp;
     let abordo = t.fertNacional + t.fertImportado;
-    const estado = SITIOS_POR_CLAVE.get(destino)?.estado;
-    if (abordo > 0) {
-      let e = this.fertEntregado;
-      e = { ...e, tkm: e.tkm + abordo * km };
-      const pide = estado ? (this.#pedidoFert.get(estado) ?? 0) : 0;
-      const baja = Math.min(abordo, pide);
-      if (baja >= 1 && estado) {
-        const nac = (baja * t.fertNacional) / abordo;
-        const año = String(añoDe(this.horas));
-        t.fertNacional -= nac;
-        t.fertImportado -= baja - nac;
-        t.entregadoFert += baja;
-        this.#pedidoFert.set(estado, pide - baja);
-        e = { ...e, total: e.total + baja, nacional: e.nacional + nac, importado: e.importado + baja - nac, porAño: { ...e.porAño, [año]: (e.porAño[año] ?? 0) + baja } };
-        abordo -= baja;
-      }
-      this.fertEntregado = e;
+    if (prog + abordo > 0) this.fertEntregado = { ...this.fertEntregado, tkm: this.fertEntregado.tkm + (prog + abordo) * km };
+    for (const e of atiende) {
+      if (prog < 1) break;
+      const pide = this.#pedidoProg.get(e) ?? 0;
+      const baja = Math.min(prog, pide, (Math.max(0, this.dinero) * 1e6) / REGLAS_BIEN.precioPorT);
+      if (baja < 1) continue;
+      const nac = (baja * t.fertProgNac) / prog;
+      t.fertProgNac -= nac;
+      t.fertProgImp -= baja - nac;
+      t.entregadoFert += baja;
+      prog -= baja;
+      this.#pedidoProg.set(e, pide - baja);
+      this.#recibidoProg.set(e, (this.#recibidoProg.get(e) ?? 0) + baja);
+      const pago = costoMdp(baja);
+      const aPemex = costoMdp(nac);
+      this.dinero -= pago;
+      this.dineroPemex += aPemex;
+      const c = this.programaCuenta[año] ?? { t: 0, pemex: 0, pagadoMdp: 0, aPemexMdp: 0 };
+      this.programaCuenta = { ...this.programaCuenta, [año]: { t: c.t + baja, pemex: c.pemex + nac, pagadoMdp: c.pagadoMdp + pago, aPemexMdp: c.aPemexMdp + aPemex } };
     }
-    const patio = this.#patiosFert.get(destino);
-    if (!patio) return;
-    const estados = new Set(t.paradas.map((p) => SITIOS_POR_CLAVE.get(p)?.estado).filter((x): x is string => !!x));
-    let piden = 0;
-    for (const x of estados) piden += this.#pedidoFert.get(x) ?? 0;
-    let sube = Math.min(this.#espacioTren(t), patio.nacional + patio.importado, piden - abordo);
-    if (sube < 1) return;
-    const nac = Math.min(sube, patio.nacional);
-    patio.nacional -= nac;
-    patio.importado -= sube - nac;
-    t.fertNacional += nac;
-    t.fertImportado += sube - nac;
+    for (const e of atiende) {
+      if (abordo < 1) break;
+      const pide = this.#pedidoFert.get(e) ?? 0;
+      const baja = Math.min(abordo, pide);
+      if (baja < 1) continue;
+      const nac = (baja * t.fertNacional) / abordo;
+      t.fertNacional -= nac;
+      t.fertImportado -= baja - nac;
+      t.entregadoFert += baja;
+      abordo -= baja;
+      this.#pedidoFert.set(e, pide - baja);
+      const fe = this.fertEntregado;
+      this.fertEntregado = { ...fe, total: fe.total + baja, nacional: fe.nacional + nac, importado: fe.importado + baja - nac, porAño: { ...fe.porAño, [año]: (fe.porAño[año] ?? 0) + baja } };
+    }
+    const pp = this.#patiosProg.get(destino);
+    const pg = this.#patiosFert.get(destino);
+    if (!pp && !pg) return;
+    const estados = new Set(t.paradas.filter((p) => p !== destino).flatMap((p) => this.#atiende(p)));
+    let espacio = this.#espacioTren(t);
+    const cargar = (patio: { nacional: number; importado: number } | undefined, pedido: Map<string, number>, ya: number) => {
+      if (!patio) return [0, 0] as const;
+      let piden = 0;
+      for (const x of estados) piden += pedido.get(x) ?? 0;
+      const sube = Math.min(espacio, patio.nacional + patio.importado, piden - ya);
+      if (sube < 1) return [0, 0] as const;
+      const nac = Math.min(sube, patio.nacional);
+      patio.nacional -= nac;
+      patio.importado -= sube - nac;
+      espacio -= sube;
+      return [nac, sube - nac] as const;
+    };
+    const [pn, pi] = cargar(pp, this.#pedidoProg, prog);
+    t.fertProgNac += pn;
+    t.fertProgImp += pi;
+    const [gn, gi] = cargar(pg, this.#pedidoFert, abordo);
+    t.fertNacional += gn;
+    t.fertImportado += gi;
+  }
+
+  /** The states a station serves: its own, and those with no station of their own whose nearest station it is. */
+  #atiende(clave: string): string[] {
+    if (this.#enlaces.red !== this.red) this.#enlaces = this.#calcularEnlaces();
+    return this.#enlaces.mapa.get(clave) ?? [];
+  }
+
+  /** The station (site key) where a state with no station of its own gets its fertilizer, or null if it has one. */
+  enlaceDe(estado: string): string | null {
+    if (this.#enlaces.red !== this.red) this.#enlaces = this.#calcularEnlaces();
+    return this.#enlaces.deEstado.get(estado) ?? null;
+  }
+
+  #calcularEnlaces() {
+    const red = this.red;
+    const mapa = new Map<string, string[]>();
+    const deEstado = new Map<string, string>();
+    if (!red) return { red, mapa, deEstado };
+    const con = new Set<string>();
+    const estaciones: { clave: string; lonLat: LonLat }[] = [];
+    for (const clave of red.estaciones.keys()) {
+      const s = SITIOS_POR_CLAVE.get(clave);
+      if (!s?.estado) continue;
+      con.add(s.estado);
+      mapa.set(clave, [s.estado]);
+      // A hand-off for a state with no station is a city's or a port's station, not a plant's.
+      if (s.tipo === 'ciudad' || s.tipo === 'puerto') estaciones.push({ clave, lonLat: s.lonLatEstacion ?? s.lonLat });
+    }
+    // A state with no station: the station nearest to any of its cities (from there, by truck).
+    for (const e of ESTADOS_FERT) {
+      if (con.has(e)) continue;
+      let mejor: string | null = null;
+      let d = Infinity;
+      for (const s of SITIOS) {
+        if (s.estado !== e || s.tipo !== 'ciudad') continue;
+        for (const x of estaciones) {
+          const dd = distanceKm(s.lonLat, x.lonLat);
+          if (dd < d) ((d = dd), (mejor = x.clave));
+        }
+      }
+      if (mejor) {
+        mapa.get(mejor)!.push(e);
+        deEstado.set(e, mejor);
+      }
+    }
+    return { red, mapa, deEstado };
+  }
+
+  // ---- Fertilizantes para el Bienestar ----------------------------------------------------------
+
+  /** Run the program as it really went, in the whole country, or nowhere. */
+  programaComo(modo: 'real' | 'todo' | 'nada') {
+    if (this.modo !== 'juego') return;
+    this.programa = modo === 'real' ? { modo: 'real', estados: [] } : { modo: 'elegido', estados: modo === 'todo' ? [...ESTADOS_BIEN] : [] };
+  }
+
+  /** Turn the program on or off in one state (from then on, the states picked). */
+  alternarPrograma(estado: string) {
+    if (this.modo !== 'juego') return;
+    const activos = ESTADOS_BIEN.filter((e) => activoEn(this.programa, e, this.horas));
+    this.programa = { modo: 'elegido', estados: activos.includes(estado) ? activos.filter((e) => e !== estado) : [...activos, estado] };
+  }
+
+  /**
+   * How the program stands in a state now: what it asks for a year (tonnes, farmers), what got there
+   * in the last year, how much of it that is, the farmers served and their extra maize (tonnes a year).
+   */
+  programaEn(estado: string) {
+    const p = programaDe(estado);
+    const recibido = this.#recibidoProg.get(estado) ?? 0;
+    const cumple = p.t > 0 ? Math.min(1, recibido / p.t) : 0;
+    const atendidos = p.productores * cumple;
+    return {
+      ...p,
+      activo: activoEn(this.programa, estado, this.horas),
+      recibido,
+      cumple,
+      atendidos,
+      maiz: REGLAS_BIEN.maizPorProductor * atendidos,
+      pendiente: this.#pedidoProg.get(estado) ?? 0,
+    };
+  }
+
+  /** The program's fertilizer waiting for a train at a place (tonnes), or null if none starts there. */
+  progEnPatio(clave: string): { nacional: number; importado: number } | null {
+    return this.#patiosProg.get(clave) ?? null;
   }
 
   /** Fertilizer waiting for a train at a place (tonnes), or null if none starts there. Read it with `horas` for it to move. */

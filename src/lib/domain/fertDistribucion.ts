@@ -1,4 +1,5 @@
 import DATOS from './datos/fertilizantes-distribucion.json';
+import { REGLAS_BIEN } from './fertBienestar';
 
 /**
  * Where the fertilizer goes (`datos/fertilizantes-distribucion.json`). The
@@ -49,19 +50,58 @@ const IMPORTADO_2020 = Object.values(D.puertos).reduce((s, t) => s + t, 0);
 
 export type OrigenFert = { clave: string; nacional: number; importado: number };
 
-/** Tonnes a year the country imports with `ureaKt` thousand tonnes of urea made here. */
-export const importadoAño = (ureaKt: number) => Math.max(0, D.reglas.importacionT - ureaKt * 1000);
+/** All the fertilizer that moves as cargo in a year, tonnes: what's imported and what Fertinal leaves in the country (with no urea made here). */
+export const TOTAL_CARGA = D.reglas.importacionT + D.reglas.fertinalNacionalT;
 
-/** Tonnes a year of fertilizer that start at each place (a plant's port, a port of entry), all of it: the player's part and the rest. */
-export function origenesFert(ureaKt: number): OrigenFert[] {
-  const m = new Map<string, OrigenFert>();
-  const de = (clave: string) => m.get(clave) ?? (m.set(clave, { clave, nacional: 0, importado: 0 }), m.get(clave)!);
-  const imp = importadoAño(ureaKt);
-  for (const [id, t] of Object.entries(D.puertos)) de(`puerto:${id}`).importado += (imp * t) / IMPORTADO_2020;
-  de(D.reglas.origenes.urea).nacional += ureaKt * 1000;
-  de(D.reglas.origenes.fosfatados).nacional += D.reglas.fertinalNacionalT;
-  return [...m.values()];
+export type FlujosFert = {
+  /** The market's fertilizer, by where it starts (the player's trains carry half). */
+  general: OrigenFert[];
+  /** Fertilizantes para el Bienestar's, by where it starts (all of it for the player's trains). */
+  programa: OrigenFert[];
+  /** Tonnes a year imported in all. */
+  importado: number;
+  /** Tonnes a year the program gets from Pemex, and imports. */
+  programaPemex: number;
+  programaImportado: number;
+};
+
+/**
+ * Where the fertilizer starts in a year, tonnes, with `ureaKt` thousand tonnes of urea made here and
+ * Fertilizantes para el Bienestar asking for `programa` (tonnes a year by state). The program takes
+ * Pemex's first, the urea of Pro-Agroindustria and Fertinal's DAP (even what Fertinal would export),
+ * and imports the rest; the market keeps what's left of the country's and imports what its fields
+ * still lack. With no program, it's part 2's: what's imported less the urea made here.
+ */
+export function flujosFert(ureaKt: number, programa: ReadonlyMap<string, number>): FlujosFert {
+  const urea = ureaKt * 1000;
+  const P = [...programa.values()].reduce((s, t) => s + t, 0);
+  const U = P * REGLAS_BIEN.parteUrea;
+  const Up = Math.min(U, urea);
+  const Dp = Math.min(P - U, REGLAS_BIEN.fertinalT);
+  const progImp = P - Up - Dp;
+  const genUrea = urea - Up;
+  const genFertinal = Math.max(0, D.reglas.fertinalNacionalT - Dp);
+  const genImp = Math.max(0, TOTAL_CARGA - P - genUrea - genFertinal);
+  const lista = (nacUrea: number, nacFos: number, imp: number) => {
+    const m = new Map<string, OrigenFert>();
+    const de = (clave: string) => m.get(clave) ?? (m.set(clave, { clave, nacional: 0, importado: 0 }), m.get(clave)!);
+    for (const [id, t] of Object.entries(D.puertos)) de(`puerto:${id}`).importado += (imp * t) / IMPORTADO_2020;
+    de(D.reglas.origenes.urea).nacional += nacUrea;
+    de(D.reglas.origenes.fosfatados).nacional += nacFos;
+    return [...m.values()];
+  };
+  return {
+    general: lista(genUrea, genFertinal, genImp),
+    programa: lista(Up, Dp, progImp),
+    importado: genImp + progImp,
+    programaPemex: Up + Dp,
+    programaImportado: progImp,
+  };
 }
+
+/** Tonnes a year a state's fields ask the market for: its share of all of it, less what the program brings it. */
+export const generalEstado = (estado: string, programa: ReadonlyMap<string, number>) =>
+  Math.max(0, TOTAL_CARGA * parteEstado(estado) - (programa.get(estado) ?? 0));
 
 /** A port's share of the imported fertilizer (0–1). */
 export const partePuerto = (id: string) => (D.puertos[id] ?? 0) / IMPORTADO_2020;

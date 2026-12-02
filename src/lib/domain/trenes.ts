@@ -34,6 +34,9 @@ export type Tren = Marcha & {
   fertNacional: number;
   fertImportado: number;
   entregadoFert: number;
+  /** Fertilizantes para el Bienestar's fertilizer aboard, tonnes: Pemex's and imported (`fertBienestar.ts`). */
+  fertProgNac: number;
+  fertProgImp: number;
   /** Fuel aboard (barrels), the refinery it came from, and the barrels it has delivered so far (`combustibles.ts`). */
   combustible: number;
   combustibleDe: string | null;
@@ -105,6 +108,8 @@ export function crearTren(red: Red, def: NuevoTren, costo?: CostoTramo): Tren | 
     fertNacional: 0,
     fertImportado: 0,
     entregadoFert: 0,
+    fertProgNac: 0,
+    fertProgImp: 0,
     combustible: 0,
     combustibleDe: null,
     entregadoCombustible: 0,

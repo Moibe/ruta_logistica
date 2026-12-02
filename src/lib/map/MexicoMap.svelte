@@ -4804,7 +4804,7 @@
 {/if}
 
 <!-- The catalog of works is wider than the rosters: the figures step aside while it is open. -->
-<div class="stats panel" class:corrido={tablero.catalogo} bind:this={statsEl}>
+<div class="stats panel" class:corrido={tablero.catalogo || tablero.programas} bind:this={statsEl}>
   <span class="label">México</span>
   {#if status === 'cargando'}
     <span class="mono dim">cargando geografía…</span>
