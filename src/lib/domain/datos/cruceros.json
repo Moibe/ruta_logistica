@@ -1,0 +1,19 @@
+{
+ "corte": "2026-12-01",
+ "nota": "Los cruceros de cada puerto en 2018, el año en que empieza la partida: arribos y pasajeros. Ensenada no está aquí: sus cruceros (DATATUR, 2019) van con sus obras en puertos-interior.json. Un crucero con menos de 800 pasajeros por arribo se dibuja como crucero de expedición. Mantenido a mano.",
+ "fuente": {
+  "fuente": "SCT, Coordinación General de Puertos y Marina Mercante, Informe estadístico mensual de diciembre de 2018 (pág. 49): arribos de cruceros y pasajeros por puerto, 2017 y 2018 (copia del Archivo de Internet)",
+  "url": "http://web.archive.org/web/20220123031449/https://www.sct.gob.mx/fileadmin/CGPMM/U_DGP/estadisticas/2018/Mensuales/12_diciembre_2018.pdf"
+ },
+ "expedicionPasajeros": 800,
+ "puertos": {
+  "mazatlan": { "buques": 90, "pasajeros": 258713 },
+  "progreso": { "buques": 147, "pasajeros": 443352 },
+  "manzanillo": { "buques": 24, "pasajeros": 44345 },
+  "acapulco": { "buques": 24, "pasajeros": 30733 },
+  "puerto-chiapas": { "buques": 16, "pasajeros": 20536 },
+  "la-paz": { "buques": 9, "pasajeros": 11429, "expedicion": 36, "pasajerosExpedicion": 3491, "dato": "Los cruceros llegan a Pichilingue (9, con 11,429 pasajeros); los de expedición, al malecón de La Paz (36, con 3,491)." },
+  "topolobampo": { "buques": 0, "pasajeros": 0, "expedicion": 2, "pasajerosExpedicion": 763 },
+  "guaymas": { "buques": 0, "pasajeros": 0, "expedicion": 1, "pasajerosExpedicion": 630 }
+ }
+}

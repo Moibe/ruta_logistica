@@ -750,7 +750,7 @@ src/lib/
     MexicoMap.svelte     el tablero
     InteriorPolo.svelte  un polo por dentro (SVG)
     InteriorPuerto.svelte  un puerto por dentro (SVG), con sus barcos
-    traficoPuerto.ts       los barcos que entran y salen de un puerto: atracaderos del dibujo, escalas de su actividad real
+    traficoPuerto.ts       los barcos que entran y salen de un puerto: atracaderos del dibujo, escalas de su actividad real y sus cruceros (`datos/cruceros.json`, SCT 2018)
   ui/
     ViewNav.svelte   las vistas, plegadas arriba a la derecha junto al librito: Mundo (Canvas · Globo) | México
     Reloj.svelte · Flota.svelte · Trazado.svelte · formato.ts   paneles (Reloj y Flota también en el mundo)

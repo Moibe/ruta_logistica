@@ -371,7 +371,7 @@ Cada puerto del tablero se abre por dentro, como un polo: clic en el puerto, y e
 
 **Los barcos.** En la vista entran y salen barcos: cuántos, de la actividad real del puerto; cuánto se quedan, de las horas en muelle del juego. Es estimación del juego hecha con cifras oficiales, y no mueve carga: la carga la mueven los barcos del jugador, que también aparecen, en su color y con borde blanco (en su muelle, o fondeados si el puerto está cerrado).
 
-- **Cuántos.** Las toneladas de cada tipo de carga del puerto (SEMAR, las mismas que su comercio en el juego, con lo que le suman sus obras) entre lo que lleva un barco de esa clase por escala: 13,972 t un portacontenedores, 29,920 un granelero, 8,000 uno de carga general. El petróleo y sus derivados por puerto (SEMAR, de 2018 a 2024 en línea recta) van en buques tanque de 42,000 t (320 mil barriles, estimación del juego); el crudo que se exporta por Dos Bocas, Salina Cruz y Coatzacoalcos, en petroleros de 136,000 t (un millón de barriles). Los abastecedores de Dos Bocas y Ciudad del Carmen salen de lo que esos puertos mandan a las plataformas (SEMAR) entre 918 t por viaje; los cruceros de Ensenada, de sus pasajeros (DATATUR, 2,507 por escala en 2019). Cada día llegan al azar (Poisson) a ese ritmo, y el mismo día del mismo puerto trae siempre los mismos barcos.
+- **Cuántos.** Las toneladas de cada tipo de carga del puerto (SEMAR, las mismas que su comercio en el juego, con lo que le suman sus obras) entre lo que lleva un barco de esa clase por escala: 13,972 t un portacontenedores, 29,920 un granelero, 8,000 uno de carga general. El petróleo y sus derivados por puerto (SEMAR, de 2018 a 2024 en línea recta) van en buques tanque de 42,000 t (320 mil barriles, estimación del juego); el crudo que se exporta por Dos Bocas, Salina Cruz y Coatzacoalcos, en petroleros de 136,000 t (un millón de barriles). Los abastecedores de Dos Bocas y Ciudad del Carmen salen de lo que esos puertos mandan a las plataformas (SEMAR) entre 918 t por viaje; los cruceros de Ensenada, de sus pasajeros (DATATUR, 2,507 por escala en 2019); los de los demás puertos, sus arribos de 2018 (SCT, informe de diciembre de 2018, pág. 49): Progreso 147, Mazatlán 90, Manzanillo y Acapulco 24 cada uno, Puerto Chiapas 16 y La Paz 9 en Pichilingue, más los cruceros chicos de expedición (menos de 800 pasajeros): 36 en el malecón de La Paz, 2 en Topolobampo y 1 en Guaymas. Un crucero se dibuja más grande o más chico según los pasajeros que trae cada uno: de 1,281 en Acapulco a 3,016 en Progreso (el largo va con la raíz de los pasajeros; estimación del juego). Cada día llegan al azar (Poisson) a ese ritmo, y el mismo día del mismo puerto trae siempre los mismos barcos.
 - **Cuánto se quedan.** Las horas en muelle de cada clase en el juego (18 h un portacontenedores, 36 un granelero, 24 un tanque, 14 uno de carga general, 8 un abastecedor), con lo que las obras del puerto les quitan o les suman; un petrolero de crudo, 36 h, y un crucero, 10. Más la entrada y la salida a 6 nudos por la dársena y media hora para amarrar.
 - **Dónde.** Los atracaderos salen del dibujo: agua a la que se llega desde mar abierto, a 40–60 m de un muelle, de la orilla bajo las grúas o, si con eso no se juntan doce, de suelo industrial o portuario; nunca en una marina ni en una laguna (la de Cuyutlán es para que el jugador construya). Cada barco toma el mejor libre (primero los de muelle y los más cercanos a la boca); si no hay, espera fondeado afuera. Con el puerto cerrado por mal tiempo esperan fondeados, y los abastecedores no salen. En Dos Bocas y Salina Cruz el crudo se carga en monoboyas mar adentro: esos petroleros no entran.
 - **Sus nombres.** Cada barco lleva un nombre inventado al estilo de su tipo, sin marcas de navieras reales (dos palabras y a veces un número, como «Pacific Horizon II»; los abastecedores, lugares de la costa del Golfo, como «Isla Aguada»). La misma visita conserva siempre su nombre. Se lee al acercarse y en su ficha, al pasar el cursor.
@@ -381,15 +381,15 @@ Un año de juego desde el arranque (diciembre de 2018), contado cada tres horas:
 | Puerto | Carga (contenedores · granel · general) | Petróleo (tanques · crudo) | Otros | Escalas al año | Atracaderos | En muelle, promedio | Fondeados, promedio | Máximo a la vez |
 |---|---|---|---|---|---|---|---|---|
 | Ensenada | 153 · 1 · 66 | 0 · 0 | 269 cruceros | 489 | 11 | 0.7 | 0.0 | 5 |
-| Guaymas | 9 · 89 · 3 | 54 · 0 | — | 154 | 13 | 0.5 | 0.0 | 4 |
-| Topolobampo | 0 · 25 · 12 | 44 · 0 | — | 82 | 9 | 0.2 | 0.0 | 3 |
-| Mazatlán | 30 · 0 · 116 | 54 · 0 | — | 201 | 12 | 0.4 | 0.0 | 4 |
-| La Paz | 0 · 0 · 0 | 28 · 0 | — | 28 | 6 | 0.1 | 0.0 | 2 |
-| Manzanillo | 1,688 · 147 · 259 | 73 · 0 | — | 2,167 | 16 | 4.5 | 0.0 | 15 |
+| Guaymas | 9 · 89 · 3 | 54 · 0 | 1 de expedición | 155 | 13 | 0.6 | 0.0 | 4 |
+| Topolobampo | 0 · 25 · 12 | 44 · 0 | 2 de expedición | 84 | 9 | 0.2 | 0.0 | 3 |
+| Mazatlán | 30 · 0 · 116 | 54 · 0 | 90 cruceros | 291 | 12 | 0.5 | 0.0 | 4 |
+| La Paz | 0 · 0 · 0 | 28 · 0 | 9 cruceros, 36 de expedición | 73 | 6 | 0.1 | 0.0 | 3 |
+| Manzanillo | 1,688 · 147 · 259 | 73 · 0 | 24 cruceros | 2,191 | 16 | 4.6 | 0.0 | 15 |
 | Lázaro Cárdenas | 1,011 · 305 · 359 | 61 · 0 | — | 1,735 | 18 | 4.0 | 0.0 | 14 |
-| Acapulco | 0 · 0 · 0 | 26 · 0 | — | 26 | 6 | 0.0 | 0.0 | 2 |
+| Acapulco | 0 · 0 · 0 | 26 · 0 | 24 cruceros | 50 | 6 | 0.1 | 0.0 | 2 |
 | Salina Cruz | 0 · 1 · 9 | 86 · 36 | — | 132 | 3 | 0.3 | 0.0 | 4 |
-| Puerto Chiapas | 7 · 1 · 0 | 0 · 0 | — | 8 | 4 | 0.0 | 0.0 | 1 |
+| Puerto Chiapas | 7 · 1 · 0 | 0 · 0 | 16 cruceros | 24 | 4 | 0.0 | 0.0 | 1 |
 | Altamira | 512 · 154 · 692 | 0 · 0 | — | 1,357 | 12 | 3.3 | 0.5 | 39 |
 | Tampico | 12 · 26 · 151 | 120 · 0 | — | 309 | 36 | 0.8 | 0.1 | 14 |
 | Tuxpan | 20 · 65 · 37 | 244 · 0 | — | 366 | 7 | 1.1 | 0.1 | 7 |
@@ -397,9 +397,9 @@ Un año de juego desde el arranque (diciembre de 2018), contado cada tres horas:
 | Coatzacoalcos | 7 · 84 · 78 | 333 · 67 | — | 569 | 29 | 2.0 | 0.2 | 14 |
 | Dos Bocas | 0 · 8 · 0 | 27 · 207 | 2,249 abastecedores | 2,491 | 10 | 2.2 | 0.0 | 11 |
 | Ciudad del Carmen | 0 · 0 · 0 | 0 · 0 | 223 abastecedores | 223 | 7 | 0.2 | 0.0 | 3 |
-| Progreso | 44 · 122 · 15 | 76 · 0 | — | 257 | 18 | 0.9 | 0.0 | 8 |
+| Progreso | 44 · 122 · 15 | 76 · 0 | 147 cruceros | 404 | 18 | 1.1 | 0.1 | 12 |
 
-Manzanillo, Lázaro Cárdenas y Veracruz tienen de cuatro a cinco barcos en muelle a la vez; los puertos chicos, casi siempre uno o ninguno. En el Golfo, los nortes llenan el fondeadero: en Veracruz y Altamira se juntan más de 30 barcos esperando cuando el puerto pasa días cerrado. Lo que no está: cruceros fuera de Ensenada (Acapulco, Mazatlán, Progreso o Puerto Chiapas los reciben, pero el juego aún no tiene sus cifras), barcos de pesca y de la Marina. El código: `src/lib/map/traficoPuerto.ts`.
+Manzanillo, Lázaro Cárdenas y Veracruz tienen de cuatro a cinco barcos en muelle a la vez; los puertos chicos, casi siempre uno o ninguno. En el Golfo, los nortes llenan el fondeadero: en Veracruz y Altamira se juntan más de 30 barcos esperando cuando el puerto pasa días cerrado. Lo que no está: los cruceros que fondean frente a un puerto y bajan a la gente en lancha, los barcos de pesca y los de la Marina. El código: `src/lib/map/traficoPuerto.ts`.
 
 **Las obras.** Son ampliaciones reales, hechas, en curso o anunciadas desde 2018, con su costo y su plazo oficiales. Se construyen con cuadrillas como toda obra del Estado: cuatro cuadrillas son el costo y el plazo del gobierno; con menos sale más barato y más lento. Hay 22 obras en 11 puertos; su parte pública suma 71,993.9 mdp.
 

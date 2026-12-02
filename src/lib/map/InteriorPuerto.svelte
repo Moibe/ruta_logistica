@@ -204,9 +204,9 @@
   };
   const grados = (r: number) => (-r * 180) / Math.PI;
   /** Where a ship's name goes: just above its hull as it lies (metres up from its centre). */
-  const sobreCasco = (tipo: TipoBuque, rumbo: number, mpp: number) => {
-    const L = Math.max(BUQUES[tipo].largo, 16 * mpp);
-    const B = Math.max(BUQUES[tipo].manga, 5 * mpp);
+  const sobreCasco = (tipo: TipoBuque, rumbo: number, mpp: number, escala = 1) => {
+    const L = Math.max(BUQUES[tipo].largo * escala, 16 * mpp);
+    const B = Math.max(BUQUES[tipo].manga * escala, 5 * mpp);
     return (Math.abs(Math.sin(rumbo)) * L + Math.abs(Math.cos(rumbo)) * B) / 2 + 5 * mpp;
   };
 
@@ -248,7 +248,11 @@
             : b.fase === 'atracado'
             ? `En el muelle · zarpa en ${horas(b.zarpa - h)}`
             : 'Saliendo del puerto';
-    return ver(b.nombre, `${BUQUES[b.tipo].nombre} · ${linea}`, 'El tráfico del puerto: su comercio real (SEMAR) entre lo que lleva cada barco');
+    const nota =
+      b.tipo === 'crucero' || b.tipo === 'expedicion'
+        ? 'Los cruceros que recibe el puerto al año (SCT, 2018; Ensenada, DATATUR, 2019)'
+        : 'El tráfico del puerto: su comercio real (SEMAR) entre lo que lleva cada barco';
+    return ver(b.nombre, `${BUQUES[b.tipo].nombre} · ${linea}`, nota);
   }
 </script>
 
@@ -406,7 +410,7 @@
     <!-- Ships: the port's traffic, then the player's own, in their colour. -->
     {#each buques.vistos as b (b.id)}
       <path
-        d={casco(BUQUES[b.tipo].largo, BUQUES[b.tipo].manga, fs)}
+        d={casco(BUQUES[b.tipo].largo * b.escala, BUQUES[b.tipo].manga * b.escala, fs)}
         transform="translate({b.punto[0]} {-b.punto[1]}) rotate({grados(b.rumbo)})"
         class="buque {b.tipo}"
         role="presentation"
@@ -414,7 +418,7 @@
         onpointerleave={salir}
       />
       {#if cerca}
-        <text x={b.punto[0]} y={-b.punto[1] - sobreCasco(b.tipo, b.rumbo, fs)} font-size={9 * fs} text-anchor="middle" class="rotulo barco">{b.nombre}</text>
+        <text x={b.punto[0]} y={-b.punto[1] - sobreCasco(b.tipo, b.rumbo, fs, b.escala)} font-size={9 * fs} text-anchor="middle" class="rotulo barco">{b.nombre}</text>
       {/if}
     {/each}
     {#each buques.propios as b (b.id)}
@@ -664,7 +668,8 @@
     fill: var(--ks-f0a27a);
   }
 
-  .buque.crucero {
+  .buque.crucero,
+  .buque.expedicion {
     fill: var(--ks-f4f1de);
   }
 

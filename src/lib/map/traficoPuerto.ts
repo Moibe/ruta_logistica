@@ -1,4 +1,5 @@
 import COMBUSTIBLES from '$lib/domain/datos/combustibles.json';
+import CRUCEROS_JSON from '$lib/domain/datos/cruceros.json';
 import PLATAFORMAS from '$lib/domain/datos/plataformas.json';
 import { añoDecimal } from '$lib/domain/calendario';
 import { CLASES_BARCO } from '$lib/domain/barcos';
@@ -354,7 +355,7 @@ class Monton {
 
 // ---- how many ships, how long ------------------------------------------------------------------
 
-export type TipoBuque = 'contenedores' | 'granel' | 'general' | 'tanque' | 'petrolero' | 'abastecedor' | 'crucero';
+export type TipoBuque = 'contenedores' | 'granel' | 'general' | 'tanque' | 'petrolero' | 'abastecedor' | 'crucero' | 'expedicion';
 
 /** Each kind: its length and beam (m), and its hours at berth (the game's class, or its own). */
 export const BUQUES: Record<TipoBuque, { nombre: string; largo: number; manga: number; horas: number; clase?: string }> = {
@@ -365,7 +366,27 @@ export const BUQUES: Record<TipoBuque, { nombre: string; largo: number; manga: n
   petrolero: { nombre: 'Petrolero de crudo', largo: 250, manga: 44, horas: 36 },
   abastecedor: { nombre: 'Barco abastecedor', largo: 75, manga: 16, horas: CLASES_BARCO.abastecedor.enPuerto, clase: 'abastecedor' },
   crucero: { nombre: 'Crucero', largo: 290, manga: 36, horas: 10 },
+  expedicion: { nombre: 'Crucero de expedición', largo: 100, manga: 17, horas: 10 },
 };
+
+/**
+ * The cruise ships of the other ports in 2018 (SCT, `datos/cruceros.json`): calls a year, and their
+ * passengers. Ensenada's go with its works (`puertos-interior.json`).
+ */
+type CruceroPuerto = { buques: number; pasajeros: number; expedicion?: number; pasajerosExpedicion?: number; dato?: string };
+const CRUCEROS = (CRUCEROS_JSON as unknown as { puertos: Record<string, CruceroPuerto> }).puertos;
+export const FUENTE_CRUCEROS = (CRUCEROS_JSON as unknown as { fuente: { fuente: string; url: string } }).fuente;
+
+/**
+ * How big a port's cruise ships are, against the game's (2,800 passengers, 290 m): by the
+ * passengers each call brings, the length going with their square root (estimate of the game).
+ */
+function escalaCruceros(id: string): number {
+  const cr = puertoInterior(id)?.cruceros;
+  const c = CRUCEROS[id];
+  const porBuque = cr ? PASAJEROS_CRUCERO : c && c.buques > 0 ? c.pasajeros / c.buques : 2800;
+  return Math.max(0.6, Math.min(1.1, Math.sqrt(porBuque / 2800)));
+}
 
 /** Tonnes a tanker carries per call: 320 thousand barrels of fuel; a crude carrier, a million barrels (estimates of the game). */
 const T_TANQUE = 42000;
@@ -382,7 +403,7 @@ const T_ABASTECEDOR = (PLATAFORMAS as unknown as { barco: { toneladas: number } 
 
 /** Calls a year by kind at port `id` at game hour `horas`, with its works as they stand. */
 export function escalasAño(id: string, e: EstadoPuerto | undefined, horas: number, f?: Factores): Record<TipoBuque, number> {
-  const out = { contenedores: 0, granel: 0, general: 0, tanque: 0, petrolero: 0, abastecedor: 0, crucero: 0 } as Record<TipoBuque, number>;
+  const out = { contenedores: 0, granel: 0, general: 0, tanque: 0, petrolero: 0, abastecedor: 0, crucero: 0, expedicion: 0 } as Record<TipoBuque, number>;
   const c = comercioCon(`puerto:${id}`, e, horas, f);
   if (c) {
     const t = (k: (typeof TIPOS_CARGA)[number]) => c.exp[k] + c.imp[k];
@@ -404,6 +425,10 @@ export function escalasAño(id: string, e: EstadoPuerto | undefined, horas: numb
   if (a) out.abastecedor = (a[0] + (a[1] - a[0]) * u) / T_ABASTECEDOR;
   const cr = puertoInterior(id)?.cruceros;
   if (cr) out.crucero = (cr.pasajeros * (1 + (habilitado(id, e, horas, 'cruceros') ? cr.crece : 0))) / PASAJEROS_CRUCERO;
+  else if (CRUCEROS[id]) {
+    out.crucero = CRUCEROS[id].buques;
+    out.expedicion = CRUCEROS[id].expedicion ?? 0;
+  }
   return out;
 }
 
@@ -423,7 +448,7 @@ export type Visita = {
   fondeo: number;
 };
 
-export type BuqueVisto = { id: string; nombre: string; tipo: TipoBuque; punto: Pt; rumbo: number; fase: 'fondeado' | 'entrando' | 'atracado' | 'saliendo' | 'monoboya'; zarpa: number; atraca: number };
+export type BuqueVisto = { id: string; nombre: string; tipo: TipoBuque; escala: number; punto: Pt; rumbo: number; fase: 'fondeado' | 'entrando' | 'atracado' | 'saliendo' | 'monoboya'; zarpa: number; atraca: number };
 
 /** Where crude is loaded offshore, at single-point moorings: the big tankers never come in. */
 const MONOBOYA = new Set(['dos-bocas', 'salina-cruz']);
@@ -462,6 +487,10 @@ const NOMBRES: Record<TipoBuque, string[][]> = {
   crucero: [
     ['Pacific', 'Ocean', 'Coral', 'Azure', 'Golden', 'Silver', 'Grand', 'Southern'],
     ['Serenade', 'Splendor', 'Jewel', 'Odyssey', 'Melody', 'Sonata', 'Paradise', 'Reverie'],
+  ],
+  expedicion: [
+    ['Sea', 'Island', 'Gulf', 'Cortez', 'Desert', 'Whale', 'Pelican', 'Manta'],
+    ['Explorer', 'Wanderer', 'Seeker', 'Ranger', 'Drifter', 'Scout', 'Pilgrim', 'Rover'],
   ],
 };
 const NUMERALES = ['II', 'III', 'IV', 'V', 'VII', 'IX'];
@@ -510,11 +539,14 @@ export class TraficoPuerto {
   #libre: number[];
   #hasta = -Infinity;
   #desde = 0;
+  /** How big this port's cruise ships are against the game's (`escalaCruceros`). */
+  #escalaCrucero: number;
   constructor(
     public id: string,
     public rada: Rada
   ) {
     this.#libre = rada.atraques.map(() => -Infinity);
+    this.#escalaCrucero = escalaCruceros(id);
   }
 
   /** The ships in the harbour at game hour `horas`. */
@@ -585,7 +617,7 @@ export class TraficoPuerto {
 
   /** Where a ship is at game hour `h`: at anchor, on its way in, at its berth, or on its way out. */
   #donde(v: Visita, h: number): BuqueVisto | null {
-    const base = { id: v.id, nombre: v.nombre, tipo: v.tipo, zarpa: v.zarpa, atraca: v.atraca };
+    const base = { id: v.id, nombre: v.nombre, tipo: v.tipo, escala: v.tipo === 'crucero' ? this.#escalaCrucero : 1, zarpa: v.zarpa, atraca: v.atraca };
     if (v.atraque < 0) {
       // The buoys: the anchorage's farthest points.
       const f = this.rada.fondeo;

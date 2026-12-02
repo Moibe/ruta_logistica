@@ -81,7 +81,7 @@
       <li><span class="m recinto"></span>Recinto portuario</li>
       <li><span class="m via"></span>Vía férrea</li>
       <li><span class="m tanque"></span>Tanques</li>
-      <li><span class="m barcos"><i class="contenedores"></i><i class="granel"></i><i class="general"></i><i class="tanque"></i></span>Barcos: contenedores, granel, carga general, petróleo</li>
+      <li><span class="m barcos"><i class="contenedores"></i><i class="granel"></i><i class="general"></i><i class="tanque"></i><i class="crucero"></i></span>Barcos: contenedores, granel, carga general, petróleo, cruceros</li>
     </ul>
     <p class="ayuda">Arrastra para moverte, la rueda acerca. Elige una obra en el mapa o en la lista. Esc vuelve al tablero.</p>
   </nav>
@@ -216,6 +216,10 @@
 
   .m.barcos .tanque {
     background: var(--ks-e3935a);
+  }
+
+  .m.barcos .crucero {
+    background: var(--ks-f4f1de);
   }
 
   .m.via {
